@@ -1,57 +1,9 @@
-# Mac folders
-.DS_Store
-
-# extra notebooks
-*_.ipynb
-
-# documentation build
-docs/_build
-docs/examples
-docs/internal*
-
-# python cache
-__pycache__
-
-# jupyter notebooks
-.ipynb_checkpoints
-
-# pytest
-.pytest_cache
-
-# byte code
+__pycache__/
 *.pyc
-
-# compiled
-*.so
-*.pyd
-
-# logs
-*.log
-
-# swap files
-*.swp
-
-# data
-*.data
-*.obj
-*.npy
-*.npz
-*.pkl
-*.gz
-
-# documentation
-*.html
-
-# VS Code
-.vscode
-tempCodeRunnerFile.py
-
-# pip
-*.egg-info
-build/*
-dist/*
-
-# coverage reports
-htmlcov/*
-.coverage
-
+*.pyo
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+outputs/
+*.egg-info/
+.venv/
