@@ -31,7 +31,17 @@ from pathlib import Path
 import numpy as np
 import torch
 
-WORKTREE = Path("/Users/fans/code/.claude/worktrees/clean-methodology")
+import os
+_env_worktree = os.environ.get("CLEAN_METHODOLOGY_ROOT")
+if _env_worktree:
+    WORKTREE = Path(_env_worktree).expanduser()
+else:
+    # Walk up from this file to the repo root (contains `src/` and `experiments/`).
+    _here = Path(__file__).resolve()
+    _candidate = _here.parent.parent.parent  # .../experiments/pin_motion_pilot/x.py → repo root
+    WORKTREE = _candidate if (_candidate / "src").is_dir() else Path(
+        "/Users/fans/code/.claude/worktrees/clean-methodology"
+    )
 if str(WORKTREE) not in sys.path:
     sys.path.insert(0, str(WORKTREE))
 
