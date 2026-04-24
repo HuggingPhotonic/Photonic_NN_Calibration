@@ -66,6 +66,7 @@ export PYTHONUNBUFFERED=1
 
 cd "$SLURM_SUBMIT_DIR"
 export PYTHONPATH="$HOME/PIN_code/pose_generate:$PWD:${PYTHONPATH:-}"
+export YAN_REPO="$HOME/PIN_code/pose_generate"
 
 # The driver writes a ladder JSON covering all seeds×eps×W it was given.
 # For Nandi we want one (seed, eps, W) per task; invoke with singletons and
