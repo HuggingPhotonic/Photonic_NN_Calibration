@@ -234,7 +234,7 @@ def run_one_seed(
     drift_sigma_mzi: float, drift_sigma_nl: float,
     rho_mzi: float, rho_nl: float,
     eps_scale: float, obs_noise_sigma: float,
-    vi_steps: int, lr: float,
+    vi_steps: int, lr: float, n_mc: int,
     iter_: int, length: int, frames: int,
     save_dir: Path | None, device: str,
 ) -> dict:
@@ -269,7 +269,7 @@ def run_one_seed(
         min_steps=max(vi_steps // 4, 100), max_steps=vi_steps, smoothing=10,
     )
     t_vi = time.time()
-    posterior = cal.fit_window(obs, prior, tol, lr=lr, n_mc=1, verbose_every=200)
+    posterior = cal.fit_window(obs, prior, tol, lr=lr, n_mc=n_mc, verbose_every=200)
     t_vi = time.time() - t_vi
     diags = cal.posterior_diagnostics(posterior)
     mu = posterior.mean.detach()
@@ -381,6 +381,7 @@ def main() -> int:
     ap.add_argument("--rho-nl", type=float, default=0.9048)
     ap.add_argument("--obs-noise-sigma", type=float, default=0.01)
     ap.add_argument("--vi-steps", type=int, default=1000)
+    ap.add_argument("--n-mc", type=int, default=1)
     ap.add_argument("--lr", type=float, default=5e-3)
     ap.add_argument("--iter", type=int, default=3)
     ap.add_argument("--length", type=int, default=200)
@@ -416,7 +417,7 @@ def main() -> int:
                 drift_sigma_nl=args.drift_sigma_nl,
                 rho_mzi=args.rho_mzi, rho_nl=args.rho_nl,
                 eps_scale=eps_scale, obs_noise_sigma=args.obs_noise_sigma,
-                vi_steps=args.vi_steps, lr=args.lr,
+                vi_steps=args.vi_steps, lr=args.lr, n_mc=args.n_mc,
                 iter_=args.iter, length=args.length, frames=args.frames,
                 save_dir=dump_dir, device=args.device,
             )

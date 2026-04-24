@@ -673,3 +673,45 @@ N=5 power note: at §11.8's ε=20 we observed $d = 41$ single-window, so the mul
 
 **Audit.** An Amendment-11.9 change log would read: "§2.5 PIN motion registered a secondary block-tridiag trajectory-Fisher pooling ablation (C1: $W=5$ vs $W=1$ at ε=5; C2: at ε=20; P5 mechanism gate); 2-member Holm; does not alter §11.8 primary or any Holm-6. Justified by tier-1 d_eff recompute showing PIN single-window $d_{\text{eff}} = 249/11088 = 2.2$ %, leaving the bulk of parameter space prior-dominated and motivating pooling as the next lever."
 
+## §11.10 · §2.5 PIN motion: aggressive-VI robustness check at ε=1 (is the low-drift null a convergence artifact?)
+
+Filed 2026-04-24. **Honest provenance**: §11.8 N=5 primary data (`logs/pin_motion_pilot/stage1b_v2_action1_20260424_052227.json`) landed in the pre-committed "reference outcome" cell — P2 `pred_gain` passes at ε=20 (d=41.07) and ε=5 (d=3.33) and is null at ε=1 (`pred_gain_mean = -12.376 ± 4.504` across seeds [10835..10839]). §11.10 pre-registers a single robustness check against the most likely reviewer objection: that the ε=1 null reflects §11.8's fixed VI budget (1000 steps, n_mc=1, probe_batch=16) rather than a fundamental information-theoretic limit. §11.10 is committed **before** the aggressive-VI result is observed; a single-seed local run (seed=10835, ε=1, aggressive config) was launched at 2026-04-24T20:34 local and its output file does not yet exist at commit time. Multi-seed Nandi replicate is committed conditional on the single-seed outcome (rule below).
+
+**(a) What §11.10 is NOT.** §11.10 does **not** retire §11.8's `pred_gain` gate, does **not** change the three ε values, does **not** alter the N=5 primary data or its Holm-6 family, and does **not** change the §11.8 regime-outcome table. §11.10 registers only an out-of-spec VI configuration applied at the pre-committed-null ε=1 point, under a separate decision rule that cannot upgrade §11.8's "ε=1 null" to a PASS without also triggering the full-grid consequence in (d) below.
+
+**(b) Aggressive VI configuration (pre-committed).**
+
+| parameter | §11.8 primary | §11.10 aggressive |
+|---|---|---|
+| VI steps (Adam) | 1000 | 3000 |
+| Monte-Carlo gradient samples `n_mc` | 1 | 4 |
+| Probe batch (VI training) | 16 | 128 |
+| Learning rate, ELBO tolerance, prior, observation model | (§11.8 spec) | unchanged |
+| Test batch (P2 held-out eval) | 32 | 32 |
+
+Multiplier on single-window VI compute: $(3000/1000) \times (4/1) \times (128/16) = 96\times$ § 11.8 per-seed wall (~400 s) → ~10.7 h per seed local CPU.
+
+**(c) Single-seed decision rule (pre-committed).**
+
+Seed 10835, ε=1.0, aggressive config. Let $g_{\text{agg}}$ = the single-seed `pred_gain` under the aggressive VI config. Let $g_{\text{base},10835}$ = the §11.8 seed-10835 `pred_gain` at ε=1 (already observed: $-10.87$).
+
+| observed pattern | decision |
+|---|---|
+| $g_{\text{agg}} > 0.30$ (P2 recovery criterion crossed) | **Trigger full-grid re-run.** §11.8 single-seed result is reassessed as VI-under-trained. Nandi N=5 × ε∈{1,5,20} × aggressive is submitted; §11.8 N=5 `pred_gain` is re-analysed under the aggressive config as the new primary. Paper reports both (a) the §11.8 baseline-VI outcome AND (b) the aggressive-VI outcome; the regime boundary is reported at whichever configuration is more conservative. |
+| $g_{\text{agg}} \leq 0$ (still null) | **Single-seed robustness passes.** §11.8 ε=1 null stands as "information-theoretic, not convergence-limited". No full-grid re-run required. Paper adds a one-paragraph robustness-check citing the aggressive-VI result: "ε=1 failure persists under $96\times$ compute; posterior return-to-prior at drift ≤ σ_obs is mechanistic." |
+| $0 < g_{\text{agg}} \leq 0.30$ (partial) | **Inconclusive.** §11.10 registers the ambiguity. Nandi N=5 × ε=1 × aggressive is submitted to resolve; decision on the full grid deferred to that outcome. |
+
+**(d) Full-grid follow-up (conditional).**
+
+If (c) triggers full-grid re-run, the committed replicate is: ε ∈ {1, 5, 20} × seeds [10835..10839] × aggressive config = 15 tasks on Nandi `nodes` partition, same sbatch template as §11.9 with the config in (b). Analysis mirrors §11.8(d): P2 pred_gain + P3 om_gain × 3 ε, Holm-6 adjustment, BCa bootstrap, paired t + Wilcoxon. Outcome mapped into §11.8(e) narrative table as usual.
+
+**(e) Non-change.** §11.10 does not alter: §1–§10; §4 Holm-6 for §2.1/§2.2; §11.1–§11.7; §11.8 primary N=5 data or its Holm-6; §11.9 Kalman ablation. §11.10 registers a robustness-check VI configuration and a decision rule conditional on its single-seed outcome.
+
+**(f) Artefact locations.**
+- Prereg commit: this §11.10 entry, committed before the aggressive-VI output file exists.
+- Driver: `experiments/pin_motion_pilot/stage1b_v2_full_metrics.py` with `--vi-steps 3000 --n-mc 4 --probe-batch 128 --eps-scales 1.0 --seeds 10835` (single-seed local).
+- Local B output: `logs/pin_motion_pilot/stage1b_v2_B_eps1_aggressive_action1_<stamp>.json`.
+- Conditional Nandi full-grid: `scripts/nandi/stage1b_v2_aggressive_array.sbatch` (created only if (c) triggers).
+
+**Audit.** An Amendment-11.10 change log would read: "§2.5 PIN motion registered a single-seed aggressive-VI robustness check at the §11.8 null regime (ε=1); pre-committed decision rule maps the single-seed outcome to either (i) trigger full-grid Nandi aggressive replicate, (ii) confirm §11.8 ε=1 null as information-theoretic, or (iii) declare inconclusive pending a Nandi ε=1 × aggressive × N=5; does not alter §11.8 primary acceptance or any Holm-6."
+
