@@ -1,0 +1,426 @@
+"""Stage 1b v2 Kalman — §11.9 multi-window trajectory-precision ablation.
+
+Pre-registered in PREREGISTRATION.md §11.9 (filed 2026-04-24). Tier-2 secondary
+ablation for §2.5. Does NOT modify §11.8 primary acceptance.
+
+Design: W ∈ {1, 2, 5} × ε ∈ {5, 20} × seeds [10835..10839] = 30 runs. For each
+seed × ε × W:
+  1. Sample AR(1) drift chain z_0, z_1, ..., z_{W-1} from z_ref (z_0 = z_ref).
+  2. For w = 0 ... W-1:
+     - Generate observation y_w = f(x_probe,w, z_w) + σ_obs ε
+     - Prior: w=0 → FABRICATION_SCALE; w ≥ 1 → kalman_ar1_predict(posterior_{w-1})
+     - VI fit → posterior_w
+  3. At window W-1: record d_eff_proxy (P5) + evaluate pred_gain (P2) on
+     held-out probes.
+
+Per-seed npz dump: z_chain, all posterior (μ, σ) per window, final-window
+tensors. JSON ladder mirrors §11.8's structure with a W axis added.
+
+Honest disclosure: uses PHYSICS_RELAY (per-window VI + AR(1) Kalman predict),
+a lower-variance approximation to the full 11088-dim block-tridiag solve.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+WORKTREE = Path("/Users/fans/code/.claude/worktrees/clean-methodology")
+if str(WORKTREE) not in sys.path:
+    sys.path.insert(0, str(WORKTREE))
+
+from src.calibrator.base import ELBOTolerance  # noqa: E402
+from src.priors.modes import PriorMode, PriorSpec, kalman_ar1_predict  # noqa: E402
+from src.tasks.generation.pin_motion_calibrator import (  # noqa: E402
+    MotionObservation,
+    PINMotionCalibrator,
+    PoseNoiseModel,
+)
+from src.tasks.generation.pin_motion_forward import (  # noqa: E402
+    build_pin_motion_spec,
+    load_yan_motion_model,
+    pin_motion_flat_forward,
+    pin_motion_pack,
+)
+
+from stage1b_single_window import load_probe_batch, _paired_stats  # noqa: E402
+
+
+# ---------------------------------------------------------------------------
+# AR(1) multi-window drift chain
+# ---------------------------------------------------------------------------
+
+
+def sample_ar1_chain(
+    z_ref: torch.Tensor,
+    *,
+    W: int,
+    n_mzi: int,
+    sigma_drift_mzi: float,
+    sigma_drift_nl: float,
+    rho_mzi: float,
+    rho_nl: float,
+    eps_scale: float,
+    rng: np.random.Generator,
+) -> list[torch.Tensor]:
+    """Stationary AR(1) around z_ref: z[w+1]-z_ref = ρ·(z[w]-z_ref) + σ·ε.
+
+    Per-block (ρ, σ); eps_scale multiplies the innovation std (matches §11.8
+    sample_ar1_one_step). z[0] = z_ref (no drift at window 0).
+    """
+    innov_std = np.empty(z_ref.numel(), dtype=np.float64)
+    innov_std[:n_mzi] = eps_scale * math.sqrt(1.0 - rho_mzi ** 2) * sigma_drift_mzi
+    innov_std[n_mzi:] = eps_scale * math.sqrt(1.0 - rho_nl ** 2) * sigma_drift_nl
+    rho_vec = np.empty(z_ref.numel(), dtype=np.float64)
+    rho_vec[:n_mzi] = rho_mzi
+    rho_vec[n_mzi:] = rho_nl
+
+    z_ref_np = z_ref.detach().cpu().numpy().astype(np.float64)
+    chain_np = [z_ref_np.copy()]
+    for _ in range(W - 1):
+        prev = chain_np[-1]
+        eps = rng.standard_normal(z_ref.numel())
+        innov = innov_std * eps
+        nxt = z_ref_np + rho_vec * (prev - z_ref_np) + innov
+        chain_np.append(nxt)
+
+    return [
+        torch.from_numpy(z).to(z_ref.dtype).to(z_ref.device) for z in chain_np
+    ]
+
+
+def build_rho_tensor(
+    z_ref: torch.Tensor, n_mzi: int, rho_mzi: float, rho_nl: float
+) -> torch.Tensor:
+    rho = torch.empty(z_ref.numel(), dtype=z_ref.dtype, device=z_ref.device)
+    rho[:n_mzi] = rho_mzi
+    rho[n_mzi:] = rho_nl
+    return rho
+
+
+def build_drift_std_tensor(
+    z_ref: torch.Tensor,
+    n_mzi: int,
+    sigma_drift_mzi: float,
+    sigma_drift_nl: float,
+    eps_scale: float,
+) -> torch.Tensor:
+    sd = torch.empty(z_ref.numel(), dtype=z_ref.dtype, device=z_ref.device)
+    sd[:n_mzi] = eps_scale * sigma_drift_mzi
+    sd[n_mzi:] = eps_scale * sigma_drift_nl
+    return sd
+
+
+# ---------------------------------------------------------------------------
+# Metrics
+# ---------------------------------------------------------------------------
+
+
+def output_prediction_mse(
+    model, spec, z_belief, z_drifted, x_test: torch.Tensor,
+) -> float:
+    with torch.no_grad():
+        y_belief = pin_motion_flat_forward(model, z_belief, x_test, spec)
+        y_hw = pin_motion_flat_forward(model, z_drifted, x_test, spec)
+    return float((y_belief - y_hw).pow(2).mean().item())
+
+
+def d_eff_proxy(posterior_std: torch.Tensor, prior_std: torch.Tensor) -> float:
+    """P5: Σ_i (1 - σ_post_i² / σ_prior_i²). Direct analogue of d_eff without
+    Jacobian re-assembly; approaches d_eff under the AR(1) + mean-field
+    Gaussian used here.
+    """
+    ratio = (posterior_std / prior_std.clamp_min(1e-30)).pow(2)
+    return float((1.0 - ratio).sum().item())
+
+
+# ---------------------------------------------------------------------------
+# One (seed, eps, W) run
+# ---------------------------------------------------------------------------
+
+
+def run_one_condition(
+    *,
+    model, spec, z_ref,
+    seed: int, action_num: int,
+    W: int,
+    probe_batch: int, test_batch: int,
+    drift_sigma_mzi: float, drift_sigma_nl: float,
+    rho_mzi: float, rho_nl: float,
+    eps_scale: float, obs_noise_sigma: float,
+    vi_steps: int, lr: float,
+    save_dir: Path | None, device: str,
+) -> dict:
+    rng = np.random.default_rng(seed)
+    n_mzi = spec.n_mzi
+
+    # 1) Drift chain: z_0, z_1, ..., z_{W-1}. z_0 = z_ref.
+    z_chain = sample_ar1_chain(
+        z_ref, W=W, n_mzi=n_mzi,
+        sigma_drift_mzi=drift_sigma_mzi, sigma_drift_nl=drift_sigma_nl,
+        rho_mzi=rho_mzi, rho_nl=rho_nl, eps_scale=eps_scale, rng=rng,
+    )
+
+    # 2) Build per-window objects.
+    noise_model = PoseNoiseModel(
+        sigma_j=torch.full((20,), obs_noise_sigma, dtype=torch.float64)
+    )
+    cal = PINMotionCalibrator(
+        model=model, spec=spec, noise=noise_model, z_ref=z_ref,
+        sigma_mzi=drift_sigma_mzi, sigma_nl=drift_sigma_nl,
+        init_log_std_offset=-1.0,
+    )
+    rho_vec = build_rho_tensor(z_ref, n_mzi, rho_mzi, rho_nl)
+    drift_std_vec = build_drift_std_tensor(
+        z_ref, n_mzi, drift_sigma_mzi, drift_sigma_nl, eps_scale
+    )
+    control_std_zero = torch.zeros_like(drift_std_vec)
+
+    # 3) Per-window loop.
+    per_window: list[dict] = []
+    posterior = None
+    prior = None
+    t0 = time.time()
+    for w in range(W):
+        # 3a) Observation at z_w.
+        pose_input = load_probe_batch(
+            action_num, probe_batch, seed=seed + 1 + w
+        ).to(device)
+        with torch.no_grad():
+            y_clean = pin_motion_flat_forward(model, z_chain[w], pose_input, spec)
+        pose_target = (y_clean + obs_noise_sigma * torch.randn_like(y_clean)).detach()
+        obs = MotionObservation(pose_input=pose_input, pose_target=pose_target).as_joint()
+
+        # 3b) Prior.
+        if w == 0:
+            prior = cal.physics_prior(PriorMode.FABRICATION_SCALE)
+        else:
+            assert posterior is not None
+            pred_mean, pred_std = kalman_ar1_predict(
+                relay_mean=posterior.mean.detach(),
+                relay_std=posterior.std.detach(),
+                z_ref=z_ref,
+                drift_std=drift_std_vec,
+                control_std=control_std_zero,
+                rho=rho_vec,
+            )
+            prior = PriorSpec(
+                mode=PriorMode.FABRICATION_SCALE,
+                mean=pred_mean, std=pred_std,
+            )
+
+        # 3c) VI fit.
+        tol = ELBOTolerance(
+            rel_tol=1e-4, patience_steps=20,
+            min_steps=max(vi_steps // 4, 100), max_steps=vi_steps, smoothing=10,
+        )
+        t_vi = time.time()
+        posterior = cal.fit_window(obs, prior, tol, lr=lr, n_mc=1, verbose_every=0)
+        t_vi = time.time() - t_vi
+
+        # 3d) Per-window diagnostics.
+        deff = d_eff_proxy(posterior.std.detach(), prior.std.detach())
+        per_window.append({
+            "w": w,
+            "vi_seconds": t_vi,
+            "vi_steps": posterior.convergence.steps_taken,
+            "vi_converged": bool(posterior.convergence.converged),
+            "vi_final_elbo": posterior.convergence.final_elbo,
+            "prior_mean_rms": float(prior.mean.pow(2).mean().sqrt().item()),
+            "prior_std_rms": float(prior.std.pow(2).mean().sqrt().item()),
+            "post_mean_rms": float(posterior.mean.pow(2).mean().sqrt().item()),
+            "post_std_rms": float(posterior.std.pow(2).mean().sqrt().item()),
+            "d_eff_proxy": deff,
+        })
+
+    t_total = time.time() - t0
+    assert posterior is not None
+    assert prior is not None
+    mu_final = posterior.mean.detach()
+    std_final = posterior.std.detach()
+    z_final = z_chain[-1]
+
+    # 4) P2 evaluation at final window z_{W-1}.
+    x_test = load_probe_batch(action_num, test_batch, seed=seed + 9991).to(device)
+    pred_mse_uncal = output_prediction_mse(model, spec, z_ref, z_final, x_test)
+    pred_mse_cal = output_prediction_mse(model, spec, mu_final, z_final, x_test)
+    pred_gain = 1.0 - pred_mse_cal / max(pred_mse_uncal, 1e-30)
+
+    # 5) P5 at final window (directly reuses last per_window entry).
+    d_eff_proxy_final = per_window[-1]["d_eff_proxy"]
+
+    # 6) Parameter-space recovery (for diagnostics; not gated).
+    d_drift = (z_final - z_ref).to(torch.float64)
+    d_post = (mu_final - z_ref).to(torch.float64)
+    resid = (mu_final - z_final).to(torch.float64)
+    eta_mzi = 1.0 - float(
+        (resid[:n_mzi].pow(2).sum()
+         / d_drift[:n_mzi].pow(2).sum().clamp_min(1e-30)).item()
+    )
+    eta_nl = 1.0 - float(
+        (resid[n_mzi:].pow(2).sum()
+         / d_drift[n_mzi:].pow(2).sum().clamp_min(1e-30)).item()
+    )
+    def _cos(a: torch.Tensor, b: torch.Tensor) -> float:
+        na = a.norm(); nb = b.norm()
+        if na <= 1e-30 or nb <= 1e-30:
+            return 0.0
+        return float((a.dot(b) / (na * nb)).item())
+    recov = {
+        "eta_mzi": eta_mzi, "eta_nl": eta_nl,
+        "cos_mzi": _cos(d_post[:n_mzi], d_drift[:n_mzi]),
+        "cos_nl": _cos(d_post[n_mzi:], d_drift[n_mzi:]),
+    }
+
+    # 7) Dump npz.
+    npz_rel = None
+    if save_dir is not None:
+        save_dir.mkdir(parents=True, exist_ok=True)
+        npz_path = save_dir / f"seed{seed}_eps{eps_scale:g}_W{W}.npz"
+        chain_np = np.stack([z.cpu().numpy() for z in z_chain], axis=0)
+        np.savez(
+            npz_path,
+            z_chain=chain_np,                # (W, n_total)
+            mu_final=mu_final.cpu().numpy(),
+            std_final=std_final.cpu().numpy(),
+            prior_mean_final=prior.mean.cpu().numpy(),
+            prior_std_final=prior.std.cpu().numpy(),
+            z_ref=z_ref.cpu().numpy(),
+            x_test=x_test.cpu().numpy(),
+            n_mzi=np.array(n_mzi, dtype=np.int64),
+        )
+        npz_rel = str(npz_path)
+
+    return {
+        "seed": seed,
+        "eps_scale": eps_scale,
+        "W": W,
+        "total_seconds": t_total,
+        "per_window": per_window,
+        "final": {
+            "pred_mse_uncal": pred_mse_uncal,
+            "pred_mse_cal": pred_mse_cal,
+            "pred_gain": pred_gain,
+            "d_eff_proxy": d_eff_proxy_final,
+        },
+        "recovery": recov,
+        "npz_path": npz_rel,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--action", type=int, default=1)
+    ap.add_argument("--seeds", type=int, nargs="+",
+                    default=[10835, 10836, 10837, 10838, 10839])
+    ap.add_argument("--eps-scales", type=float, nargs="+", default=[5.0, 20.0])
+    ap.add_argument("--Ws", type=int, nargs="+", default=[1, 2, 5])
+    ap.add_argument("--probe-batch", type=int, default=16)
+    ap.add_argument("--test-batch", type=int, default=32)
+    ap.add_argument("--drift-sigma-mzi", type=float, default=0.05)
+    ap.add_argument("--drift-sigma-nl", type=float, default=0.05)
+    ap.add_argument("--rho-mzi", type=float, default=0.9917)
+    ap.add_argument("--rho-nl", type=float, default=0.9048)
+    ap.add_argument("--obs-noise-sigma", type=float, default=0.01)
+    ap.add_argument("--vi-steps", type=int, default=1000)
+    ap.add_argument("--lr", type=float, default=5e-3)
+    ap.add_argument("--device", type=str, default="cpu")
+    ap.add_argument("--no-dump", action="store_true")
+    ap.add_argument("--tag", type=str, default="v2_kalman")
+    args = ap.parse_args()
+
+    t_all = time.time()
+    model = load_yan_motion_model(action_num=args.action, device=args.device)
+    spec = build_pin_motion_spec(model)
+    z_ref = pin_motion_pack(model, spec).to(args.device)
+    print(f"[kalman] spec: {spec}")
+
+    stamp = time.strftime("%Y%m%d_%H%M%S")
+    log_dir = WORKTREE / "logs" / "pin_motion_pilot"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    dump_dir = None if args.no_dump else (log_dir / f"dump_{args.tag}_{stamp}")
+
+    ladder: list[dict] = []
+    for eps_scale in args.eps_scales:
+        for W in args.Ws:
+            print(f"\n[kalman] === eps={eps_scale} W={W} ===")
+            results: list[dict] = []
+            for i, seed in enumerate(args.seeds, start=1):
+                print(f"[kalman] eps={eps_scale} W={W} seed {i}/{len(args.seeds)} ({seed})")
+                res = run_one_condition(
+                    model=model, spec=spec, z_ref=z_ref,
+                    seed=seed, action_num=args.action, W=W,
+                    probe_batch=args.probe_batch, test_batch=args.test_batch,
+                    drift_sigma_mzi=args.drift_sigma_mzi,
+                    drift_sigma_nl=args.drift_sigma_nl,
+                    rho_mzi=args.rho_mzi, rho_nl=args.rho_nl,
+                    eps_scale=eps_scale, obs_noise_sigma=args.obs_noise_sigma,
+                    vi_steps=args.vi_steps, lr=args.lr,
+                    save_dir=dump_dir, device=args.device,
+                )
+                f = res["final"]
+                r = res["recovery"]
+                print(
+                    f"  W={W} pred_gain={f['pred_gain']:+.3f} "
+                    f"d_eff_proxy={f['d_eff_proxy']:.1f} "
+                    f"η_mzi={r['eta_mzi']:+.3f} η_nl={r['eta_nl']:+.3f} "
+                    f"wall={res['total_seconds']:.0f}s"
+                )
+                results.append(res)
+
+            # Aggregate across seeds at this (eps, W).
+            pg = np.asarray([r["final"]["pred_gain"] for r in results])
+            de = np.asarray([r["final"]["d_eff_proxy"] for r in results])
+            ladder.append({
+                "eps_scale": eps_scale, "W": W,
+                "n_seeds": len(results),
+                "pred_gain": {"mean": float(pg.mean()), "sd": float(pg.std(ddof=1)) if len(pg) > 1 else None},
+                "d_eff_proxy": {"mean": float(de.mean()), "sd": float(de.std(ddof=1)) if len(de) > 1 else None},
+                "seed_results": results,
+            })
+
+    summary = {
+        "tag": args.tag,
+        "action": args.action,
+        "seeds": list(args.seeds),
+        "config": {k: getattr(args, k) for k in vars(args) if k not in ("seeds",)},
+        "ladder": ladder,
+        "wall_seconds": time.time() - t_all,
+    }
+    out_path = log_dir / f"stage1b_{args.tag}_action{args.action}_{stamp}.json"
+    with open(out_path, "w") as fh:
+        json.dump(summary, fh, indent=2)
+
+    # Final ladder table.
+    print("\n[kalman] ======== LADDER SUMMARY ========")
+    print(f"{'eps':>5} {'W':>3} {'pred_gain':>12} {'d_eff_proxy':>13}")
+    for row in ladder:
+        pg = row["pred_gain"]
+        de = row["d_eff_proxy"]
+        sd_pg = f"±{pg['sd']:.3f}" if pg["sd"] is not None else ""
+        sd_de = f"±{de['sd']:.1f}" if de["sd"] is not None else ""
+        print(
+            f"{row['eps_scale']:>5.1f} {row['W']:>3d} "
+            f"{pg['mean']:>+7.3f} {sd_pg:>5} "
+            f"{de['mean']:>+7.1f} {sd_de:>5}"
+        )
+    print(f"[kalman] report: {out_path}")
+    if dump_dir is not None:
+        print(f"[kalman] dumps:  {dump_dir}")
+    print(f"[kalman] wall:   {summary['wall_seconds']:.1f}s")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
