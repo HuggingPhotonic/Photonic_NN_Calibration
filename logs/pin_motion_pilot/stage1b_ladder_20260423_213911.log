@@ -1,0 +1,580 @@
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+[stage1b] spec: PINMotionLatentSpec(n_mzi=10080, n_nl=1008, n_total=11088, n_params=90)
+[stage1b] drift ρ_mzi=0.9917 ρ_nl=0.9048 σ_mzi=0.05 σ_nl=0.05
+[stage1b] eps ladder: [1.0, 2.0, 5.0, 10.0, 20.0]
+
+[stage1b] ========== eps_scale = 1.0 ==========
+[stage1b] 1-step innov std: MZI=0.0064 NL=0.0213
+
+[stage1b] --- eps=1.0 seed 1/5 (10835) ---
+    [VI step  100] ELBO=-1.755e+03 ell=2.050e+03 kl=3.805e+03 |μ-μ₀| mzi=0.0083 nl=0.0064 σ mzi=0.0248 nl=0.0270
+    [VI step  200] ELBO=-1.760e+02 ell=2.112e+03 kl=2.288e+03 |μ-μ₀| mzi=0.0093 nl=0.0069 σ mzi=0.0315 nl=0.0363
+    [VI step  300] ELBO=2.746e+02 ell=1.941e+03 kl=1.667e+03 |μ-μ₀| mzi=0.0100 nl=0.0074 σ mzi=0.0360 nl=0.0420
+    [VI step  400] ELBO=-1.289e+02 ell=1.250e+03 kl=1.379e+03 |μ-μ₀| mzi=0.0105 nl=0.0076 σ mzi=0.0386 nl=0.0443
+    [VI step  500] ELBO=6.849e+02 ell=1.894e+03 kl=1.209e+03 |μ-μ₀| mzi=0.0107 nl=0.0078 σ mzi=0.0402 nl=0.0454
+    [VI step  600] ELBO=6.902e+02 ell=1.797e+03 kl=1.107e+03 |μ-μ₀| mzi=0.0111 nl=0.0081 σ mzi=0.0412 nl=0.0460
+    [VI step  700] ELBO=1.072e+03 ell=2.099e+03 kl=1.027e+03 |μ-μ₀| mzi=0.0111 nl=0.0082 σ mzi=0.0419 nl=0.0464
+    [VI step  800] ELBO=-2.368e+02 ell=7.698e+02 kl=1.007e+03 |μ-μ₀| mzi=0.0118 nl=0.0091 σ mzi=0.0424 nl=0.0467
+    [VI step  900] ELBO=4.401e+02 ell=1.381e+03 kl=9.412e+02 |μ-μ₀| mzi=0.0114 nl=0.0079 σ mzi=0.0428 nl=0.0469
+    [VI step 1000] ELBO=6.935e+02 ell=1.624e+03 kl=9.304e+02 |μ-μ₀| mzi=0.0119 nl=0.0086 σ mzi=0.0431 nl=0.0470
+  drift rms MZI=0.0065 NL=0.0211
+  VI 1000steps in 464.5s (converged=False)
+  MPJPE  oracle=0.0272 uncal=0.0233 cal=0.0430
+  FID    oracle=5.377 uncal=6.710 cal=20.239
+
+[stage1b] --- eps=1.0 seed 2/5 (10836) ---
+    [VI step  100] ELBO=-1.754e+03 ell=1.993e+03 kl=3.747e+03 |μ-μ₀| mzi=0.0085 nl=0.0067 σ mzi=0.0250 nl=0.0272
+    [VI step  200] ELBO=-4.781e+02 ell=1.743e+03 kl=2.221e+03 |μ-μ₀| mzi=0.0094 nl=0.0073 σ mzi=0.0318 nl=0.0367
+    [VI step  300] ELBO=-7.839e+01 ell=1.517e+03 kl=1.596e+03 |μ-μ₀| mzi=0.0098 nl=0.0078 σ mzi=0.0365 nl=0.0423
+    [VI step  400] ELBO=4.538e+02 ell=1.776e+03 kl=1.322e+03 |μ-μ₀| mzi=0.0103 nl=0.0081 σ mzi=0.0390 nl=0.0445
+    [VI step  500] ELBO=8.440e+02 ell=2.032e+03 kl=1.188e+03 |μ-μ₀| mzi=0.0107 nl=0.0083 σ mzi=0.0403 nl=0.0455
+    [VI step  600] ELBO=5.584e+02 ell=1.661e+03 kl=1.102e+03 |μ-μ₀| mzi=0.0112 nl=0.0086 σ mzi=0.0413 nl=0.0460
+    [VI step  700] ELBO=8.554e+02 ell=1.914e+03 kl=1.058e+03 |μ-μ₀| mzi=0.0116 nl=0.0091 σ mzi=0.0419 nl=0.0462
+    [VI step  800] ELBO=2.591e+02 ell=1.287e+03 kl=1.028e+03 |μ-μ₀| mzi=0.0120 nl=0.0096 σ mzi=0.0423 nl=0.0465
+    [VI step  900] ELBO=6.174e+02 ell=1.580e+03 kl=9.621e+02 |μ-μ₀| mzi=0.0116 nl=0.0093 σ mzi=0.0427 nl=0.0468
+    [VI step 1000] ELBO=5.194e+02 ell=1.489e+03 kl=9.693e+02 |μ-μ₀| mzi=0.0123 nl=0.0095 σ mzi=0.0429 nl=0.0469
+  drift rms MZI=0.0064 NL=0.0209
+  VI 1000steps in 437.8s (converged=False)
+  MPJPE  oracle=0.0288 uncal=0.0239 cal=0.0579
+  FID    oracle=4.794 uncal=5.256 cal=6.890
+
+[stage1b] --- eps=1.0 seed 3/5 (10837) ---
+    [VI step  100] ELBO=-1.514e+03 ell=2.263e+03 kl=3.777e+03 |μ-μ₀| mzi=0.0085 nl=0.0063 σ mzi=0.0249 nl=0.0270
+    [VI step  200] ELBO=-2.008e+02 ell=2.071e+03 kl=2.272e+03 |μ-μ₀| mzi=0.0092 nl=0.0068 σ mzi=0.0314 nl=0.0360
+    [VI step  300] ELBO=-7.053e+02 ell=9.639e+02 kl=1.669e+03 |μ-μ₀| mzi=0.0105 nl=0.0078 σ mzi=0.0361 nl=0.0417
+    [VI step  400] ELBO=2.500e+02 ell=1.611e+03 kl=1.361e+03 |μ-μ₀| mzi=0.0106 nl=0.0081 σ mzi=0.0388 nl=0.0443
+    [VI step  500] ELBO=1.370e+02 ell=1.332e+03 kl=1.195e+03 |μ-μ₀| mzi=0.0109 nl=0.0079 σ mzi=0.0403 nl=0.0453
+    [VI step  600] ELBO=4.207e+02 ell=1.518e+03 kl=1.097e+03 |μ-μ₀| mzi=0.0112 nl=0.0078 σ mzi=0.0413 nl=0.0460
+    [VI step  700] ELBO=9.510e+02 ell=1.999e+03 kl=1.048e+03 |μ-μ₀| mzi=0.0118 nl=0.0082 σ mzi=0.0420 nl=0.0464
+    [VI step  800] ELBO=-3.732e+02 ell=6.393e+02 kl=1.012e+03 |μ-μ₀| mzi=0.0121 nl=0.0090 σ mzi=0.0424 nl=0.0466
+    [VI step  900] ELBO=3.570e+02 ell=1.343e+03 kl=9.858e+02 |μ-μ₀| mzi=0.0124 nl=0.0084 σ mzi=0.0428 nl=0.0468
+    [VI step 1000] ELBO=4.100e+02 ell=1.333e+03 kl=9.230e+02 |μ-μ₀| mzi=0.0118 nl=0.0088 σ mzi=0.0431 nl=0.0470
+  drift rms MZI=0.0064 NL=0.0214
+  VI 1000steps in 446.0s (converged=False)
+  MPJPE  oracle=0.0273 uncal=0.0216 cal=0.0393
+  FID    oracle=4.957 uncal=5.858 cal=9.428
+
+[stage1b] --- eps=1.0 seed 4/5 (10838) ---
+    [VI step  100] ELBO=-1.704e+03 ell=2.063e+03 kl=3.768e+03 |μ-μ₀| mzi=0.0084 nl=0.0064 σ mzi=0.0250 nl=0.0271
+    [VI step  200] ELBO=-1.491e+02 ell=2.135e+03 kl=2.284e+03 |μ-μ₀| mzi=0.0094 nl=0.0071 σ mzi=0.0315 nl=0.0362
+    [VI step  300] ELBO=3.099e+02 ell=2.000e+03 kl=1.690e+03 |μ-μ₀| mzi=0.0104 nl=0.0079 σ mzi=0.0360 nl=0.0417
+    [VI step  400] ELBO=-3.741e+01 ell=1.380e+03 kl=1.417e+03 |μ-μ₀| mzi=0.0111 nl=0.0087 σ mzi=0.0386 nl=0.0441
+    [VI step  500] ELBO=-7.586e+01 ell=1.219e+03 kl=1.295e+03 |μ-μ₀| mzi=0.0119 nl=0.0089 σ mzi=0.0399 nl=0.0450
+    [VI step  600] ELBO=9.586e+02 ell=2.095e+03 kl=1.137e+03 |μ-μ₀| mzi=0.0112 nl=0.0083 σ mzi=0.0410 nl=0.0458
+    [VI step  700] ELBO=5.472e+02 ell=1.638e+03 kl=1.090e+03 |μ-μ₀| mzi=0.0117 nl=0.0093 σ mzi=0.0416 nl=0.0462
+    [VI step  800] ELBO=2.851e+02 ell=1.338e+03 kl=1.053e+03 |μ-μ₀| mzi=0.0121 nl=0.0095 σ mzi=0.0421 nl=0.0465
+    [VI step  900] ELBO=7.260e+02 ell=1.737e+03 kl=1.011e+03 |μ-μ₀| mzi=0.0120 nl=0.0098 σ mzi=0.0425 nl=0.0468
+    [VI step 1000] ELBO=7.527e+02 ell=1.730e+03 kl=9.774e+02 |μ-μ₀| mzi=0.0121 nl=0.0092 σ mzi=0.0428 nl=0.0469
+  drift rms MZI=0.0064 NL=0.0213
+  VI 1000steps in 517.6s (converged=False)
+  MPJPE  oracle=0.0260 uncal=0.0217 cal=0.0493
+  FID    oracle=6.638 uncal=5.353 cal=11.736
+
+[stage1b] --- eps=1.0 seed 5/5 (10839) ---
+    [VI step  100] ELBO=-2.149e+03 ell=1.608e+03 kl=3.757e+03 |μ-μ₀| mzi=0.0080 nl=0.0061 σ mzi=0.0249 nl=0.0270
+    [VI step  200] ELBO=-3.232e+02 ell=1.975e+03 kl=2.298e+03 |μ-μ₀| mzi=0.0093 nl=0.0067 σ mzi=0.0313 nl=0.0359
+    [VI step  300] ELBO=1.985e+02 ell=1.867e+03 kl=1.669e+03 |μ-μ₀| mzi=0.0098 nl=0.0069 σ mzi=0.0358 nl=0.0416
+    [VI step  400] ELBO=6.652e+02 ell=2.029e+03 kl=1.364e+03 |μ-μ₀| mzi=0.0103 nl=0.0076 σ mzi=0.0386 nl=0.0441
+    [VI step  500] ELBO=-1.268e+03 ell=-2.386e+01 kl=1.244e+03 |μ-μ₀| mzi=0.0114 nl=0.0086 σ mzi=0.0401 nl=0.0452
+    [VI step  600] ELBO=4.887e+02 ell=1.622e+03 kl=1.133e+03 |μ-μ₀| mzi=0.0113 nl=0.0080 σ mzi=0.0410 nl=0.0457
+    [VI step  700] ELBO=9.594e+02 ell=2.037e+03 kl=1.077e+03 |μ-μ₀| mzi=0.0116 nl=0.0083 σ mzi=0.0417 nl=0.0461
+    [VI step  800] ELBO=-5.981e+02 ell=4.231e+02 kl=1.021e+03 |μ-μ₀| mzi=0.0117 nl=0.0086 σ mzi=0.0422 nl=0.0465
+    [VI step  900] ELBO=-4.695e+01 ell=9.370e+02 kl=9.839e+02 |μ-μ₀| mzi=0.0118 nl=0.0085 σ mzi=0.0425 nl=0.0468
+    [VI step 1000] ELBO=7.966e+01 ell=1.042e+03 kl=9.627e+02 |μ-μ₀| mzi=0.0121 nl=0.0084 σ mzi=0.0429 nl=0.0470
+  drift rms MZI=0.0065 NL=0.0207
+  VI 1000steps in 412.8s (converged=False)
+  MPJPE  oracle=0.0288 uncal=0.0206 cal=0.0459
+  FID    oracle=6.588 uncal=4.541 cal=19.848
+
+[stage1b] eps=1.0 AGG: oracle=0.0276 uncal=0.0222 cal=0.0471  sig_gap=+0.0054 cal<uncal p=0.999489835954076
+
+[stage1b] ========== eps_scale = 2.0 ==========
+[stage1b] 1-step innov std: MZI=0.0129 NL=0.0426
+
+[stage1b] --- eps=2.0 seed 1/5 (10835) ---
+    [VI step  100] ELBO=-2.187e+03 ell=1.648e+03 kl=3.835e+03 |μ-μ₀| mzi=0.0086 nl=0.0066 σ mzi=0.0247 nl=0.0269
+    [VI step  200] ELBO=-3.264e+02 ell=2.024e+03 kl=2.350e+03 |μ-μ₀| mzi=0.0095 nl=0.0071 σ mzi=0.0312 nl=0.0359
+    [VI step  300] ELBO=4.154e+02 ell=2.085e+03 kl=1.670e+03 |μ-μ₀| mzi=0.0100 nl=0.0077 σ mzi=0.0360 nl=0.0419
+    [VI step  400] ELBO=1.306e+02 ell=1.515e+03 kl=1.385e+03 |μ-μ₀| mzi=0.0108 nl=0.0081 σ mzi=0.0387 nl=0.0443
+    [VI step  500] ELBO=3.293e+02 ell=1.522e+03 kl=1.193e+03 |μ-μ₀| mzi=0.0107 nl=0.0076 σ mzi=0.0403 nl=0.0453
+    [VI step  600] ELBO=2.403e+02 ell=1.364e+03 kl=1.124e+03 |μ-μ₀| mzi=0.0116 nl=0.0078 σ mzi=0.0413 nl=0.0459
+    [VI step  700] ELBO=3.681e+02 ell=1.386e+03 kl=1.018e+03 |μ-μ₀| mzi=0.0111 nl=0.0080 σ mzi=0.0420 nl=0.0464/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+
+    [VI step  800] ELBO=6.474e+02 ell=1.651e+03 kl=1.004e+03 |μ-μ₀| mzi=0.0119 nl=0.0088 σ mzi=0.0425 nl=0.0468
+    [VI step  900] ELBO=2.128e+02 ell=1.179e+03 kl=9.666e+02 |μ-μ₀| mzi=0.0121 nl=0.0089 σ mzi=0.0429 nl=0.0470
+    [VI step 1000] ELBO=8.854e+02 ell=1.840e+03 kl=9.546e+02 |μ-μ₀| mzi=0.0125 nl=0.0088 σ mzi=0.0431 nl=0.0471
+  drift rms MZI=0.0130 NL=0.0422
+  VI 1000steps in 427.4s (converged=False)
+  MPJPE  oracle=0.0345 uncal=0.0233 cal=0.0454
+  FID    oracle=8.711 uncal=6.710 cal=13.045
+
+[stage1b] --- eps=2.0 seed 2/5 (10836) ---
+    [VI step  100] ELBO=-1.701e+03 ell=2.049e+03 kl=3.751e+03 |μ-μ₀| mzi=0.0085 nl=0.0066 σ mzi=0.0250 nl=0.0271
+    [VI step  200] ELBO=-4.559e+02 ell=1.760e+03 kl=2.215e+03 |μ-μ₀| mzi=0.0095 nl=0.0074 σ mzi=0.0318 nl=0.0366
+    [VI step  300] ELBO=3.125e+01 ell=1.606e+03 kl=1.574e+03 |μ-μ₀| mzi=0.0098 nl=0.0078 σ mzi=0.0365 nl=0.0424
+    [VI step  400] ELBO=4.806e+02 ell=1.787e+03 kl=1.307e+03 |μ-μ₀| mzi=0.0104 nl=0.0081 σ mzi=0.0391 nl=0.0446
+    [VI step  500] ELBO=7.917e+02 ell=1.962e+03 kl=1.170e+03 |μ-μ₀| mzi=0.0108 nl=0.0082 σ mzi=0.0405 nl=0.0456
+    [VI step  600] ELBO=6.433e+02 ell=1.732e+03 kl=1.089e+03 |μ-μ₀| mzi=0.0113 nl=0.0086 σ mzi=0.0414 nl=0.0461
+    [VI step  700] ELBO=8.839e+02 ell=1.926e+03 kl=1.042e+03 |μ-μ₀| mzi=0.0116 nl=0.0089 σ mzi=0.0420 nl=0.0463
+    [VI step  800] ELBO=2.883e+02 ell=1.302e+03 kl=1.014e+03 |μ-μ₀| mzi=0.0120 nl=0.0095 σ mzi=0.0424 nl=0.0466
+    [VI step  900] ELBO=6.637e+02 ell=1.616e+03 kl=9.525e+02 |μ-μ₀| mzi=0.0117 nl=0.0095 σ mzi=0.0428 nl=0.0468
+    [VI step 1000] ELBO=4.680e+02 ell=1.416e+03 kl=9.477e+02 |μ-μ₀| mzi=0.0122 nl=0.0094 σ mzi=0.0430 nl=0.0470
+  drift rms MZI=0.0128 NL=0.0418
+  VI 1000steps in 731.8s (converged=False)
+  MPJPE  oracle=0.0358 uncal=0.0239 cal=0.0526
+  FID    oracle=6.978 uncal=5.256 cal=7.784
+
+[stage1b] --- eps=2.0 seed 3/5 (10837) ---
+    [VI step  100] ELBO=-1.593e+03 ell=2.233e+03 kl=3.826e+03 |μ-μ₀| mzi=0.0088 nl=0.0066 σ mzi=0.0248 nl=0.0268
+    [VI step  200] ELBO=-1.897e+02 ell=2.101e+03 kl=2.291e+03 |μ-μ₀| mzi=0.0093 nl=0.0068 σ mzi=0.0314 nl=0.0359
+    [VI step  300] ELBO=-5.175e+02 ell=1.161e+03 kl=1.679e+03 |μ-μ₀| mzi=0.0106 nl=0.0077 σ mzi=0.0360 nl=0.0417
+    [VI step  400] ELBO=3.432e+02 ell=1.707e+03 kl=1.363e+03 |μ-μ₀| mzi=0.0107 nl=0.0080 σ mzi=0.0388 nl=0.0443
+    [VI step  500] ELBO=1.403e+02 ell=1.335e+03 kl=1.195e+03 |μ-μ₀| mzi=0.0110 nl=0.0079 σ mzi=0.0403 nl=0.0454
+    [VI step  600] ELBO=4.904e+02 ell=1.585e+03 kl=1.094e+03 |μ-μ₀| mzi=0.0112 nl=0.0079 σ mzi=0.0413 nl=0.0460
+    [VI step  700] ELBO=9.768e+02 ell=2.019e+03 kl=1.043e+03 |μ-μ₀| mzi=0.0118 nl=0.0082 σ mzi=0.0420 nl=0.0464
+    [VI step  800] ELBO=-3.332e+02 ell=6.766e+02 kl=1.010e+03 |μ-μ₀| mzi=0.0121 nl=0.0090 σ mzi=0.0425 nl=0.0466
+    [VI step  900] ELBO=2.665e+02 ell=1.262e+03 kl=9.956e+02 |μ-μ₀| mzi=0.0127 nl=0.0086 σ mzi=0.0429 nl=0.0469
+    [VI step 1000] ELBO=6.086e+02 ell=1.527e+03 kl=9.185e+02 |μ-μ₀| mzi=0.0118 nl=0.0087 σ mzi=0.0431 nl=0.0470
+  drift rms MZI=0.0127 NL=0.0429
+  VI 1000steps in 635.9s (converged=False)
+  MPJPE  oracle=0.0334 uncal=0.0216 cal=0.0399
+  FID    oracle=5.431 uncal=5.858 cal=10.402
+
+[stage1b] --- eps=2.0 seed 4/5 (10838) ---
+    [VI step  100] ELBO=-1.714e+03 ell=2.036e+03 kl=3.750e+03 |μ-μ₀| mzi=0.0086 nl=0.0066 σ mzi=0.0250 nl=0.0271
+    [VI step  200] ELBO=-1.161e+02 ell=2.142e+03 kl=2.258e+03 |μ-μ₀| mzi=0.0094 nl=0.0071 σ mzi=0.0316 nl=0.0362
+    [VI step  300] ELBO=3.827e+02 ell=2.056e+03 kl=1.673e+03 |μ-μ₀| mzi=0.0105 nl=0.0078 σ mzi=0.0360 nl=0.0417
+    [VI step  400] ELBO=3.966e+00 ell=1.391e+03 kl=1.387e+03 |μ-μ₀| mzi=0.0109 nl=0.0084 σ mzi=0.0387 nl=0.0442
+    [VI step  500] ELBO=1.342e+02 ell=1.408e+03 kl=1.274e+03 |μ-μ₀| mzi=0.0120 nl=0.0087 σ mzi=0.0401 nl=0.0452
+    [VI step  600] ELBO=1.023e+03 ell=2.140e+03 kl=1.117e+03 |μ-μ₀| mzi=0.0112 nl=0.0082 σ mzi=0.0411 nl=0.0459
+    [VI step  700] ELBO=5.078e+02 ell=1.574e+03 kl=1.066e+03 |μ-μ₀| mzi=0.0116 nl=0.0092 σ mzi=0.0418 nl=0.0463
+    [VI step  800] ELBO=2.477e+01 ell=1.051e+03 kl=1.026e+03 |μ-μ₀| mzi=0.0120 nl=0.0092 σ mzi=0.0423 nl=0.0466
+    [VI step  900] ELBO=6.734e+02 ell=1.662e+03 kl=9.890e+02 |μ-μ₀| mzi=0.0120 nl=0.0096 σ mzi=0.0426 nl=0.0469
+    [VI step 1000] ELBO=8.511e+02 ell=1.815e+03 kl=9.638e+02 |μ-μ₀| mzi=0.0122 nl=0.0091 σ mzi=0.0429 nl=0.0470
+  drift rms MZI=0.0129 NL=0.0426
+  VI 1000steps in 714.5s (converged=False)
+  MPJPE  oracle=0.0424 uncal=0.0217 cal=0.0900
+  FID    oracle=11.331 uncal=5.353 cal=10.707
+
+[stage1b] --- eps=2.0 seed 5/5 (10839) ---
+    [VI step  100] ELBO=-2.024e+03 ell=1.692e+03 kl=3.716e+03 |μ-μ₀| mzi=0.0083 nl=0.0062 σ mzi=0.0251 nl=0.0272
+    [VI step  200] ELBO=-2.666e+02 ell=1.973e+03 kl=2.240e+03 |μ-μ₀| mzi=0.0094 nl=0.0066 σ mzi=0.0316 nl=0.0363
+    [VI step  300] ELBO=1.792e+02 ell=1.813e+03 kl=1.633e+03 |μ-μ₀| mzi=0.0099 nl=0.0070 σ mzi=0.0361 nl=0.0418
+    [VI step  400] ELBO=6.188e+02 ell=1.958e+03 kl=1.339e+03 |μ-μ₀| mzi=0.0106 nl=0.0077 σ mzi=0.0389 nl=0.0443
+    [VI step  500] ELBO=-8.994e+02 ell=3.169e+02 kl=1.216e+03 |μ-μ₀| mzi=0.0115 nl=0.0083 σ mzi=0.0403 nl=0.0454
+    [VI step  600] ELBO=5.384e+02 ell=1.647e+03 kl=1.109e+03 |μ-μ₀| mzi=0.0114 nl=0.0079 σ mzi=0.0412 nl=0.0459
+    [VI step  700] ELBO=9.459e+02 ell=2.004e+03 kl=1.058e+03 |μ-μ₀| mzi=0.0118 nl=0.0082 σ mzi=0.0418 nl=0.0463
+    [VI step  800] ELBO=-2.511e+02 ell=7.528e+02 kl=1.004e+03 |μ-μ₀| mzi=0.0118 nl=0.0085 σ mzi=0.0423 nl=0.0466
+    [VI step  900] ELBO=1.215e+01 ell=9.635e+02 kl=9.513e+02 |μ-μ₀| mzi=0.0116 nl=0.0083 σ mzi=0.0427 nl=0.0469
+    [VI step 1000] ELBO=2.432e+02 ell=1.189e+03 kl=9.461e+02 |μ-μ₀| mzi=0.0122 nl=0.0084 σ mzi=0.0430 nl=0.0471
+  drift rms MZI=0.0130 NL=0.0414
+  VI 1000steps in 755.8s (converged=False)
+  MPJPE  oracle=0.0342 uncal=0.0206 cal=0.0525
+  FID    oracle=11.217 uncal=4.541 cal=23.100
+
+[stage1b] eps=2.0 AGG: oracle=0.0361 uncal=0.0222 cal=0.0561  sig_gap=+0.0138 cal<uncal p=0.9904198466851144
+
+[stage1b] ========== eps_scale = 5.0 ==========
+[stage1b] 1-step innov std: MZI=0.0321 NL=0.1065
+
+[stage1b] --- eps=5.0 seed 1/5 (10835) ---
+    [VI step  100] ELBO=-2.529e+03 ell=1.342e+03 kl=3.872e+03 |μ-μ₀| mzi=0.0100 nl=0.0075 σ mzi=0.0248 nl=0.0272
+    [VI step  200] ELBO=-1.643e+01 ell=2.377e+03 kl=2.394e+03 |μ-μ₀| mzi=0.0107 nl=0.0077 σ mzi=0.0313 nl=0.0362
+    [VI step  300] ELBO=1.265e+02 ell=1.838e+03 kl=1.711e+03 |μ-μ₀| mzi=0.0113 nl=0.0078 σ mzi=0.0362 nl=0.0421
+    [VI step  400] ELBO=-8.005e+02 ell=6.329e+02 kl=1.433e+03 |μ-μ₀| mzi=0.0120 nl=0.0085 σ mzi=0.0388 nl=0.0444
+    [VI step  500] ELBO=-3.447e+01 ell=1.205e+03 kl=1.240e+03 |μ-μ₀| mzi=0.0119 nl=0.0082 σ mzi=0.0404 nl=0.0455
+    [VI step  600] ELBO=2.430e+02 ell=1.395e+03 kl=1.152e+03 |μ-μ₀| mzi=0.0124 nl=0.0077 σ mzi=0.0414 nl=0.0460
+    [VI step  700] ELBO=2.429e+02 ell=1.298e+03 kl=1.055e+03 |μ-μ₀| mzi=0.0120 nl=0.0083 σ mzi=0.0421 nl=0.0465
+    [VI step  800] ELBO=6.834e+02 ell=1.719e+03 kl=1.035e+03 |μ-μ₀| mzi=0.0127 nl=0.0087 σ mzi=0.0425 nl=0.0468
+    [VI step  900] ELBO=1.276e+02 ell=1.132e+03 kl=1.004e+03 |μ-μ₀| mzi=0.0130 nl=0.0089 σ mzi=0.0429 nl=0.0470
+    [VI step 1000] ELBO=9.667e+02 ell=1.967e+03 kl=1.000e+03 |μ-μ₀| mzi=0.0134 nl=0.0094 σ mzi=0.0432 nl=0.0471
+  drift rms MZI=0.0324 NL=0.1054
+  VI 1000steps in 747.9s (converged=False)
+  MPJPE  oracle=0.0521 uncal=0.0233 cal=0.0668
+  FID    oracle=16.515 uncal=6.710 cal=16.620
+
+[stage1b] --- eps=5.0 seed 2/5 (10836) ---
+    [VI step  100] ELBO=-1.641e+03 ell=2.046e+03 kl=3.687e+03 |μ-μ₀| mzi=0.0090 nl=0.0067 σ mzi=0.0252 nl=0.0274
+    [VI step  200] ELBO=-3.022e+02 ell=1.854e+03 kl=2.156e+03 |μ-μ₀| mzi=0.0099 nl=0.0073 σ mzi=0.0321 nl=0.0368
+    [VI step  300] ELBO=7.669e+01 ell=1.585e+03 kl=1.508e+03 |μ-μ₀| mzi=0.0102 nl=0.0077 σ mzi=0.0370 nl=0.0428
+    [VI step  400] ELBO=5.288e+02 ell=1.785e+03 kl=1.256e+03 |μ-μ₀| mzi=0.0110 nl=0.0079 σ mzi=0.0396 nl=0.0450
+    [VI step  500] ELBO=7.043e+02 ell=1.815e+03 kl=1.111e+03 |μ-μ₀| mzi=0.0112 nl=0.0082 σ mzi=0.0410 nl=0.0461/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+
+    [VI step  600] ELBO=8.951e+02 ell=1.930e+03 kl=1.035e+03 |μ-μ₀| mzi=0.0117 nl=0.0090 σ mzi=0.0420 nl=0.0465
+    [VI step  700] ELBO=8.314e+02 ell=1.819e+03 kl=9.879e+02 |μ-μ₀| mzi=0.0120 nl=0.0086 σ mzi=0.0425 nl=0.0468
+    [VI step  800] ELBO=2.798e+02 ell=1.220e+03 kl=9.404e+02 |μ-μ₀| mzi=0.0120 nl=0.0091 σ mzi=0.0430 nl=0.0470
+    [VI step  900] ELBO=7.685e+02 ell=1.671e+03 kl=9.028e+02 |μ-μ₀| mzi=0.0121 nl=0.0095 σ mzi=0.0433 nl=0.0472
+    [VI step 1000] ELBO=1.906e+02 ell=1.086e+03 kl=8.958e+02 |μ-μ₀| mzi=0.0125 nl=0.0092 σ mzi=0.0436 nl=0.0474
+  drift rms MZI=0.0319 NL=0.1045
+  VI 1000steps in 732.7s (converged=False)
+  MPJPE  oracle=0.0725 uncal=0.0239 cal=0.0600
+  FID    oracle=8.503 uncal=5.256 cal=13.071
+
+[stage1b] --- eps=5.0 seed 3/5 (10837) ---
+    [VI step  100] ELBO=-1.437e+03 ell=2.372e+03 kl=3.809e+03 |μ-μ₀| mzi=0.0093 nl=0.0069 σ mzi=0.0249 nl=0.0270
+    [VI step  200] ELBO=-4.802e+00 ell=2.273e+03 kl=2.278e+03 |μ-μ₀| mzi=0.0097 nl=0.0071 σ mzi=0.0315 nl=0.0361
+    [VI step  300] ELBO=-1.158e+03 ell=5.222e+02 kl=1.681e+03 |μ-μ₀| mzi=0.0112 nl=0.0080 σ mzi=0.0361 nl=0.0419
+    [VI step  400] ELBO=4.228e+02 ell=1.779e+03 kl=1.356e+03 |μ-μ₀| mzi=0.0110 nl=0.0082 σ mzi=0.0389 nl=0.0444
+    [VI step  500] ELBO=-1.175e+02 ell=1.071e+03 kl=1.189e+03 |μ-μ₀| mzi=0.0115 nl=0.0079 σ mzi=0.0405 nl=0.0456
+    [VI step  600] ELBO=2.686e+02 ell=1.347e+03 kl=1.078e+03 |μ-μ₀| mzi=0.0115 nl=0.0080 σ mzi=0.0416 nl=0.0462
+    [VI step  700] ELBO=1.002e+03 ell=2.031e+03 kl=1.028e+03 |μ-μ₀| mzi=0.0121 nl=0.0082 σ mzi=0.0423 nl=0.0466
+    [VI step  800] ELBO=-4.243e+02 ell=5.759e+02 kl=1.000e+03 |μ-μ₀| mzi=0.0125 nl=0.0091 σ mzi=0.0427 nl=0.0469
+    [VI step  900] ELBO=3.106e+02 ell=1.314e+03 kl=1.003e+03 |μ-μ₀| mzi=0.0133 nl=0.0093 σ mzi=0.0431 nl=0.0471
+    [VI step 1000] ELBO=4.925e+02 ell=1.401e+03 kl=9.082e+02 |μ-μ₀| mzi=0.0122 nl=0.0086 σ mzi=0.0434 nl=0.0472
+  drift rms MZI=0.0319 NL=0.1071
+  VI 1000steps in 683.4s (converged=False)
+  MPJPE  oracle=0.0583 uncal=0.0216 cal=0.0536
+  FID    oracle=12.147 uncal=5.858 cal=15.415
+
+[stage1b] --- eps=5.0 seed 4/5 (10838) ---
+    [VI step  100] ELBO=-1.772e+03 ell=2.065e+03 kl=3.837e+03 |μ-μ₀| mzi=0.0100 nl=0.0076 σ mzi=0.0249 nl=0.0270
+    [VI step  200] ELBO=1.135e+02 ell=2.395e+03 kl=2.281e+03 |μ-μ₀| mzi=0.0106 nl=0.0080 σ mzi=0.0316 nl=0.0363
+    [VI step  300] ELBO=1.586e+02 ell=1.814e+03 kl=1.656e+03 |μ-μ₀| mzi=0.0113 nl=0.0082 σ mzi=0.0363 nl=0.0420
+    [VI step  400] ELBO=2.566e+02 ell=1.607e+03 kl=1.350e+03 |μ-μ₀| mzi=0.0117 nl=0.0078 σ mzi=0.0391 nl=0.0447
+    [VI step  500] ELBO=6.532e+02 ell=1.899e+03 kl=1.246e+03 |μ-μ₀| mzi=0.0128 nl=0.0087 σ mzi=0.0406 nl=0.0457
+    [VI step  600] ELBO=8.452e+02 ell=1.917e+03 kl=1.072e+03 |μ-μ₀| mzi=0.0117 nl=0.0083 σ mzi=0.0416 nl=0.0464
+    [VI step  700] ELBO=7.483e+02 ell=1.771e+03 kl=1.022e+03 |μ-μ₀| mzi=0.0122 nl=0.0086 σ mzi=0.0423 nl=0.0468
+    [VI step  800] ELBO=3.863e+02 ell=1.384e+03 kl=9.974e+02 |μ-μ₀| mzi=0.0127 nl=0.0092 σ mzi=0.0428 nl=0.0471
+    [VI step  900] ELBO=7.900e+02 ell=1.738e+03 kl=9.481e+02 |μ-μ₀| mzi=0.0125 nl=0.0094 σ mzi=0.0432 nl=0.0473
+  drift rms MZI=0.0322 NL=0.1065
+  VI 910steps in 619.3s (converged=True)
+  MPJPE  oracle=0.0611 uncal=0.0217 cal=0.0895
+  FID    oracle=21.567 uncal=5.353 cal=20.756
+
+[stage1b] --- eps=5.0 seed 5/5 (10839) ---
+    [VI step  100] ELBO=-2.038e+03 ell=1.724e+03 kl=3.762e+03 |μ-μ₀| mzi=0.0099 nl=0.0073 σ mzi=0.0251 nl=0.0273
+    [VI step  200] ELBO=-1.825e+02 ell=2.024e+03 kl=2.207e+03 |μ-μ₀| mzi=0.0104 nl=0.0072 σ mzi=0.0320 nl=0.0369
+    [VI step  300] ELBO=-1.434e+02 ell=1.460e+03 kl=1.603e+03 |μ-μ₀| mzi=0.0110 nl=0.0077 σ mzi=0.0366 nl=0.0425
+    [VI step  400] ELBO=4.729e+02 ell=1.801e+03 kl=1.329e+03 |μ-μ₀| mzi=0.0118 nl=0.0082 σ mzi=0.0393 nl=0.0449
+    [VI step  500] ELBO=-1.262e+03 ell=-6.582e+01 kl=1.196e+03 |μ-μ₀| mzi=0.0125 nl=0.0088 σ mzi=0.0408 nl=0.0460
+    [VI step  600] ELBO=3.610e+02 ell=1.465e+03 kl=1.104e+03 |μ-μ₀| mzi=0.0127 nl=0.0087 σ mzi=0.0417 nl=0.0464
+    [VI step  700] ELBO=9.226e+02 ell=1.958e+03 kl=1.036e+03 |μ-μ₀| mzi=0.0127 nl=0.0085 σ mzi=0.0424 nl=0.0468
+    [VI step  800] ELBO=-1.694e+02 ell=8.289e+02 kl=9.982e+02 |μ-μ₀| mzi=0.0130 nl=0.0089 σ mzi=0.0428 nl=0.0471
+    [VI step  900] ELBO=-2.837e+02 ell=6.626e+02 kl=9.463e+02 |μ-μ₀| mzi=0.0127 nl=0.0092 σ mzi=0.0432 nl=0.0473
+    [VI step 1000] ELBO=5.120e+02 ell=1.440e+03 kl=9.280e+02 |μ-μ₀| mzi=0.0129 nl=0.0086 σ mzi=0.0435 nl=0.0474
+  drift rms MZI=0.0325 NL=0.1036
+  VI 1000steps in 668.8s (converged=False)
+  MPJPE  oracle=0.0505 uncal=0.0206 cal=0.0717
+  FID    oracle=20.077 uncal=4.541 cal=22.388
+
+[stage1b] eps=5.0 AGG: oracle=0.0589 uncal=0.0222 cal=0.0683  sig_gap=+0.0367 cal<uncal p=0.9990595841768771
+
+[stage1b] ========== eps_scale = 10.0 ==========
+[stage1b] 1-step innov std: MZI=0.0643 NL=0.2129
+
+[stage1b] --- eps=10.0 seed 1/5 (10835) ---
+    [VI step  100] ELBO=-2.321e+03 ell=1.587e+03 kl=3.908e+03 |μ-μ₀| mzi=0.0127 nl=0.0089 σ mzi=0.0250 nl=0.0275
+    [VI step  200] ELBO=-3.507e+02 ell=2.050e+03 kl=2.401e+03 |μ-μ₀| mzi=0.0130 nl=0.0101 σ mzi=0.0316 nl=0.0368
+    [VI step  300] ELBO=1.411e+02 ell=1.871e+03 kl=1.730e+03 |μ-μ₀| mzi=0.0133 nl=0.0097 σ mzi=0.0365 nl=0.0427
+    [VI step  400] ELBO=-6.183e+02 ell=8.344e+02 kl=1.453e+03 |μ-μ₀| mzi=0.0140 nl=0.0108 σ mzi=0.0393 nl=0.0451
+    [VI step  500] ELBO=-1.165e+03 ell=1.321e+02 kl=1.297e+03 |μ-μ₀| mzi=0.0144 nl=0.0103 σ mzi=0.0409 nl=0.0461
+    [VI step  600] ELBO=2.889e+02 ell=1.502e+03 kl=1.214e+03 |μ-μ₀| mzi=0.0148 nl=0.0106 σ mzi=0.0418 nl=0.0467
+    [VI step  700] ELBO=9.055e+01 ell=1.216e+03 kl=1.125e+03 |μ-μ₀| mzi=0.0146 nl=0.0106 σ mzi=0.0425 nl=0.0471
+    [VI step  800] ELBO=5.304e+02 ell=1.608e+03 kl=1.078e+03 |μ-μ₀| mzi=0.0147 nl=0.0106 σ mzi=0.0431 nl=0.0474
+    [VI step  900] ELBO=2.154e+02 ell=1.249e+03 kl=1.034e+03 |μ-μ₀| mzi=0.0148 nl=0.0100 σ mzi=0.0435 nl=0.0475
+    [VI step 1000] ELBO=4.390e+02 ell=1.465e+03 kl=1.026e+03 |μ-μ₀| mzi=0.0151 nl=0.0109 σ mzi=0.0437 nl=0.0477
+  drift rms MZI=0.0649 NL=0.2109
+  VI 1000steps in 744.6s (converged=False)
+  MPJPE  oracle=0.0737 uncal=0.0233 cal=0.0704
+  FID    oracle=18.130 uncal=6.710 cal=20.822
+
+[stage1b] --- eps=10.0 seed 2/5 (10836) ---
+    [VI step  100] ELBO=-1.544e+03 ell=2.127e+03 kl=3.671e+03 |μ-μ₀| mzi=0.0106 nl=0.0081 σ mzi=0.0255 nl=0.0278
+    [VI step  200] ELBO=-2.049e+02 ell=1.896e+03 kl=2.101e+03 |μ-μ₀| mzi=0.0115 nl=0.0086 σ mzi=0.0327 nl=0.0376
+    [VI step  300] ELBO=8.505e+01 ell=1.573e+03 kl=1.488e+03 |μ-μ₀| mzi=0.0120 nl=0.0082 σ mzi=0.0376 nl=0.0435
+    [VI step  400] ELBO=3.925e+02 ell=1.642e+03 kl=1.249e+03 |μ-μ₀| mzi=0.0126 nl=0.0092 σ mzi=0.0402 nl=0.0457
+    [VI step  500] ELBO=7.232e+02 ell=1.818e+03 kl=1.095e+03 |μ-μ₀| mzi=0.0126 nl=0.0089 σ mzi=0.0417 nl=0.0467
+    [VI step  600] ELBO=7.594e+02 ell=1.786e+03 kl=1.026e+03 |μ-μ₀| mzi=0.0130 nl=0.0099 σ mzi=0.0426 nl=0.0471
+    [VI step  700] ELBO=8.506e+02 ell=1.820e+03 kl=9.698e+02 |μ-μ₀| mzi=0.0131 nl=0.0094 σ mzi=0.0432 nl=0.0473
+    [VI step  800] ELBO=1.083e+02 ell=1.078e+03 kl=9.697e+02 |μ-μ₀| mzi=0.0139 nl=0.0107 σ mzi=0.0436 nl=0.0475
+    [VI step  900] ELBO=6.674e+02 ell=1.581e+03 kl=9.139e+02 |μ-μ₀| mzi=0.0136 nl=0.0103 σ mzi=0.0440 nl=0.0478
+    [VI step 1000] ELBO=5.569e+02 ell=1.422e+03 kl=8.653e+02 |μ-μ₀| mzi=0.0133 nl=0.0099 σ mzi=0.0442 nl=0.0479
+  drift rms MZI=0.0638 NL=0.2090
+  VI 1000steps in 804.5s (converged=False)
+  MPJPE  oracle=0.1319 uncal=0.0239 cal=0.1540
+  FID    oracle=20.235 uncal=5.256 cal=19.457
+
+[stage1b] --- eps=10.0 seed 3/5 (10837) ---
+    [VI step  100] ELBO=-1.608e+03 ell=2.205e+03 kl=3.813e+03 |μ-μ₀| mzi=0.0115 nl=0.0089 σ mzi=0.0251 nl=0.0274
+    [VI step  200] ELBO=9.858e+01 ell=2.312e+03 kl=2.213e+03 |μ-μ₀| mzi=0.0120 nl=0.0091 σ mzi=0.0322 nl=0.0372
+    [VI step  300] ELBO=-1.175e+03 ell=4.515e+02 kl=1.627e+03 |μ-μ₀| mzi=0.0127 nl=0.0097 σ mzi=0.0368 nl=0.0428
+    [VI step  400] ELBO=8.546e+02 ell=2.176e+03 kl=1.321e+03 |μ-μ₀| mzi=0.0129 nl=0.0088 σ mzi=0.0396 nl=0.0454/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+
+    [VI step  500] ELBO=1.549e+02 ell=1.337e+03 kl=1.182e+03 |μ-μ₀| mzi=0.0135 nl=0.0093 σ mzi=0.0413 nl=0.0464
+  drift rms MZI=0.0637 NL=0.2143
+  VI 570steps in 252.7s (converged=True)
+  MPJPE  oracle=0.1325 uncal=0.0216 cal=0.1680
+  FID    oracle=21.330 uncal=5.858 cal=20.916
+
+[stage1b] --- eps=10.0 seed 4/5 (10838) ---
+    [VI step  100] ELBO=-1.730e+03 ell=2.169e+03 kl=3.899e+03 |μ-μ₀| mzi=0.0122 nl=0.0090 σ mzi=0.0250 nl=0.0273
+    [VI step  200] ELBO=-3.054e+02 ell=1.952e+03 kl=2.257e+03 |μ-μ₀| mzi=0.0128 nl=0.0090 σ mzi=0.0323 nl=0.0374
+    [VI step  300] ELBO=1.903e+02 ell=1.902e+03 kl=1.712e+03 |μ-μ₀| mzi=0.0138 nl=0.0104 σ mzi=0.0368 nl=0.0429
+    [VI step  400] ELBO=3.029e+02 ell=1.662e+03 kl=1.359e+03 |μ-μ₀| mzi=0.0132 nl=0.0096 σ mzi=0.0396 nl=0.0453
+    [VI step  500] ELBO=7.164e+02 ell=1.972e+03 kl=1.255e+03 |μ-μ₀| mzi=0.0142 nl=0.0103 σ mzi=0.0411 nl=0.0463
+    [VI step  600] ELBO=1.647e+02 ell=1.272e+03 kl=1.107e+03 |μ-μ₀| mzi=0.0136 nl=0.0101 σ mzi=0.0421 nl=0.0469
+    [VI step  700] ELBO=5.527e+02 ell=1.657e+03 kl=1.104e+03 |μ-μ₀| mzi=0.0147 nl=0.0110 σ mzi=0.0428 nl=0.0473
+    [VI step  800] ELBO=-3.294e+02 ell=7.094e+02 kl=1.039e+03 |μ-μ₀| mzi=0.0145 nl=0.0104 σ mzi=0.0433 nl=0.0475
+    [VI step  900] ELBO=6.760e+02 ell=1.671e+03 kl=9.954e+02 |μ-μ₀| mzi=0.0144 nl=0.0106 σ mzi=0.0437 nl=0.0478
+    [VI step 1000] ELBO=7.985e+02 ell=1.791e+03 kl=9.925e+02 |μ-μ₀| mzi=0.0148 nl=0.0108 σ mzi=0.0439 nl=0.0479
+  drift rms MZI=0.0644 NL=0.2131
+  VI 1000steps in 466.1s (converged=False)
+  MPJPE  oracle=0.1157 uncal=0.0217 cal=0.0843
+  FID    oracle=21.682 uncal=5.353 cal=21.128
+
+[stage1b] --- eps=10.0 seed 5/5 (10839) ---
+    [VI step  100] ELBO=-2.207e+03 ell=1.627e+03 kl=3.834e+03 |μ-μ₀| mzi=0.0122 nl=0.0091 σ mzi=0.0252 nl=0.0275
+    [VI step  200] ELBO=1.235e+01 ell=2.288e+03 kl=2.275e+03 |μ-μ₀| mzi=0.0127 nl=0.0090 σ mzi=0.0321 nl=0.0371
+    [VI step  300] ELBO=4.338e+01 ell=1.688e+03 kl=1.644e+03 |μ-μ₀| mzi=0.0130 nl=0.0090 σ mzi=0.0368 nl=0.0429
+    [VI step  400] ELBO=4.762e+02 ell=1.852e+03 kl=1.376e+03 |μ-μ₀| mzi=0.0136 nl=0.0096 σ mzi=0.0396 nl=0.0454
+    [VI step  500] ELBO=-1.433e+03 ell=-2.173e+02 kl=1.216e+03 |μ-μ₀| mzi=0.0138 nl=0.0093 σ mzi=0.0411 nl=0.0464
+    [VI step  600] ELBO=3.106e+02 ell=1.431e+03 kl=1.120e+03 |μ-μ₀| mzi=0.0139 nl=0.0098 σ mzi=0.0421 nl=0.0469
+    [VI step  700] ELBO=4.429e+02 ell=1.508e+03 kl=1.065e+03 |μ-μ₀| mzi=0.0142 nl=0.0095 σ mzi=0.0428 nl=0.0473
+    [VI step  800] ELBO=2.691e+02 ell=1.248e+03 kl=9.785e+02 |μ-μ₀| mzi=0.0137 nl=0.0092 σ mzi=0.0433 nl=0.0476
+    [VI step  900] ELBO=-4.540e+02 ell=5.111e+02 kl=9.651e+02 |μ-μ₀| mzi=0.0141 nl=0.0099 σ mzi=0.0437 nl=0.0478
+    [VI step 1000] ELBO=4.076e+02 ell=1.362e+03 kl=9.549e+02 |μ-μ₀| mzi=0.0144 nl=0.0098 σ mzi=0.0440 nl=0.0479
+  drift rms MZI=0.0649 NL=0.2072
+  VI 1000steps in 479.6s (converged=False)
+  MPJPE  oracle=0.1239 uncal=0.0206 cal=0.0981
+  FID    oracle=24.386 uncal=4.541 cal=24.403
+
+[stage1b] eps=10.0 AGG: oracle=0.1155 uncal=0.0222 cal=0.1150  sig_gap=+0.0933 cal<uncal p=0.9956383609313737
+
+[stage1b] ========== eps_scale = 20.0 ==========
+[stage1b] 1-step innov std: MZI=0.1286 NL=0.4258
+
+[stage1b] --- eps=20.0 seed 1/5 (10835) ---
+    [VI step  100] ELBO=-2.455e+03 ell=1.526e+03 kl=3.982e+03 |μ-μ₀| mzi=0.0148 nl=0.0089 σ mzi=0.0252 nl=0.0279
+    [VI step  200] ELBO=-7.756e+02 ell=1.633e+03 kl=2.408e+03 |μ-μ₀| mzi=0.0151 nl=0.0094 σ mzi=0.0322 nl=0.0377
+    [VI step  300] ELBO=-7.095e+02 ell=1.011e+03 kl=1.721e+03 |μ-μ₀| mzi=0.0150 nl=0.0087 σ mzi=0.0371 nl=0.0437
+    [VI step  400] ELBO=-2.825e+03 ell=-1.296e+03 kl=1.529e+03 |μ-μ₀| mzi=0.0165 nl=0.0109 σ mzi=0.0398 nl=0.0459
+    [VI step  500] ELBO=-7.503e+02 ell=5.741e+02 kl=1.324e+03 |μ-μ₀| mzi=0.0162 nl=0.0090 σ mzi=0.0414 nl=0.0467
+    [VI step  600] ELBO=7.212e+01 ell=1.311e+03 kl=1.239e+03 |μ-μ₀| mzi=0.0164 nl=0.0093 σ mzi=0.0423 nl=0.0472
+    [VI step  700] ELBO=-2.958e+01 ell=1.118e+03 kl=1.148e+03 |μ-μ₀| mzi=0.0161 nl=0.0096 σ mzi=0.0430 nl=0.0476
+    [VI step  800] ELBO=3.749e+02 ell=1.541e+03 kl=1.166e+03 |μ-μ₀| mzi=0.0170 nl=0.0104 σ mzi=0.0435 nl=0.0478
+    [VI step  900] ELBO=-4.610e+02 ell=6.666e+02 kl=1.128e+03 |μ-μ₀| mzi=0.0170 nl=0.0101 σ mzi=0.0439 nl=0.0479
+    [VI step 1000] ELBO=2.232e+02 ell=1.285e+03 kl=1.061e+03 |μ-μ₀| mzi=0.0165 nl=0.0098 σ mzi=0.0442 nl=0.0481
+  drift rms MZI=0.1297 NL=0.4218
+  VI 1000steps in 496.5s (converged=False)
+  MPJPE  oracle=0.1072 uncal=0.0233 cal=0.1147
+  FID    oracle=22.174 uncal=6.710 cal=39.380
+
+[stage1b] --- eps=20.0 seed 2/5 (10836) ---
+    [VI step  100] ELBO=-1.812e+03 ell=2.027e+03 kl=3.839e+03 |μ-μ₀| mzi=0.0142 nl=0.0084 σ mzi=0.0255 nl=0.0280
+    [VI step  200] ELBO=-4.191e+02 ell=1.760e+03 kl=2.179e+03 |μ-μ₀| mzi=0.0146 nl=0.0087 σ mzi=0.0330 nl=0.0384
+    [VI step  300] ELBO=1.409e+02 ell=1.688e+03 kl=1.547e+03 |μ-μ₀| mzi=0.0148 nl=0.0090 σ mzi=0.0381 nl=0.0445
+    [VI step  400] ELBO=5.808e+02 ell=1.895e+03 kl=1.315e+03 |μ-μ₀| mzi=0.0155 nl=0.0090 σ mzi=0.0408 nl=0.0467
+    [VI step  500] ELBO=6.941e+02 ell=1.919e+03 kl=1.224e+03 |μ-μ₀| mzi=0.0161 nl=0.0099 σ mzi=0.0422 nl=0.0475
+    [VI step  600] ELBO=9.117e+02 ell=2.015e+03 kl=1.104e+03 |μ-μ₀| mzi=0.0157 nl=0.0098 σ mzi=0.0432 nl=0.0479
+    [VI step  700] ELBO=6.277e+02 ell=1.683e+03 kl=1.055e+03 |μ-μ₀| mzi=0.0159 nl=0.0097 σ mzi=0.0438 nl=0.0481
+    [VI step  800] ELBO=-3.244e+02 ell=7.132e+02 kl=1.038e+03 |μ-μ₀| mzi=0.0163 nl=0.0108 σ mzi=0.0442 nl=0.0483
+    [VI step  900] ELBO=-3.256e+02 ell=6.523e+02 kl=9.779e+02 |μ-μ₀| mzi=0.0160 nl=0.0101 σ mzi=0.0446 nl=0.0485
+    [VI step 1000] ELBO=3.349e+02 ell=1.274e+03 kl=9.391e+02 |μ-μ₀| mzi=0.0157 nl=0.0098 σ mzi=0.0449 nl=0.0486
+  drift rms MZI=0.1275 NL=0.4181
+  VI 1000steps in 469.2s (converged=False)
+  MPJPE  oracle=0.2402 uncal=0.0239 cal=0.2603
+  FID    oracle=19.756 uncal=5.256 cal=19.397
+
+[stage1b] --- eps=20.0 seed 3/5 (10837) ---
+    [VI step  100] ELBO=-1.830e+03 ell=2.130e+03 kl=3.960e+03 |μ-μ₀| mzi=0.0140 nl=0.0088 σ mzi=0.0250 nl=0.0273
+    [VI step  200] ELBO=-5.335e+02 ell=1.662e+03 kl=2.196e+03 |μ-μ₀| mzi=0.0140 nl=0.0084 σ mzi=0.0327 nl=0.0381
+    [VI step  300] ELBO=3.821e+02 ell=1.910e+03 kl=1.528e+03 |μ-μ₀| mzi=0.0143 nl=0.0086 σ mzi=0.0380 nl=0.0446
+    [VI step  400] ELBO=4.703e+02 ell=1.717e+03 kl=1.247e+03 |μ-μ₀| mzi=0.0145 nl=0.0083 σ mzi=0.0408 nl=0.0468
+    [VI step  500] ELBO=6.876e+02 ell=1.806e+03 kl=1.118e+03 |μ-μ₀| mzi=0.0148 nl=0.0086 σ mzi=0.0423 nl=0.0476
+    [VI step  600] ELBO=4.151e+02 ell=1.449e+03 kl=1.034e+03 |μ-μ₀| mzi=0.0149 nl=0.0088 σ mzi=0.0432 nl=0.0481
+  drift rms MZI=0.1275 NL=0.4286
+  VI 670steps in 313.0s (converged=True)
+  MPJPE  oracle=0.2281 uncal=0.0216 cal=0.2430
+  FID    oracle=23.791 uncal=5.858 cal=23.577
+
+[stage1b] --- eps=20.0 seed 4/5 (10838) ---
+    [VI step  100] ELBO=-2.108e+03 ell=1.947e+03 kl=4.054e+03 |μ-μ₀| mzi=0.0161 nl=0.0095 σ mzi=0.0252 nl=0.0277
+    [VI step  200] ELBO=-1.213e+03 ell=1.270e+03 kl=2.483e+03 |μ-μ₀| mzi=0.0166 nl=0.0100 σ mzi=0.0322 nl=0.0375
+    [VI step  300] ELBO=-2.863e+01 ell=1.864e+03 kl=1.893e+03 |μ-μ₀| mzi=0.0174 nl=0.0107 σ mzi=0.0369 nl=0.0435
+    [VI step  400] ELBO=-2.126e+02 ell=1.378e+03 kl=1.591e+03 |μ-μ₀| mzi=0.0173 nl=0.0105 σ mzi=0.0396 nl=0.0458
+    [VI step  500] ELBO=2.442e+02 ell=1.700e+03 kl=1.456e+03 |μ-μ₀| mzi=0.0177 nl=0.0106 σ mzi=0.0412 nl=0.0467
+    [VI step  600] ELBO=2.332e+02 ell=1.574e+03 kl=1.341e+03 |μ-μ₀| mzi=0.0176 nl=0.0106 σ mzi=0.0422 nl=0.0472
+    [VI step  700] ELBO=-1.013e+02 ell=1.226e+03 kl=1.327e+03 |μ-μ₀| mzi=0.0184 nl=0.0110 σ mzi=0.0429 nl=0.0476
+    [VI step  800] ELBO=1.586e+01 ell=1.258e+03 kl=1.242e+03 |μ-μ₀| mzi=0.0180 nl=0.0107 σ mzi=0.0434 nl=0.0479
+    [VI step  900] ELBO=2.716e+02 ell=1.528e+03 kl=1.256e+03 |μ-μ₀| mzi=0.0186 nl=0.0122 σ mzi=0.0438 nl=0.0481
+    [VI step 1000] ELBO=2.924e+02 ell=1.515e+03 kl=1.222e+03 |μ-μ₀| mzi=0.0186 nl=0.0115 σ mzi=0.0441 nl=0.0482
+  drift rms MZI=0.1287 NL=0.4261
+  VI 1000steps in 479.8s (converged=False)
+  MPJPE  oracle=0.2060 uncal=0.0217 cal=0.1453
+  FID    oracle=20.004 uncal=5.353 cal=20.386
+
+[stage1b] --- eps=20.0 seed 5/5 (10839) ---
+    [VI step  100] ELBO=-1.884e+03 ell=2.121e+03 kl=4.005e+03 |μ-μ₀| mzi=0.0150 nl=0.0100 σ mzi=0.0251 nl=0.0277
+    [VI step  200] ELBO=9.277e+01 ell=2.309e+03 kl=2.216e+03 |μ-μ₀| mzi=0.0144 nl=0.0083 σ mzi=0.0329 nl=0.0385
+    [VI step  300] ELBO=-7.588e+02 ell=8.548e+02 kl=1.614e+03 |μ-μ₀| mzi=0.0149 nl=0.0089 σ mzi=0.0378 nl=0.0444
+    [VI step  400] ELBO=7.759e+02 ell=2.116e+03 kl=1.340e+03 |μ-μ₀| mzi=0.0151 nl=0.0091 σ mzi=0.0405 nl=0.0466
+    [VI step  500] ELBO=1.672e+02 ell=1.409e+03 kl=1.242e+03 |μ-μ₀| mzi=0.0159 nl=0.0098 σ mzi=0.0419 nl=0.0475
+    [VI step  600] ELBO=3.068e+02 ell=1.503e+03 kl=1.196e+03 |μ-μ₀| mzi=0.0166 nl=0.0107 σ mzi=0.0429 nl=0.0478
+    [VI step  700] ELBO=9.273e+02 ell=2.014e+03 kl=1.086e+03 |μ-μ₀| mzi=0.0160 nl=0.0094 σ mzi=0.0436 nl=0.0480
+    [VI step  800] ELBO=9.727e+02 ell=1.975e+03 kl=1.002e+03 |μ-μ₀| mzi=0.0156 nl=0.0094 σ mzi=0.0441 nl=0.0483
+    [VI step  900] ELBO=-3.182e+02 ell=7.187e+02 kl=1.037e+03 |μ-μ₀| mzi=0.0166 nl=0.0104 σ mzi=0.0444 nl=0.0485
+    [VI step 1000] ELBO=5.047e+02 ell=1.495e+03 kl=9.899e+02 |μ-μ₀| mzi=0.0163 nl=0.0098 σ mzi=0.0447 nl=0.0486
+  drift rms MZI=0.1299 NL=0.4143
+  VI 1000steps in 559.6s (converged=False)
+  MPJPE  oracle=0.2928 uncal=0.0206 cal=0.2693
+  FID    oracle=23.968 uncal=4.541 cal=20.525
+
+[stage1b] eps=20.0 AGG: oracle=0.2149 uncal=0.0222 cal=0.2065  sig_gap=+0.1927 cal<uncal p=0.9977307697431875
+
+[stage1b] ======== LADDER SUMMARY ========
+   eps   oracle    uncal      cal      gap    cal<u p  FID_r  gate
+   1.0   0.0276   0.0222   0.0471  +0.0054      0.999   2.46  fail
+   2.0   0.0361   0.0222   0.0561  +0.0138      0.990   2.35  fail
+   5.0   0.0589   0.0222   0.0683  +0.0367      0.999   3.18  fail
+  10.0   0.1155   0.0222   0.1150  +0.0933      0.996   3.85  fail
+  20.0   0.2149   0.0222   0.2065  +0.1927      0.998   4.45  fail
+
+[stage1b] passing eps = []  ==>  overall FAIL
+[stage1b] report: /Users/fans/code/.claude/worktrees/clean-methodology/logs/pin_motion_pilot/stage1b_ladder_action1_20260424_022103.json
+[stage1b] wall: 16911.7s

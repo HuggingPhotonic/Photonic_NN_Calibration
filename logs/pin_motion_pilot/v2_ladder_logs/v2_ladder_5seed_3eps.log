@@ -1,0 +1,289 @@
+[v2] spec: PINMotionLatentSpec(n_mzi=10080, n_nl=1008, n_total=11088, n_params=90)
+
+[v2] ========== eps = 1.0 ==========
+
+[v2] --- eps=1.0 seed 1/5 (10835) ---
+    [VI step  200] ELBO=-2.295e+02 ell=2.108e+03 kl=2.338e+03 |μ-μ₀| mzi=0.0098 nl=0.0077 σ mzi=0.0314 nl=0.0362
+    [VI step  400] ELBO=5.200e+02 ell=1.889e+03 kl=1.369e+03 |μ-μ₀| mzi=0.0102 nl=0.0082 σ mzi=0.0387 nl=0.0443
+    [VI step  600] ELBO=2.123e+02 ell=1.316e+03 kl=1.104e+03 |μ-μ₀| mzi=0.0110 nl=0.0080 σ mzi=0.0412 nl=0.0460
+    [VI step  800] ELBO=7.142e+02 ell=1.692e+03 kl=9.782e+02 |μ-μ₀| mzi=0.0113 nl=0.0086 σ mzi=0.0424 nl=0.0468
+    [VI step 1000] ELBO=4.607e+02 ell=1.389e+03 kl=9.287e+02 |μ-μ₀| mzi=0.0118 nl=0.0089 σ mzi=0.0431 nl=0.0471
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.0065 nl=0.0211 | VI 1000steps in 409s (converged=False)
+  RECOV: eta_mzi=-3.186 eta_nl=-0.168 | cos_mzi=+0.021 cos_nl=+0.006
+  PRED : mse_uncal=3.08e-05 mse_cal=2.22e-04 gain=-6.221
+  OMPJ : oracle-uncal=0.0221 oracle-cal=0.0323 gain=-0.458
+  GT   : oracle=0.0272 uncal=0.0233 cal=0.0451
+
+[v2] --- eps=1.0 seed 2/5 (10836) ---
+    [VI step  200] ELBO=-4.781e+02 ell=1.743e+03 kl=2.221e+03 |μ-μ₀| mzi=0.0094 nl=0.0073 σ mzi=0.0318 nl=0.0367
+    [VI step  400] ELBO=4.538e+02 ell=1.776e+03 kl=1.322e+03 |μ-μ₀| mzi=0.0103 nl=0.0081 σ mzi=0.0390 nl=0.0445
+    [VI step  600] ELBO=5.584e+02 ell=1.661e+03 kl=1.102e+03 |μ-μ₀| mzi=0.0112 nl=0.0086 σ mzi=0.0413 nl=0.0460
+    [VI step  800] ELBO=2.591e+02 ell=1.287e+03 kl=1.028e+03 |μ-μ₀| mzi=0.0120 nl=0.0096 σ mzi=0.0423 nl=0.0465
+    [VI step 1000] ELBO=5.194e+02 ell=1.489e+03 kl=9.693e+02 |μ-μ₀| mzi=0.0123 nl=0.0095 σ mzi=0.0429 nl=0.0469
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.0064 nl=0.0209 | VI 1000steps in 408s (converged=False)
+  RECOV: eta_mzi=-3.680 eta_nl=-0.199 | cos_mzi=+0.011 cos_nl=+0.011
+  PRED : mse_uncal=1.39e-05 mse_cal=2.41e-04 gain=-16.310
+  OMPJ : oracle-uncal=0.0115 oracle-cal=0.0574 gain=-3.994
+  GT   : oracle=0.0288 uncal=0.0239 cal=0.0579
+
+[v2] --- eps=1.0 seed 3/5 (10837) ---
+    [VI step  200] ELBO=-2.008e+02 ell=2.071e+03 kl=2.272e+03 |μ-μ₀| mzi=0.0092 nl=0.0068 σ mzi=0.0314 nl=0.0360
+    [VI step  400] ELBO=2.500e+02 ell=1.611e+03 kl=1.361e+03 |μ-μ₀| mzi=0.0106 nl=0.0081 σ mzi=0.0388 nl=0.0443
+    [VI step  600] ELBO=4.207e+02 ell=1.518e+03 kl=1.097e+03 |μ-μ₀| mzi=0.0112 nl=0.0078 σ mzi=0.0413 nl=0.0460
+    [VI step  800] ELBO=-3.732e+02 ell=6.393e+02 kl=1.012e+03 |μ-μ₀| mzi=0.0121 nl=0.0090 σ mzi=0.0424 nl=0.0466
+    [VI step 1000] ELBO=4.100e+02 ell=1.333e+03 kl=9.230e+02 |μ-μ₀| mzi=0.0118 nl=0.0088 σ mzi=0.0431 nl=0.0470
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.0064 nl=0.0214 | VI 1000steps in 392s (converged=False)
+  RECOV: eta_mzi=-3.476 eta_nl=-0.210 | cos_mzi=-0.001 cos_nl=-0.043
+  PRED : mse_uncal=1.50e-05 mse_cal=2.73e-04 gain=-17.210
+  OMPJ : oracle-uncal=0.0123 oracle-cal=0.0256 gain=-1.075
+  GT   : oracle=0.0273 uncal=0.0216 cal=0.0393
+
+[v2] --- eps=1.0 seed 4/5 (10838) ---
+    [VI step  200] ELBO=-1.491e+02 ell=2.135e+03 kl=2.284e+03 |μ-μ₀| mzi=0.0094 nl=0.0071 σ mzi=0.0315 nl=0.0362
+    [VI step  400] ELBO=-3.741e+01 ell=1.380e+03 kl=1.417e+03 |μ-μ₀| mzi=0.0111 nl=0.0087 σ mzi=0.0386 nl=0.0441
+    [VI step  600] ELBO=9.586e+02 ell=2.095e+03 kl=1.137e+03 |μ-μ₀| mzi=0.0112 nl=0.0083 σ mzi=0.0410 nl=0.0458
+    [VI step  800] ELBO=2.851e+02 ell=1.338e+03 kl=1.053e+03 |μ-μ₀| mzi=0.0121 nl=0.0095 σ mzi=0.0421 nl=0.0465
+    [VI step 1000] ELBO=7.527e+02 ell=1.730e+03 kl=9.774e+02 |μ-μ₀| mzi=0.0121 nl=0.0092 σ mzi=0.0428 nl=0.0469
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.0064 nl=0.0213 | VI 1000steps in 407s (converged=False)
+  RECOV: eta_mzi=-3.536 eta_nl=-0.195 | cos_mzi=-0.001 cos_nl=-0.012
+  PRED : mse_uncal=2.34e-05 mse_cal=2.99e-04 gain=-11.777
+  OMPJ : oracle-uncal=0.0219 oracle-cal=0.0539 gain=-1.458
+  GT   : oracle=0.0260 uncal=0.0217 cal=0.0493
+
+[v2] --- eps=1.0 seed 5/5 (10839) ---
+    [VI step  200] ELBO=-3.232e+02 ell=1.975e+03 kl=2.298e+03 |μ-μ₀| mzi=0.0093 nl=0.0067 σ mzi=0.0313 nl=0.0359
+    [VI step  400] ELBO=6.652e+02 ell=2.029e+03 kl=1.364e+03 |μ-μ₀| mzi=0.0103 nl=0.0076 σ mzi=0.0386 nl=0.0441
+    [VI step  600] ELBO=4.887e+02 ell=1.622e+03 kl=1.133e+03 |μ-μ₀| mzi=0.0113 nl=0.0080 σ mzi=0.0410 nl=0.0457
+    [VI step  800] ELBO=-5.981e+02 ell=4.231e+02 kl=1.021e+03 |μ-μ₀| mzi=0.0117 nl=0.0086 σ mzi=0.0422 nl=0.0465
+    [VI step 1000] ELBO=7.966e+01 ell=1.042e+03 kl=9.627e+02 |μ-μ₀| mzi=0.0121 nl=0.0084 σ mzi=0.0429 nl=0.0470
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.0065 nl=0.0207 | VI 1000steps in 398s (converged=False)
+  RECOV: eta_mzi=-3.412 eta_nl=-0.141 | cos_mzi=+0.013 cos_nl=+0.028
+  PRED : mse_uncal=2.30e-05 mse_cal=2.62e-04 gain=-10.361
+  OMPJ : oracle-uncal=0.0191 oracle-cal=0.0429 gain=-1.250
+  GT   : oracle=0.0288 uncal=0.0206 cal=0.0459
+
+[v2] eps=1.0 AGG: eta_mzi=-3.458 eta_nl=-0.182 | pred_gain=-12.376 (p=0.999962295884113) | om_gain=-1.439 (p=0.9908338592283663)
+
+[v2] ========== eps = 5.0 ==========
+
+[v2] --- eps=5.0 seed 1/5 (10835) ---
+    [VI step  200] ELBO=-1.643e+01 ell=2.377e+03 kl=2.394e+03 |μ-μ₀| mzi=0.0107 nl=0.0077 σ mzi=0.0313 nl=0.0362
+    [VI step  400] ELBO=-8.005e+02 ell=6.329e+02 kl=1.433e+03 |μ-μ₀| mzi=0.0120 nl=0.0085 σ mzi=0.0388 nl=0.0444
+    [VI step  600] ELBO=2.430e+02 ell=1.395e+03 kl=1.152e+03 |μ-μ₀| mzi=0.0124 nl=0.0077 σ mzi=0.0414 nl=0.0460
+    [VI step  800] ELBO=6.834e+02 ell=1.719e+03 kl=1.035e+03 |μ-μ₀| mzi=0.0127 nl=0.0087 σ mzi=0.0425 nl=0.0468
+    [VI step 1000] ELBO=9.667e+02 ell=1.967e+03 kl=1.000e+03 |μ-μ₀| mzi=0.0134 nl=0.0094 σ mzi=0.0432 nl=0.0471
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.0324 nl=0.1054 | VI 1000steps in 398s (converged=False)
+  RECOV: eta_mzi=-0.126 eta_nl=-0.002 | cos_mzi=+0.055 cos_nl=+0.035
+  PRED : mse_uncal=6.73e-04 mse_cal=2.76e-04 gain=+0.590
+  OMPJ : oracle-uncal=0.0485 oracle-cal=0.0419 gain=+0.137
+  GT   : oracle=0.0521 uncal=0.0233 cal=0.0668
+
+[v2] --- eps=5.0 seed 2/5 (10836) ---
+    [VI step  200] ELBO=-3.022e+02 ell=1.854e+03 kl=2.156e+03 |μ-μ₀| mzi=0.0099 nl=0.0073 σ mzi=0.0321 nl=0.0368
+    [VI step  400] ELBO=5.288e+02 ell=1.785e+03 kl=1.256e+03 |μ-μ₀| mzi=0.0110 nl=0.0079 σ mzi=0.0396 nl=0.0450
+    [VI step  600] ELBO=8.951e+02 ell=1.930e+03 kl=1.035e+03 |μ-μ₀| mzi=0.0117 nl=0.0090 σ mzi=0.0420 nl=0.0465
+    [VI step  800] ELBO=2.798e+02 ell=1.220e+03 kl=9.404e+02 |μ-μ₀| mzi=0.0120 nl=0.0091 σ mzi=0.0430 nl=0.0470
+    [VI step 1000] ELBO=1.906e+02 ell=1.086e+03 kl=8.958e+02 |μ-μ₀| mzi=0.0125 nl=0.0092 σ mzi=0.0436 nl=0.0474
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.0319 nl=0.1045 | VI 1000steps in 398s (converged=False)
+  RECOV: eta_mzi=-0.127 eta_nl=+0.008 | cos_mzi=+0.034 cos_nl=+0.089
+  PRED : mse_uncal=3.46e-04 mse_cal=2.53e-04 gain=+0.269
+  OMPJ : oracle-uncal=0.0601 oracle-cal=0.0662 gain=-0.101
+  GT   : oracle=0.0725 uncal=0.0239 cal=0.0600
+
+[v2] --- eps=5.0 seed 3/5 (10837) ---
+    [VI step  200] ELBO=-4.802e+00 ell=2.273e+03 kl=2.278e+03 |μ-μ₀| mzi=0.0097 nl=0.0071 σ mzi=0.0315 nl=0.0361
+    [VI step  400] ELBO=4.228e+02 ell=1.779e+03 kl=1.356e+03 |μ-μ₀| mzi=0.0110 nl=0.0082 σ mzi=0.0389 nl=0.0444
+    [VI step  600] ELBO=2.686e+02 ell=1.347e+03 kl=1.078e+03 |μ-μ₀| mzi=0.0115 nl=0.0080 σ mzi=0.0416 nl=0.0462
+    [VI step  800] ELBO=-4.243e+02 ell=5.759e+02 kl=1.000e+03 |μ-μ₀| mzi=0.0125 nl=0.0091 σ mzi=0.0427 nl=0.0469
+    [VI step 1000] ELBO=4.925e+02 ell=1.401e+03 kl=9.082e+02 |μ-μ₀| mzi=0.0122 nl=0.0086 σ mzi=0.0434 nl=0.0472
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.0319 nl=0.1071 | VI 1000steps in 398s (converged=False)
+  RECOV: eta_mzi=-0.127 eta_nl=-0.000 | cos_mzi=+0.025 cos_nl=+0.040
+  PRED : mse_uncal=3.87e-04 mse_cal=2.12e-04 gain=+0.453
+  OMPJ : oracle-uncal=0.0489 oracle-cal=0.0379 gain=+0.225
+  GT   : oracle=0.0583 uncal=0.0216 cal=0.0536
+
+[v2] --- eps=5.0 seed 4/5 (10838) ---
+    [VI step  200] ELBO=1.135e+02 ell=2.395e+03 kl=2.281e+03 |μ-μ₀| mzi=0.0106 nl=0.0080 σ mzi=0.0316 nl=0.0363
+    [VI step  400] ELBO=2.566e+02 ell=1.607e+03 kl=1.350e+03 |μ-μ₀| mzi=0.0117 nl=0.0078 σ mzi=0.0391 nl=0.0447
+    [VI step  600] ELBO=8.452e+02 ell=1.917e+03 kl=1.072e+03 |μ-μ₀| mzi=0.0117 nl=0.0083 σ mzi=0.0416 nl=0.0464
+    [VI step  800] ELBO=3.863e+02 ell=1.384e+03 kl=9.974e+02 |μ-μ₀| mzi=0.0127 nl=0.0092 σ mzi=0.0428 nl=0.0471
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.0322 nl=0.1065 | VI 910steps in 362s (converged=True)
+  RECOV: eta_mzi=-0.119 eta_nl=+0.005 | cos_mzi=+0.050 cos_nl=+0.075
+  PRED : mse_uncal=6.28e-04 mse_cal=2.14e-04 gain=+0.660
+  OMPJ : oracle-uncal=0.0554 oracle-cal=0.0629 gain=-0.135
+  GT   : oracle=0.0611 uncal=0.0217 cal=0.0895
+
+[v2] --- eps=5.0 seed 5/5 (10839) ---
+    [VI step  200] ELBO=-1.825e+02 ell=2.024e+03 kl=2.207e+03 |μ-μ₀| mzi=0.0104 nl=0.0072 σ mzi=0.0320 nl=0.0369
+    [VI step  400] ELBO=4.729e+02 ell=1.801e+03 kl=1.329e+03 |μ-μ₀| mzi=0.0118 nl=0.0082 σ mzi=0.0393 nl=0.0449
+    [VI step  600] ELBO=3.610e+02 ell=1.465e+03 kl=1.104e+03 |μ-μ₀| mzi=0.0127 nl=0.0087 σ mzi=0.0417 nl=0.0464
+    [VI step  800] ELBO=-1.694e+02 ell=8.289e+02 kl=9.982e+02 |μ-μ₀| mzi=0.0130 nl=0.0089 σ mzi=0.0428 nl=0.0471
+    [VI step 1000] ELBO=5.120e+02 ell=1.440e+03 kl=9.280e+02 |μ-μ₀| mzi=0.0129 nl=0.0086 σ mzi=0.0435 nl=0.0474
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.0325 nl=0.1036 | VI 1000steps in 397s (converged=False)
+  RECOV: eta_mzi=-0.115 eta_nl=+0.005 | cos_mzi=+0.057 cos_nl=+0.073
+  PRED : mse_uncal=5.59e-04 mse_cal=2.69e-04 gain=+0.519
+  OMPJ : oracle-uncal=0.0496 oracle-cal=0.0456 gain=+0.080
+  GT   : oracle=0.0505 uncal=0.0206 cal=0.0717
+
+[v2] eps=5.0 AGG: eta_mzi=-0.123 eta_nl=+0.003 | pred_gain=+0.498 (p=0.005825294176116488) | om_gain=+0.031 (p=0.3387579406944632)
+
+[v2] ========== eps = 20.0 ==========
+
+[v2] --- eps=20.0 seed 1/5 (10835) ---
+    [VI step  200] ELBO=-7.756e+02 ell=1.633e+03 kl=2.408e+03 |μ-μ₀| mzi=0.0151 nl=0.0094 σ mzi=0.0322 nl=0.0377
+    [VI step  400] ELBO=-2.825e+03 ell=-1.296e+03 kl=1.529e+03 |μ-μ₀| mzi=0.0165 nl=0.0109 σ mzi=0.0398 nl=0.0459
+    [VI step  600] ELBO=7.212e+01 ell=1.311e+03 kl=1.239e+03 |μ-μ₀| mzi=0.0164 nl=0.0093 σ mzi=0.0423 nl=0.0472
+    [VI step  800] ELBO=3.749e+02 ell=1.541e+03 kl=1.166e+03 |μ-μ₀| mzi=0.0170 nl=0.0104 σ mzi=0.0435 nl=0.0478
+    [VI step 1000] ELBO=2.232e+02 ell=1.285e+03 kl=1.061e+03 |μ-μ₀| mzi=0.0165 nl=0.0098 σ mzi=0.0442 nl=0.0481
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.1297 nl=0.4218 | VI 1000steps in 394s (converged=False)
+  RECOV: eta_mzi=-0.005 eta_nl=-0.000 | cos_mzi=+0.044 cos_nl=+0.002
+  PRED : mse_uncal=4.29e-03 mse_cal=3.40e-04 gain=+0.921
+  OMPJ : oracle-uncal=0.1020 oracle-cal=0.0348 gain=+0.659
+  GT   : oracle=0.1072 uncal=0.0233 cal=0.1147
+
+[v2] --- eps=20.0 seed 2/5 (10836) ---
+    [VI step  200] ELBO=-4.191e+02 ell=1.760e+03 kl=2.179e+03 |μ-μ₀| mzi=0.0146 nl=0.0087 σ mzi=0.0330 nl=0.0384
+    [VI step  400] ELBO=5.808e+02 ell=1.895e+03 kl=1.315e+03 |μ-μ₀| mzi=0.0155 nl=0.0090 σ mzi=0.0408 nl=0.0467
+    [VI step  600] ELBO=9.117e+02 ell=2.015e+03 kl=1.104e+03 |μ-μ₀| mzi=0.0157 nl=0.0098 σ mzi=0.0432 nl=0.0479
+    [VI step  800] ELBO=-3.244e+02 ell=7.132e+02 kl=1.038e+03 |μ-μ₀| mzi=0.0163 nl=0.0108 σ mzi=0.0442 nl=0.0483
+    [VI step 1000] ELBO=3.349e+02 ell=1.274e+03 kl=9.391e+02 |μ-μ₀| mzi=0.0157 nl=0.0098 σ mzi=0.0449 nl=0.0486
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.1275 nl=0.4181 | VI 1000steps in 420s (converged=False)
+  RECOV: eta_mzi=-0.005 eta_nl=-0.001 | cos_mzi=+0.044 cos_nl=-0.005
+  PRED : mse_uncal=6.71e-03 mse_cal=2.44e-04 gain=+0.964
+  OMPJ : oracle-uncal=0.2308 oracle-cal=0.0319 gain=+0.862
+  GT   : oracle=0.2402 uncal=0.0239 cal=0.2603
+
+[v2] --- eps=20.0 seed 3/5 (10837) ---
+    [VI step  200] ELBO=-5.335e+02 ell=1.662e+03 kl=2.196e+03 |μ-μ₀| mzi=0.0140 nl=0.0084 σ mzi=0.0327 nl=0.0381
+    [VI step  400] ELBO=4.703e+02 ell=1.717e+03 kl=1.247e+03 |μ-μ₀| mzi=0.0145 nl=0.0083 σ mzi=0.0408 nl=0.0468
+    [VI step  600] ELBO=4.151e+02 ell=1.449e+03 kl=1.034e+03 |μ-μ₀| mzi=0.0149 nl=0.0088 σ mzi=0.0432 nl=0.0481
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.1275 nl=0.4286 | VI 670steps in 266s (converged=True)
+  RECOV: eta_mzi=-0.007 eta_nl=+0.001 | cos_mzi=+0.029 cos_nl=+0.036
+  PRED : mse_uncal=6.95e-03 mse_cal=1.59e-04 gain=+0.977
+  OMPJ : oracle-uncal=0.2206 oracle-cal=0.0317 gain=+0.856
+  GT   : oracle=0.2281 uncal=0.0216 cal=0.2430
+
+[v2] --- eps=20.0 seed 4/5 (10838) ---
+    [VI step  200] ELBO=-1.213e+03 ell=1.270e+03 kl=2.483e+03 |μ-μ₀| mzi=0.0166 nl=0.0100 σ mzi=0.0322 nl=0.0375
+    [VI step  400] ELBO=-2.126e+02 ell=1.378e+03 kl=1.591e+03 |μ-μ₀| mzi=0.0173 nl=0.0105 σ mzi=0.0396 nl=0.0458
+    [VI step  600] ELBO=2.332e+02 ell=1.574e+03 kl=1.341e+03 |μ-μ₀| mzi=0.0176 nl=0.0106 σ mzi=0.0422 nl=0.0472
+    [VI step  800] ELBO=1.586e+01 ell=1.258e+03 kl=1.242e+03 |μ-μ₀| mzi=0.0180 nl=0.0107 σ mzi=0.0434 nl=0.0479
+    [VI step 1000] ELBO=2.924e+02 ell=1.515e+03 kl=1.222e+03 |μ-μ₀| mzi=0.0186 nl=0.0115 σ mzi=0.0441 nl=0.0482
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.1287 nl=0.4261 | VI 1000steps in 396s (converged=False)
+  RECOV: eta_mzi=-0.009 eta_nl=+0.001 | cos_mzi=+0.042 cos_nl=+0.038
+  PRED : mse_uncal=5.11e-03 mse_cal=2.51e-04 gain=+0.951
+  OMPJ : oracle-uncal=0.1975 oracle-cal=0.0857 gain=+0.566
+  GT   : oracle=0.2060 uncal=0.0217 cal=0.1453
+
+[v2] --- eps=20.0 seed 5/5 (10839) ---
+    [VI step  200] ELBO=9.277e+01 ell=2.309e+03 kl=2.216e+03 |μ-μ₀| mzi=0.0144 nl=0.0083 σ mzi=0.0329 nl=0.0385
+    [VI step  400] ELBO=7.759e+02 ell=2.116e+03 kl=1.340e+03 |μ-μ₀| mzi=0.0151 nl=0.0091 σ mzi=0.0405 nl=0.0466
+    [VI step  600] ELBO=3.068e+02 ell=1.503e+03 kl=1.196e+03 |μ-μ₀| mzi=0.0166 nl=0.0107 σ mzi=0.0429 nl=0.0478
+    [VI step  800] ELBO=9.727e+02 ell=1.975e+03 kl=1.002e+03 |μ-μ₀| mzi=0.0156 nl=0.0094 σ mzi=0.0441 nl=0.0483
+    [VI step 1000] ELBO=5.047e+02 ell=1.495e+03 kl=9.899e+02 |μ-μ₀| mzi=0.0163 nl=0.0098 σ mzi=0.0447 nl=0.0486
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.1299 nl=0.4143 | VI 1000steps in 396s (converged=False)
+  RECOV: eta_mzi=-0.002 eta_nl=+0.003 | cos_mzi=+0.053 cos_nl=+0.081
+  PRED : mse_uncal=8.61e-03 mse_cal=2.05e-04 gain=+0.976
+  OMPJ : oracle-uncal=0.2852 oracle-cal=0.0373 gain=+0.869
+  GT   : oracle=0.2928 uncal=0.0206 cal=0.2693
+
+[v2] eps=20.0 AGG: eta_mzi=-0.006 eta_nl=+0.001 | pred_gain=+0.958 (p=0.0007174061066508572) | om_gain=+0.786 (p=0.0036595828756066694)
+
+[v2] ======== LADDER SUMMARY ========
+  eps  eta_mzi   eta_nl  pred_gain   pred_p  om_gain     om_p  gt_ora    gt_u  gt_cal
+  1.0   -3.458   -0.182    -12.376    1.000   -1.439    0.991  0.0276  0.0222  0.0475
+  5.0   -0.123   +0.003     +0.498    0.006   +0.031    0.339  0.0589  0.0222  0.0683
+ 20.0   -0.006   +0.001     +0.958    0.001   +0.786    0.004  0.2149  0.0222  0.2065
+[v2] report: /Users/fans/code/.claude/worktrees/clean-methodology/logs/pin_motion_pilot/stage1b_v2_action1_20260424_052227.json
+[v2] dumps: /Users/fans/code/.claude/worktrees/clean-methodology/logs/pin_motion_pilot/dump_v2_20260424_052227
+[v2] wall: 7130.6s

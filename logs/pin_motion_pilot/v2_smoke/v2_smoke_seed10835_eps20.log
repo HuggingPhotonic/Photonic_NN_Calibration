@@ -1,0 +1,30 @@
+[v2] spec: PINMotionLatentSpec(n_mzi=10080, n_nl=1008, n_total=11088, n_params=90)
+
+[v2] ========== eps = 20.0 ==========
+
+[v2] --- eps=20.0 seed 1/1 (10835) ---
+    [VI step  200] ELBO=-7.361e+02 ell=1.637e+03 kl=2.373e+03 |μ-μ₀| mzi=0.0150 nl=0.0094 σ mzi=0.0323 nl=0.0377
+    [VI step  400] ELBO=1.871e+02 ell=1.634e+03 kl=1.447e+03 |μ-μ₀| mzi=0.0157 nl=0.0095 σ mzi=0.0399 nl=0.0458
+    [VI step  600] ELBO=1.689e+02 ell=1.394e+03 kl=1.225e+03 |μ-μ₀| mzi=0.0163 nl=0.0099 σ mzi=0.0424 nl=0.0473
+    [VI step  800] ELBO=-7.443e+02 ell=3.824e+02 kl=1.127e+03 |μ-μ₀| mzi=0.0165 nl=0.0105 σ mzi=0.0436 nl=0.0479
+    [VI step 1000] ELBO=3.780e+02 ell=1.483e+03 kl=1.105e+03 |μ-μ₀| mzi=0.0171 nl=0.0107 σ mzi=0.0442 nl=0.0481
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+/Users/fans/code/PIN_code/pose_generate/metrics/fid.py:44: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean, _ = linalg.sqrtm(sigma1.dot(sigma2), disp=False)
+  drift_mzi=0.1297 nl=0.4218 | VI 1000steps in 422s (converged=False)
+  RECOV: eta_mzi=-0.006 eta_nl=-0.001 | cos_mzi=+0.043 cos_nl=-0.009
+  PRED : mse_uncal=4.29e-03 mse_cal=2.84e-04 gain=+0.934
+  OMPJ : oracle-uncal=0.1020 oracle-cal=0.0524 gain=+0.486
+  GT   : oracle=0.1072 uncal=0.0233 cal=0.1147
+
+[v2] eps=20.0 AGG: eta_mzi=-0.006 eta_nl=-0.001 | pred_gain=+0.934 (p=None) | om_gain=+0.486 (p=None)
+
+[v2] ======== LADDER SUMMARY ========
+  eps  eta_mzi   eta_nl  pred_gain   pred_p  om_gain     om_p  gt_ora    gt_u  gt_cal
+ 20.0   -0.006   -0.001     +0.934      n/a   +0.486      n/a  0.1072  0.0233  0.1147
+[v2] report: /Users/fans/code/.claude/worktrees/clean-methodology/logs/pin_motion_pilot/stage1b_smoke_action1_20260424_051129.json
+[v2] dumps: /Users/fans/code/.claude/worktrees/clean-methodology/logs/pin_motion_pilot/dump_smoke_20260424_051129
+[v2] wall: 511.7s

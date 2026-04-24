@@ -1,0 +1,72 @@
+{
+  "ladder_source": "logs/pin_motion_pilot/stage1b_smoke_action1_20260424_051129.json",
+  "alpha": 0.05,
+  "n_boot": 5000,
+  "family_size": 0,
+  "summary_by_eps": {
+    "20.0": {
+      "eps": 20.0,
+      "n": 1,
+      "per_seed": [
+        {
+          "seed": 10835,
+          "pred_gain": 0.9336752336079136,
+          "pred_cal": 0.0002842459611954872,
+          "pred_uncal": 0.004285668486416297,
+          "om_gain": 0.4859095544369909,
+          "om_cal": 0.05243173813022299,
+          "om_uncal": 0.10198932616380776,
+          "eta_mzi": -0.005798667898157861,
+          "eta_nl": -0.0010541104532426626,
+          "cos_mzi": 0.0433409708283054,
+          "cos_nl": -0.008523000595342027,
+          "mpjpe_oracle_gt": 0.10721371358435093,
+          "mpjpe_uncal_gt": 0.023290117069160496,
+          "mpjpe_cal_gt": 0.1146550332581374
+        }
+      ],
+      "pred_gain": {
+        "mean": 0.9336752336079136,
+        "sd": 0.0,
+        "median": 0.9336752336079136,
+        "min": 0.9336752336079136,
+        "max": 0.9336752336079136,
+        "t_p": null,
+        "t_stat": null,
+        "df": null,
+        "d_paired": null,
+        "wilcoxon_p": null,
+        "wilcoxon_W": null,
+        "ci95_lo": NaN,
+        "ci95_hi": NaN
+      },
+      "om_gain": {
+        "mean": 0.4859095544369909,
+        "sd": 0.0,
+        "median": 0.4859095544369909,
+        "min": 0.4859095544369909,
+        "max": 0.4859095544369909,
+        "t_p": null,
+        "t_stat": null,
+        "df": null,
+        "d_paired": null,
+        "wilcoxon_p": null,
+        "wilcoxon_W": null,
+        "ci95_lo": NaN,
+        "ci95_hi": NaN
+      },
+      "P1_eta_mzi_mean": -0.005798667898157861,
+      "P1_eta_nl_mean": -0.0010541104532426626,
+      "P1_cos_mzi_mean": 0.0433409708283054,
+      "P1_cos_nl_mean": -0.008523000595342027,
+      "P4_mpjpe_gt_mean": {
+        "oracle": 0.10721371358435093,
+        "uncal": 0.023290117069160496,
+        "cal": 0.1146550332581374
+      }
+    }
+  },
+  "holm_table": [],
+  "outcome_branch": "calibrator_fails",
+  "outcome_description": "P2 null everywhere. Negative-result headline."
+}

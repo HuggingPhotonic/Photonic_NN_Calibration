@@ -1,0 +1,30 @@
+[paramrec] spec: PINMotionLatentSpec(n_mzi=10080, n_nl=1008, n_total=11088, n_params=90)
+    [VI step  200] ELBO=-5.740e+02 ell=1.675e+03 kl=2.250e+03 |μ-μ₀| mzi=0.0093 nl=0.0072 σ mzi=0.0316 nl=0.0362
+    [VI step  400] ELBO=9.139e+02 ell=2.269e+03 kl=1.355e+03 |μ-μ₀| mzi=0.0107 nl=0.0084 σ mzi=0.0389 nl=0.0443
+    [VI step  600] ELBO=9.872e+02 ell=2.063e+03 kl=1.076e+03 |μ-μ₀| mzi=0.0109 nl=0.0083 σ mzi=0.0414 nl=0.0460
+    [VI step  800] ELBO=1.118e+03 ell=2.079e+03 kl=9.618e+02 |μ-μ₀| mzi=0.0112 nl=0.0083 σ mzi=0.0425 nl=0.0467
+    [VI step 1000] ELBO=-7.306e+01 ell=8.365e+02 kl=9.096e+02 |μ-μ₀| mzi=0.0117 nl=0.0081 σ mzi=0.0432 nl=0.0471
+[paramrec] eps=1.0 seed=10835 drift_mzi=0.00649 nl=0.02109 move_mzi=0.01171 nl=0.00803
+[paramrec]   residual_mzi=0.01317 nl=0.02283  eta_mzi=-3.124 eta_nl=-0.172  cos_mzi=+0.037 cos_nl=-0.036
+    [VI step  200] ELBO=-5.484e+02 ell=1.760e+03 kl=2.309e+03 |μ-μ₀| mzi=0.0103 nl=0.0071 σ mzi=0.0315 nl=0.0363
+    [VI step  400] ELBO=4.882e+02 ell=1.889e+03 kl=1.401e+03 |μ-μ₀| mzi=0.0115 nl=0.0079 σ mzi=0.0388 nl=0.0444
+    [VI step  600] ELBO=4.768e+01 ell=1.193e+03 kl=1.145e+03 |μ-μ₀| mzi=0.0122 nl=0.0086 σ mzi=0.0413 nl=0.0460
+    [VI step  800] ELBO=4.398e+02 ell=1.469e+03 kl=1.030e+03 |μ-μ₀| mzi=0.0127 nl=0.0087 σ mzi=0.0426 nl=0.0468
+    [VI step 1000] ELBO=-8.471e+02 ell=1.225e+02 kl=9.696e+02 |μ-μ₀| mzi=0.0130 nl=0.0092 σ mzi=0.0432 nl=0.0471
+[paramrec] eps=5.0 seed=10835 drift_mzi=0.03243 nl=0.10545 move_mzi=0.01302 nl=0.00929
+[paramrec]   residual_mzi=0.03419 nl=0.10541  eta_mzi=-0.111 eta_nl=+0.001  cos_mzi=+0.062 cos_nl=+0.048
+    [VI step  200] ELBO=-9.732e+02 ell=1.457e+03 kl=2.431e+03 |μ-μ₀| mzi=0.0155 nl=0.0101 σ mzi=0.0320 nl=0.0371
+    [VI step  400] ELBO=6.887e+01 ell=1.536e+03 kl=1.467e+03 |μ-μ₀| mzi=0.0155 nl=0.0096 σ mzi=0.0396 nl=0.0456
+    [VI step  600] ELBO=-1.252e+02 ell=1.112e+03 kl=1.237e+03 |μ-μ₀| mzi=0.0161 nl=0.0103 σ mzi=0.0422 nl=0.0472
+    [VI step  800] ELBO=2.432e+02 ell=1.363e+03 kl=1.120e+03 |μ-μ₀| mzi=0.0162 nl=0.0101 σ mzi=0.0434 nl=0.0478
+    [VI step 1000] ELBO=-4.095e+02 ell=6.216e+02 kl=1.031e+03 |μ-μ₀| mzi=0.0161 nl=0.0098 σ mzi=0.0442 nl=0.0481
+[paramrec] eps=20.0 seed=10835 drift_mzi=0.12974 nl=0.42178 move_mzi=0.01604 nl=0.00981
+[paramrec]   residual_mzi=0.13005 nl=0.42168  eta_mzi=-0.005 eta_nl=+0.000  cos_mzi=+0.042 cos_nl=+0.022
+
+[paramrec] === SUMMARY ===
+  eps   seed   dr_mzi  res_mzi  eta_mzi  cos_mzi    dr_nl   res_nl   eta_nl   cos_nl
+  1.0  10835  0.00649  0.01317   -3.124   +0.037  0.02109  0.02283   -0.172   -0.036
+  5.0  10835  0.03243  0.03419   -0.111   +0.062  0.10545  0.10541   +0.001   +0.048
+ 20.0  10835  0.12974  0.13005   -0.005   +0.042  0.42178  0.42168   +0.000   +0.022
+[paramrec] report: /Users/fans/code/.claude/worktrees/clean-methodology/logs/pin_motion_pilot/paramrec/paramrec_summary_20260424_045147.json
+[paramrec] wall: 1399.1s

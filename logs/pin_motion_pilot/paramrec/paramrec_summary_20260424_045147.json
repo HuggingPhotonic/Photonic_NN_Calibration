@@ -1,0 +1,101 @@
+{
+  "rows": [
+    {
+      "seed": 10835,
+      "eps_scale": 1.0,
+      "vi_seconds": 474.4354090690613,
+      "vi_steps": 1000,
+      "vi_converged": false,
+      "vi_reason": "max_steps_reached",
+      "drift": {
+        "mzi_rms": 0.006486799209141138,
+        "nl_rms": 0.02108905906304969,
+        "mzi_l2": 0.6512694718129491,
+        "nl_l2": 0.6695568679821877
+      },
+      "post_move": {
+        "mzi_rms": 0.011706831133383503,
+        "nl_rms": 0.00802510394073053,
+        "mzi_l2": 1.17535651760239,
+        "nl_l2": 0.25478915127140894
+      },
+      "residual": {
+        "mzi_rms": 0.013173229734472361,
+        "nl_rms": 0.02283032926635486,
+        "mzi_l2": 1.3225817687019736,
+        "nl_l2": 0.7248404830619359
+      },
+      "cos_mzi": 0.03683491984100004,
+      "cos_nl": -0.03566855970174339,
+      "eta_mzi": -3.1240471447848543,
+      "eta_nl": -0.171952322152515,
+      "posterior_kl_q_p": 909.5884194883824,
+      "npz_path": "/Users/fans/code/.claude/worktrees/clean-methodology/logs/pin_motion_pilot/paramrec/paramrec_eps1_seed10835.npz"
+    },
+    {
+      "seed": 10835,
+      "eps_scale": 5.0,
+      "vi_seconds": 462.02435207366943,
+      "vi_steps": 1000,
+      "vi_converged": false,
+      "vi_reason": "max_steps_reached",
+      "drift": {
+        "mzi_rms": 0.032433996045705696,
+        "nl_rms": 0.10544529531524845,
+        "mzi_l2": 3.25634735906475,
+        "nl_l2": 3.3477843399109375
+      },
+      "post_move": {
+        "mzi_rms": 0.01301544248704241,
+        "nl_rms": 0.009293020397282779,
+        "mzi_l2": 1.3067400547873962,
+        "nl_l2": 0.2950442507983307
+      },
+      "residual": {
+        "mzi_rms": 0.034190776504123284,
+        "nl_rms": 0.10541176473779768,
+        "mzi_l2": 3.4327267172592517,
+        "nl_l2": 3.3467197770799233
+      },
+      "cos_mzi": 0.0620129532134826,
+      "cos_nl": 0.04767317259072772,
+      "eta_mzi": -0.1112633962684495,
+      "eta_nl": 0.0006358794131483547,
+      "posterior_kl_q_p": 971.2508852337812,
+      "npz_path": "/Users/fans/code/.claude/worktrees/clean-methodology/logs/pin_motion_pilot/paramrec/paramrec_eps5_seed10835.npz"
+    },
+    {
+      "seed": 10835,
+      "eps_scale": 20.0,
+      "vi_seconds": 461.3074200153351,
+      "vi_steps": 1000,
+      "vi_converged": false,
+      "vi_reason": "max_steps_reached",
+      "drift": {
+        "mzi_rms": 0.12973598418282278,
+        "nl_rms": 0.4217811812609938,
+        "mzi_l2": 13.025389436259,
+        "nl_l2": 13.39113735964375
+      },
+      "post_move": {
+        "mzi_rms": 0.016042136048843806,
+        "nl_rms": 0.009808276369482626,
+        "mzi_l2": 1.610617676674669,
+        "nl_l2": 0.31140312076610993
+      },
+      "residual": {
+        "mzi_rms": 0.13005401597843264,
+        "nl_rms": 0.42168279934727537,
+        "mzi_l2": 13.057319575125428,
+        "nl_l2": 13.388013830717291
+      },
+      "cos_mzi": 0.04197700768602479,
+      "cos_nl": 0.021656539494580206,
+      "eta_mzi": -0.004908763062387189,
+      "eta_nl": 0.0004664524835562567,
+      "posterior_kl_q_p": 1030.3304002724155,
+      "npz_path": "/Users/fans/code/.claude/worktrees/clean-methodology/logs/pin_motion_pilot/paramrec/paramrec_eps20_seed10835.npz"
+    }
+  ],
+  "wall_seconds": 1399.0604159832
+}
