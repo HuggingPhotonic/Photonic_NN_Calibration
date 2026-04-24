@@ -538,3 +538,65 @@ N=5 seeds gives ≥ 0.99 power on d≥2.5 paired effects (matching §2.1's ≈ d
 
 **Audit.** An Amendment-11.7 change log would read: "§2.3 static-prior sidecar registered before any sidecar seed observed: 6 cells × 5 seeds × w=50; Holm-6 S1–S6 family on {entropy_theta, acc_cal, rms_residual_theta} × (FAB−WEAK, FAB−NO_PRIOR) late-half; three pre-committed narrative branches conditional on outcome; does not alter §2.1/§2.2 Holm-6 or §2.3 G1–G6."
 
+### 11.8 · §2.5 PIN motion calibrator: reframed metric family (cal-vs-oracle) and regime-ladder acceptance
+
+Filed 2026-04-24. **Honest provenance**: this amendment is post-hoc in the sense that a prior §2.5 multi-seed drift-ladder run (`logs/pin_motion_pilot/stage1b_ladder_action1_20260424_022103.json`, 5 ε scales × 5 seeds, produced under the now-superseded MPJPE(cal, GT) < MPJPE(uncal, GT) gate) **failed at every ε** and motivated the metric-design analysis below. The original gate failure is not concealed; both the original gate quantity and the §11.8 reframed metrics are reported in the paper. §11.8 is committed **before** any multi-seed run under the amended spec. A single-seed (seed=10835) engineering smoke test of the v2 driver at ε=20 was run prior to this amendment and is used for pipeline validation only — not as a §11.8 data point.
+
+**(a) Why the original §2.5 gate was ill-posed (benchmark-design diagnosis).**
+
+The superseded v1 acceptance required `MPJPE(generated_from_μ_post, ground_truth) < MPJPE(generated_from_z_ref, ground_truth)`. The v1 "uncal" arm simulates the pristine PIN model's forward pass (`z_belief = z_ref`), which was trained to minimise MPJPE-vs-GT on the MSR-Action3D dataset; by construction, any drifted-z_* simulation (including the oracle `z_drifted` and the calibrator `μ_post`) produces a *worse* MPJPE-vs-GT than `z_ref`. This makes "uncal" trivially optimal on MPJPE-vs-GT, independently of the calibrator's quality. Empirically across the v1 ladder: `MPJPE(uncal, GT) ≈ 0.021` constant at every ε, while `MPJPE(oracle, GT)` grows from 0.024 (ε=1) to 0.108 (ε=20) in lockstep with the drift. The v1 gate was therefore testing "does a drifted forward match the pristine-trained benchmark" — not "does the calibrator's posterior track the drifted hardware", which is the actual §2.5 claim.
+
+**(b) Reframed metric family.** Three orthogonal questions, each with its own metric:
+
+| family | question | metric | pass criterion |
+|---|---|---|---|
+| **P1** parameter-space recovery | does μ_post move toward z_drifted in latent space? | η_{mzi,nl} = 1 − ‖μ − z_drifted‖² / ‖z_ref − z_drifted‖² (0..1); cos(μ−z_ref, z_drifted−z_ref) | η > 0.10 on either block OR cos > 0.30 (recovery); η ≤ 0 AND cos ≤ 0.10 (null) |
+| **P2** output prediction (primary) | does f(x, μ_post) predict f(x, z_drifted) on held-out probes? | pred_gain = 1 − ‖f(x_test, μ) − f(x_test, z_drifted)‖² / ‖f(x_test, z_ref) − f(x_test, z_drifted)‖² | pred_gain > 0.30 (recovery); pred_gain ≤ 0 (null) |
+| **P3** trajectory match (secondary) | does Yan-refinement with μ reproduce refinement with z_drifted? | om_gain = 1 − MPJPE(generated_cal, generated_oracle) / MPJPE(generated_uncal, generated_oracle) | om_gain > 0.20 (recovery); om_gain ≤ 0 (null) |
+| **P4** GT reference (reported) | the v1 gate quantity, retained for audit | MPJPE(cal, GT) vs MPJPE(oracle, GT) vs MPJPE(uncal, GT) | reported; **not a pass/fail gate** |
+
+**Primary success**: P2 is the primary metric. P1 and P3 are reported alongside but do not gate the §2.5 claim. This is because the 11,088-dim PIN latent is severely under-identified at rank_90 = 62/960 (stage-1a Jacobian analysis, `logs/pin_motion_pilot/stage1a_jacobian_action1.json`, κ=2942, full-energy 95.7% concentrated in the MZI block); parameter-space recovery is information-theoretically bounded away from 1, while output prediction is the operational quantity the calibrator actually controls.
+
+**(c) Regime-ladder design.** Three drift magnitudes × five seeds, paired:
+
+| ε_scale | physical regime | expected pred_gain (pre-committed) |
+|---|---|---|
+| 1 | drift ≈ observation noise σ_obs = 0.01 rad | null (pred_gain ≤ 0) — VI cannot separate drift from noise |
+| 5 | 5× σ_obs, mid-regime | partial recovery (0 < pred_gain < 0.5) |
+| 20 | 20× σ_obs, deep-drift | recovery (pred_gain > 0.5) |
+
+Seeds: `[10835, 10836, 10837, 10838, 10839]`. Drift sampling: AR(1) one-step with `ρ_mzi=0.9917`, `ρ_nl=0.9048`, `σ_drift=0.05` per block, scaled by `ε`. Probe batch = 16 (VI training); test batch = 32 (P2 held-out evaluation); both drawn from MSR-Action3D action=1 but with disjoint seeds (probe: seed+1; test: seed+9991). Observation noise σ_obs = 0.01 rad heteroscedastic per-joint. VI: 1000 Adam steps, lr = 5e-3, n_mc = 1, ELBO tolerance rel_tol = 1e-4, patience = 20, mean-field diagonal Gaussian variational family. Refinement: Yan iter=3, length=200, frames=8.
+
+**(d) Statistical analysis.**
+
+For each of {P2 pred_gain, P3 om_gain} × 3 ε values, compute paired differences (cal − uncal) across the N=5 seeds. Report:
+- Mean, SD, 95 % BCa bootstrap CI (5000 replicates over seed index).
+- One-sided paired t-test H0: diff ≤ 0 vs H1: diff > 0 (Cohen's d paired).
+- Wilcoxon signed-rank as non-parametric companion.
+- Holm-Bonferroni correction over the 6-member family (2 metrics × 3 ε), reported both raw and adjusted.
+
+N=5 seeds gives ≥ 0.90 power on paired d ≥ 1.5. Weaker effects (|d| ≤ 0.8) under N=5 are declared statistically inconclusive; §11.8 commits to an N=20 Nandi-cluster extension before any P2 claim stronger than "regime ε=20, N=5 seeds, d > 1.5" is published.
+
+**(e) Regime-dependent outcome table (pre-committed paper narratives).**
+
+| observed pattern | narrative consequence |
+|---|---|
+| P2 pred_gain passes (> 0.30) at ε=20 AND ε=5, null at ε=1 | **Reference outcome.** Paper reports "physics-informed VI recovers output-equivalent posterior across the operationally-relevant drift regime; fails gracefully when drift ≤ observation noise." Regime structure is the headline. |
+| P2 passes only at ε=20 (ε=5 and ε=1 null) | **Deep-drift-only outcome.** Paper reports reduced scope: "calibrator recovers output equivalence under deep drift (ε ≥ 20×σ_obs); does not recover at shallower regimes with the current single-window protocol." Multi-window sequential filter is deferred to future work. |
+| P2 null at all ε | **Calibrator fails.** Paper reports the negative result as the headline; §2.5 does not advance a positive claim. Methodology-audit per `~/.claude/skills/methodology-audit/` is triggered. |
+| P1 (parameter recovery) passes at any ε | **Bonus finding.** Report alongside P2 as rare high-SNR identifiability event; does not supersede P2 as the primary operational metric. |
+
+**(f) Explicit separation of hypothesis from analysis.** The η > 0.10 / cos > 0.30 P1 criterion is pre-committed **before** looking at the N=5 data; the single-seed (seed=10835) paramrec already produced η_mzi ≤ 0 and cos_mzi ≤ 0.06 at all three ε values, so P1 is expected to be null. The v2 ladder reports it anyway for completeness and as a comparand to the Clements/MRR/PIN-Jacobian triangulation documented in memory records dated 2026-04-21 through 2026-04-23.
+
+**(g) Non-change.** §11.8 does NOT alter: §1–§10 hypotheses; §4 Holm-6 for §2.1/§2.2; §9 A1 convergence spec; §11.2/§11.3/§11.4/§11.5/§11.6/§11.7; the §2.3 w=50 sweep's G1–G6; or the §2.1 FAB/WEAK/NO_PRIOR comparisons. It registers only the reframed §2.5 metric family and its Holm-6 analysis.
+
+**(h) Artefact locations.**
+- Prereg commit: this §11.8 entry, committed before any N=5 run under the amended spec.
+- v2 driver: `experiments/pin_motion_pilot/stage1b_v2_full_metrics.py`.
+- Smoke-test validation: `logs/pin_motion_pilot/v2_smoke/v2_smoke_seed10835_eps20.log` (single-seed reproduction of the `/tmp/output_match_from_npz.py` reference numbers at ε=20: pred_gain=+0.934 vs +0.925 reference; engineering validation only).
+- Local N=5 ladder (primary data): `logs/pin_motion_pilot/stage1b_v2_action1_<stamp>.json`, tag=`v2`, per-seed dumps under `logs/pin_motion_pilot/dump_v2_<stamp>/seed<NNN>_eps<EE>.npz`.
+- Nandi N=20 confirmatory (conditional on N=5 inconclusive regime): `scripts/nandi/stage1b_v2_array.sbatch` (created only if triggered); outputs at `outputs/pin_motion_v2/seed_NNN_eps_EE.json`.
+- Analysis: `experiments/pin_motion_pilot/analyse_v2_ladder.py` (built post-run from the ladder JSON, applies Holm-6 + BCa CI).
+
+**Audit.** An Amendment-11.8 change log would read: "§2.5 PIN motion acceptance replaced MPJPE-vs-GT gate with a four-metric family (P1 parameter-recovery, P2 output-prediction [primary], P3 trajectory-match, P4 GT reference [reported not gated]); regime-ladder outcome table pre-commits three paper narratives conditional on the ε-axis; N=5 local plus N=20 Nandi extension if §2.5 N=5 lands in the |d|≤0.8 inconclusive regime; does not alter §2.1/§2.2 Holm-6 or any §2.3/§2.4 gate. Original v1 gate failure (25 runs, every ε) is reported in the paper alongside the §11.8 reframed metrics."
+
