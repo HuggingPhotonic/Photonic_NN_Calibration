@@ -172,6 +172,24 @@ def _extract_d_eff_proxy(row: dict, seeds: list[int]) -> np.ndarray:
     return np.asarray([by_seed[s] for s in seeds], dtype=np.float64)
 
 
+def _extract_om_gain(row: dict, seeds: list[int]) -> np.ndarray | None:
+    """om_gain may be missing in older ladder JSONs (pre-2026-04-25 driver)."""
+    try:
+        by_seed = {r["seed"]: r["final"]["om_gain"] for r in row["seed_results"]}
+    except KeyError:
+        return None
+    return np.asarray([by_seed[s] for s in seeds], dtype=np.float64)
+
+
+def _extract_single_window_om_gain(single_row: dict, seeds: list[int]) -> np.ndarray | None:
+    """§11.8 v2 ladder om_gain at matching eps for the seeds."""
+    try:
+        by_seed = {r["seed"]: r["output_match"]["gain"] for r in single_row["seed_results"]}
+    except KeyError:
+        return None
+    return np.asarray([by_seed[s] for s in seeds], dtype=np.float64)
+
+
 def _extract_single_window_pg(single_row: dict, seeds: list[int]) -> np.ndarray:
     """§11.8 v2 ladder pred_gain at matching eps for the seeds."""
     by_seed = {r["seed"]: r["prediction"]["gain"] for r in single_row["seed_results"]}
@@ -287,6 +305,35 @@ def main() -> int:
         p5[label] = summarize_diffs(diffs)
         p5[label]["name"] = f"P5_d_eff_proxy_W{args.W_high}vsW{args.W_low}_{label}"
 
+    # P3 om_gain auxiliary contrasts (uncorrected; PREREG limits Holm to
+    # pred_gain). Reports W=W_high vs reference W=1 (from §11.8 if provided)
+    # so we can directly answer "did multi-window pooling lift om_gain at ε=5?"
+    om = {}
+    for label, eps in [("eps5", args.eps_c1), ("eps20", args.eps_c2)]:
+        row_hi = idx.get((eps, args.W_high))
+        if row_hi is None:
+            om[label] = {"error": f"W={args.W_high} missing at eps={eps}"}
+            continue
+        hi = _extract_om_gain(row_hi, seeds)
+        if hi is None:
+            om[label] = {"error": "om_gain not in §11.9 driver output (re-run with c8aa048+)"}
+            continue
+        if ref_data is not None:
+            ref_row = _ref_row(eps)
+            lo = _extract_single_window_om_gain(ref_row, seeds) if ref_row else None
+        else:
+            row_lo = idx.get((eps, args.W_low))
+            lo = _extract_om_gain(row_lo, seeds) if row_lo else None
+        if lo is None:
+            om[label] = {"error": "single-window om_gain ref unavailable"}
+            continue
+        diffs = hi - lo
+        s = summarize_diffs(diffs)
+        s["name"] = f"om_gain_W{args.W_high}vsW1_{label}"
+        s["mean_high"] = float(hi.mean())
+        s["mean_low"] = float(lo.mean())
+        om[label] = s
+
     out = {
         "ladder_json": str(in_path),
         "single_window_ref": args.ref_path,
@@ -294,6 +341,7 @@ def main() -> int:
         "W_low": args.W_low, "W_high": args.W_high,
         "C1": c1, "C2": c2,
         "P5": p5,
+        "om_gain_aux": om,
         "holm_family": ["C1", "C2"],
     }
     out_path = Path(args.out_path) if args.out_path else in_path.with_suffix(".analysis.json")
@@ -327,6 +375,19 @@ def main() -> int:
             f"d={p['cohens_d_paired']:+.2f} "
             f"p_t={p['p_t_two_sided']:.4f} "
             f"BCa=[{ci_lo:+.2f},{ci_hi:+.2f}]"
+        )
+    print("\n===== §11.9 P3 om_gain (auxiliary, uncorrected) =====")
+    for label, p in om.items():
+        if "error" in p:
+            print(f"{label}: {p['error']}")
+            continue
+        ci_lo, ci_hi = p["bca_ci_95"]
+        print(
+            f"{p['name']:<36} n={p['n']:<2} "
+            f"hi={p['mean_high']:+.3f} lo={p['mean_low']:+.3f} "
+            f"Δ={p['mean']:+.3f} d={p['cohens_d_paired']:+.2f} "
+            f"p_t={p['p_t_two_sided']:.4f} "
+            f"BCa=[{ci_lo:+.3f},{ci_hi:+.3f}]"
         )
     print(f"\n[analysis] wrote: {out_path}")
     return 0
