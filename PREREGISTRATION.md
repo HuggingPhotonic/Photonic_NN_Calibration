@@ -715,3 +715,32 @@ If (c) triggers full-grid re-run, the committed replicate is: ε ∈ {1, 5, 20} 
 
 **Audit.** An Amendment-11.10 change log would read: "§2.5 PIN motion registered a single-seed aggressive-VI robustness check at the §11.8 null regime (ε=1); pre-committed decision rule maps the single-seed outcome to either (i) trigger full-grid Nandi aggressive replicate, (ii) confirm §11.8 ε=1 null as information-theoretic, or (iii) declare inconclusive pending a Nandi ε=1 × aggressive × N=5; does not alter §11.8 primary acceptance or any Holm-6."
 
+## §11.9.1 · §11.9 implementation bugfix audit (W=1 chain semantics + missing om_gain)
+
+Filed 2026-04-25. **Honest provenance**: §11.9 was filed 2026-04-24 with PREREG describing W ∈ {1, 2, 5} multi-window experiments and pre-committed metric family "(reuses §11.8 with one addition)". The first Nandi rollout (job 29088, 2026-04-24, 120 tasks) was attempted under that PREREG. Inspection of task-0 output during the run revealed two implementation defects that materially changed the experimental design from what was registered:
+
+**(a) Bug 1 — W=1 chain semantics.** `sample_ar1_chain(W=1)` returned `[z_ref]` (no AR(1) step), making `z_drifted = z_ref` at the final window → `pred_mse_uncal = 0` → `pred_gain = -2.6e26` (uninterpretable). At W ≥ 2 the first window observed at z_ref (no info), so the buggy W=2 was effectively single-window with a slightly inflated prior, and the buggy W=5 was effectively 4-window pooling. PREREG §11.9(c) explicitly says "Single-window arm (W=1) reuses §11.8 ladder verbatim — no re-run". The fix moves the chain so chain[0] is the first AR(1) step, and consequently W=1 in §11.9 ≡ §11.8 single-window (verified locally; see (e)).
+
+**(b) Bug 2 — Missing om_gain.** The §11.9 driver computed only `pred_gain` (P2) and `d_eff_proxy` (P5) at the final window. PREREG §11.9(b) said the metric family "reuses §11.8 with one addition", which includes §11.8's P3 om_gain (Yan-refinement output match). The driver simply did not call `run_refinement_and_eval`. This is a missing-metric defect, not a PREREG amendment: the metric was already in scope.
+
+**(c) Resolution.** Both bugs fixed in commits 7e4b4d4 (W=1 chain) and c8aa048 (om_gain). The corrected sbatch (commit 7e4b4d4) drops W=1 from the Nandi array — leaving 80 tasks (W ∈ {2, 5} × ε ∈ {5, 20} × 20 seeds) — and the analyzer (commit 3f422b5) pulls W=1 pred_gain/om_gain from the §11.8 v2 ladder via `--single-window-ref` per the PREREG-committed reuse policy. All 120 outputs from job 29088 are discarded; new submission is job 29505 (Nandi, 2026-04-25T03:21).
+
+**(d) Pre-observation status.** §11.9.1 is filed before the new Nandi outputs exist (job 29505 is PD behind an unrelated `pin_fashion_reco` array as of commit time). The §11.9(d) acceptance rules (PASS / INCONCLUSIVE / FAIL on |d| and Holm-adjusted p) are unchanged. The Holm family is still {C1, C2} on `pred_gain` only; om_gain contrasts are reported uncorrected as auxiliary, consistent with §11.9 not having committed Holm to om_gain.
+
+**(e) Local smoke evidence.** Single-seed local runs at seed=10835 verify the fix:
+
+| condition | pred_gain | om_gain | reference |
+|---|---|---|---|
+| §11.8 ε=20 W=1 baseline | +0.921 | +0.762 | original §11.8 ladder |
+| §11.9 fixed ε=20 W=1 | +0.931 | (n/a, fix-1 only) | smoke 20260425_024205 |
+| §11.9 fixed ε=20 W=2 | +0.958 | (n/a, fix-1 only) | smoke 20260425_024205 |
+| §11.8 ε=5 W=1 baseline | +0.590 | +0.137 | original §11.8 ladder |
+| §11.9 fixed ε=5 W=1 (om_gain) | +0.641 | +0.078 | smoke 20260425_031224 |
+| **§11.9 fixed ε=5 W=5 (om_gain)** | **+0.761** | **+0.590** | smoke 20260425_031224 |
+
+The W=5 vs W=1 om_gain lift at ε=5 (+0.078 → +0.590, single seed) is the predicted mechanism of multi-window pooling rescuing the probe→deployment disconnect. N=20 Nandi confirmation pending.
+
+**(f) Non-change.** §11.9.1 does not alter: §1–§10; §11.8 primary; §11.10; §11.9 acceptance rules / Holm family / metric family / artefact locations. It registers only the fix log and discard of pre-bugfix outputs.
+
+**Audit.** An Amendment-11.9.1 change log would read: "§11.9 driver had two pre-rollout bugs (W=1 chain → pred_gain garbage; missing om_gain). Both fixed; pre-bugfix Nandi outputs discarded; sbatch shape changed from 120 tasks (W ∈ {1,2,5}) to 80 tasks (W ∈ {2,5}) consistent with PREREG §11.9(c) saying W=1 reuses §11.8. Acceptance rules and Holm family unchanged."
+
