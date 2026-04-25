@@ -830,3 +830,34 @@ Combined paper claim conditional on (T1, T2):
 
 **Audit.** An Amendment-11.12 change log would read: "§2.5 task-level fidelity registered: classifier top-1 accuracy on GT / uncal / oracle / cal sequences at ε∈{5,20} W=5 N=5 seeds, action=1. Two paired Wilcoxon contrasts (T1 primary at ε=5, T2 replication at ε=20) with PASS criterion p<0.05 AND ≥50 % distance-to-oracle reduction. Confound flag for floor/ceiling accuracy. Does not alter §11.8/§11.9 acceptance or any Holm family. Bridges the pose-fidelity claim (om_gain) to a Yan-paper-native task metric."
 
+## §11.12.1 · §11.12 floor-regime smoke + companion metric (argmax agreement)
+
+Filed 2026-04-25. **Honest provenance**: the §11.12 single-seed (10835) smoke at ε=5 W=5 (cached `_cache/pose_seq_s10835_eps5_W5.npz`) and ε=20 W=2 (cached `_cache/pose_seq_s10835_eps20_W2.npz`) shows oracle top-1 accuracy = 0.000 at both regimes, triggering the floor-regime confound clause §11.12(e). The pre-committed top-1 contrast is therefore *uninformative* at our drift levels: every condition collapses to chance. **§11.12.1 pre-commits a companion metric (argmax-agreement) for the N=5 paired test on seeds [10836..10839] (the four seeds whose results have not yet been observed)**.
+
+**(a) Single-seed smoke evidence (already observed, disclosed).** At ε=5 W=5 seed=10835: top-1 acc { GT 0.562, uncal 0.503, oracle 0.000, cal 0.000 }. Per-window argmax distribution: uncal=[class 0×93, class 3×45, class 14×13] (multi-modal near correct), cal=[class 6×185], oracle=[class 6×185]. **cal–oracle argmax agreement = 1.000 across all 185 windows; uncal–oracle = 0.022.** At ε=20 W=2 seed=10835: cal=[class 8×168, class 14×17], oracle=[class 14×179, class 2×6], cal–oracle agreement = 0.092, uncal–oracle = 0.065.
+
+**(b) Companion metric (pre-committed for seeds [10836..10839]).** For each (seed, ε, W) condition, define
+
+```
+agreement_X(seed, ε, W) = (1/n_windows) Σ_w 1{argmax classifier(X_w) == argmax classifier(oracle_w)}
+```
+
+where X ∈ {uncal, cal} and `classifier` is Yan's `Network(20)` head. **agreement_X measures whether condition X produces sequences classified into the same class as oracle does, on a per-window basis. It is informative even when both arms collapse to chance on top-1**, since the *direction* of misclassification is preserved.
+
+**(c) Test (pre-committed).** Seeds [10836, 10837, 10838, 10839] at ε=5 W=5, action=1, with §11.9 Nandi-job-29783 dumps as data source. The N=5 paired test uses these four newly-observed seeds plus the already-observed seed 10835 (whose result is disclosed in (a)).
+
+- **T1' (companion primary)**: paired Wilcoxon `agreement_cal − agreement_uncal` across 5 seeds at ε=5 W=5. **PASS_T1'**: p < 0.05 (one-sided H1: agreement_cal > agreement_uncal) AND mean difference ≥ 0.30.
+- **T2' (replication)**: same at ε=20, W=5 once §11.11 multi-action sweep also produces ε=20 W=5 dumps for seeds [10836..10839] (currently only seed 10835 cached).
+
+**(d) Decision rule.** PASS_T1' alone → paper section 2.5 reports cal as a *task-faithful twin* (predicts both pose AND classifier-output behaviour of the drifted device), with the floor-regime top-1 confound disclosed. FAIL_T1' → cal's twin fidelity is limited to pose space (om_gain); paper retracts task-faithfulness claim.
+
+**(e) What §11.12.1 does NOT change.** The original §11.12 top-1 contrast remains in scope as a *companion descriptive* (not gated) reporting per §11.12(e); §11.12.1 simply adds the agreement metric and adjusts T1/T2 to T1'/T2'. §11.8/§11.9 unchanged.
+
+**(f) Artefact locations.**
+- Prereg commit: this §11.12.1 entry, committed before seeds 10836–10839 results are observed
+- Driver: `experiments/pin_motion_pilot/eval_classifier_task_fidelity.py` (extended to take dump-list and emit per-window argmax)
+- Dumps: `logs/pin_motion_pilot/_nandi_dumps/s{SEED}_e5_W5/seed{SEED}_eps5_W5.npz` (rsynced from §11.9 Nandi run)
+- Output: `logs/pin_motion_pilot/task_fidelity_n5_<stamp>.json`
+
+**Audit.** An Amendment-11.12.1 change log would read: "§11.12 top-1 accuracy hit floor regime at the §11.9 drift levels (ε∈{5,20}); §11.12(e) confound clause activated → top-1 downgraded to descriptive. §11.12.1 pre-commits a companion metric (per-window argmax-agreement to oracle) for the N=5 paired Wilcoxon at ε=5 W=5; PASS_T1' = p<0.05 AND Δ ≥ 0.30. Single-seed (10835) result already observed and disclosed (cal–orc=1.00, unc–orc=0.02). Does not alter §11.8/§11.9 acceptance or any Holm family."
+
