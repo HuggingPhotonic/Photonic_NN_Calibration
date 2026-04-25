@@ -52,6 +52,12 @@ rsync $RSYNC_FLAGS \
   --exclude='data' \
   --exclude='*.tar.gz' \
   --exclude='z_paper_writing' \
+  --exclude='_remote_data' \
+  --exclude='fabricated_prior' \
+  --exclude='.DS_Store' \
+  --exclude='.claude' \
+  --exclude='.vscode' \
+  --exclude='docs' \
   "$LOCAL_REPO/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_REPO_DIR/"
 
 # 2) Yan repo — only what the driver + refinement eval actually uses.
@@ -67,10 +73,13 @@ rsync $RSYNC_FLAGS \
   --exclude='*.ipynb_checkpoints' \
   --include='*.py' \
   --include='metrics/' --include='metrics/**' \
-  --include='model/' --include='model/*.py' --include='model/__pycache__' \
-  --include='data/' --include='data/processed/' --include='data/processed/*.npy' \
-  --include='ckpt_classification/' --include='ckpt_classification/*.pt' \
-  --include='logs/' --include='logs/ckpt_action*/' --include='logs/ckpt_action*/99.pt' \
+  --include='model/' --include='model/*.py' \
+  --include='data/' --include='data/processed/' --include='data/processed/a0[12456789]*.npy' --include='data/processed/a1[0-9]*.npy' --include='data/processed/a20*.npy' \
+  --include='ckpt_classification/' --include='ckpt_classification/199.pt' \
+  --include='logs/' \
+  --include='logs/ckpt_action1/'  --include='logs/ckpt_action1/99.pt' \
+  --include='logs/ckpt_action5/'  --include='logs/ckpt_action5/99.pt' \
+  --include='logs/ckpt_action15/' --include='logs/ckpt_action15/99.pt' \
   --exclude='*' \
   "$LOCAL_YAN/" "$REMOTE_USER@$REMOTE_HOST:$REMOTE_YAN_DIR/"
 
