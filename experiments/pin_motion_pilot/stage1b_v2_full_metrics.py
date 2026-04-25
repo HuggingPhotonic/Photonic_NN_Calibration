@@ -150,7 +150,13 @@ def run_refinement_and_eval(
         for data, _ in real_loader:
             real_features.append(val_model.conv(data.double().to(device)))
         real_features = torch.cat(real_features, 0)
-    real_features = real_features.repeat([10, 1])
+    # Yan's polynomial_mmd_averages defaults subset_size=1000 and samples
+    # with-replacement only when subset_size < len(codes_g). For short-data
+    # actions (e.g. action=5, 15 in MSR-Action3D), 10× is insufficient and
+    # KID raises ValueError. Auto-bump repeat to keep n_real ≥ 1500.
+    target_n_real = 1500
+    repeat_count = max(10, (target_n_real // max(real_features.shape[0], 1)) + 1)
+    real_features = real_features.repeat([repeat_count, 1])
 
     kid_mean, _ = calculate_kid(real_features.cpu(), out_vec.cpu())
     mu1 = out_vec.mean(0).cpu().numpy()
