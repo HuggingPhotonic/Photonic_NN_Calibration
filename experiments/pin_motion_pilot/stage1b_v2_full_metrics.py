@@ -57,7 +57,19 @@ from stage1b_single_window import (  # noqa: E402
     sample_ar1_one_step, load_probe_batch, _paired_stats,
 )
 
-YAN_REPO = Path("/Users/fans/code/PIN_code/pose_generate")
+def _resolve_yan_repo() -> Path:
+    """Mirror src/tasks/generation/pin_motion_forward._default_yan_repo()."""
+    import os
+    override = os.environ.get("YAN_REPO")
+    if override:
+        return Path(override).expanduser()
+    home_guess = Path.home() / "PIN_code" / "pose_generate"
+    if home_guess.exists():
+        return home_guess
+    return Path("/Users/fans/code/PIN_code/pose_generate")
+
+
+YAN_REPO = _resolve_yan_repo()
 
 
 # ---------------------------------------------------------------------------
