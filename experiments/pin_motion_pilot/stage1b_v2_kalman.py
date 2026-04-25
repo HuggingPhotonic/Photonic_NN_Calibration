@@ -61,6 +61,9 @@ from src.tasks.generation.pin_motion_forward import (  # noqa: E402
 )
 
 from stage1b_single_window import load_probe_batch, _paired_stats  # noqa: E402
+from stage1b_v2_full_metrics import (  # noqa: E402
+    run_refinement_and_eval, _output_match_mpjpe,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -169,6 +172,7 @@ def run_one_condition(
     rho_mzi: float, rho_nl: float,
     eps_scale: float, obs_noise_sigma: float,
     vi_steps: int, lr: float,
+    refine_iter: int, refine_length: int, refine_frames: int,
     save_dir: Path | None, device: str,
 ) -> dict:
     rng = np.random.default_rng(seed)
@@ -270,6 +274,28 @@ def run_one_condition(
     # 5) P5 at final window (directly reuses last per_window entry).
     d_eff_proxy_final = per_window[-1]["d_eff_proxy"]
 
+    # 6a) P3 om_gain (refinement output match) + P4 MPJPE-vs-GT triple.
+    t_eval = time.time()
+    ev_oracle = run_refinement_and_eval(
+        model, z_final, spec, action_num=action_num,
+        iter_=refine_iter, length=refine_length, frames=refine_frames,
+        seed=seed, device=device,
+    )
+    ev_uncal = run_refinement_and_eval(
+        model, z_ref, spec, action_num=action_num,
+        iter_=refine_iter, length=refine_length, frames=refine_frames,
+        seed=seed, device=device,
+    )
+    ev_cal = run_refinement_and_eval(
+        model, mu_final, spec, action_num=action_num,
+        iter_=refine_iter, length=refine_length, frames=refine_frames,
+        seed=seed, device=device,
+    )
+    om_cal = _output_match_mpjpe(ev_cal["generated"], ev_oracle["generated"])
+    om_uncal = _output_match_mpjpe(ev_uncal["generated"], ev_oracle["generated"])
+    om_gain = 1.0 - om_cal / max(om_uncal, 1e-30)
+    eval_seconds = time.time() - t_eval
+
     # 6) Parameter-space recovery (for diagnostics; not gated).
     d_drift = (z_final - z_ref).to(torch.float64)
     d_post = (mu_final - z_ref).to(torch.float64)
@@ -323,6 +349,16 @@ def run_one_condition(
             "pred_mse_cal": pred_mse_cal,
             "pred_gain": pred_gain,
             "d_eff_proxy": d_eff_proxy_final,
+            "om_mpjpe_uncal_vs_oracle": om_uncal,
+            "om_mpjpe_cal_vs_oracle": om_cal,
+            "om_gain": om_gain,
+            "mpjpe_oracle_vs_gt": ev_oracle["mpjpe_vs_gt"],
+            "mpjpe_uncal_vs_gt": ev_uncal["mpjpe_vs_gt"],
+            "mpjpe_cal_vs_gt": ev_cal["mpjpe_vs_gt"],
+            "fid_oracle": ev_oracle["fid"],
+            "fid_uncal": ev_uncal["fid"],
+            "fid_cal": ev_cal["fid"],
+            "eval_seconds": eval_seconds,
         },
         "recovery": recov,
         "npz_path": npz_rel,
@@ -350,6 +386,9 @@ def main() -> int:
     ap.add_argument("--obs-noise-sigma", type=float, default=0.01)
     ap.add_argument("--vi-steps", type=int, default=1000)
     ap.add_argument("--lr", type=float, default=5e-3)
+    ap.add_argument("--refine-iter", type=int, default=3)
+    ap.add_argument("--refine-length", type=int, default=200)
+    ap.add_argument("--refine-frames", type=int, default=8)
     ap.add_argument("--device", type=str, default="cpu")
     ap.add_argument("--no-dump", action="store_true")
     ap.add_argument("--tag", type=str, default="v2_kalman")
@@ -382,25 +421,33 @@ def main() -> int:
                     rho_mzi=args.rho_mzi, rho_nl=args.rho_nl,
                     eps_scale=eps_scale, obs_noise_sigma=args.obs_noise_sigma,
                     vi_steps=args.vi_steps, lr=args.lr,
+                    refine_iter=args.refine_iter,
+                    refine_length=args.refine_length,
+                    refine_frames=args.refine_frames,
                     save_dir=dump_dir, device=args.device,
                 )
                 f = res["final"]
                 r = res["recovery"]
                 print(
                     f"  W={W} pred_gain={f['pred_gain']:+.3f} "
+                    f"om_gain={f['om_gain']:+.3f} "
                     f"d_eff_proxy={f['d_eff_proxy']:.1f} "
-                    f"η_mzi={r['eta_mzi']:+.3f} η_nl={r['eta_nl']:+.3f} "
+                    f"mpjpe(cal,GT)={f['mpjpe_cal_vs_gt']:.4f} vs "
+                    f"oracle={f['mpjpe_oracle_vs_gt']:.4f} "
+                    f"η_mzi={r['eta_mzi']:+.3f} "
                     f"wall={res['total_seconds']:.0f}s"
                 )
                 results.append(res)
 
             # Aggregate across seeds at this (eps, W).
             pg = np.asarray([r["final"]["pred_gain"] for r in results])
+            og = np.asarray([r["final"]["om_gain"] for r in results])
             de = np.asarray([r["final"]["d_eff_proxy"] for r in results])
             ladder.append({
                 "eps_scale": eps_scale, "W": W,
                 "n_seeds": len(results),
                 "pred_gain": {"mean": float(pg.mean()), "sd": float(pg.std(ddof=1)) if len(pg) > 1 else None},
+                "om_gain": {"mean": float(og.mean()), "sd": float(og.std(ddof=1)) if len(og) > 1 else None},
                 "d_eff_proxy": {"mean": float(de.mean()), "sd": float(de.std(ddof=1)) if len(de) > 1 else None},
                 "seed_results": results,
             })
@@ -419,15 +466,18 @@ def main() -> int:
 
     # Final ladder table.
     print("\n[kalman] ======== LADDER SUMMARY ========")
-    print(f"{'eps':>5} {'W':>3} {'pred_gain':>12} {'d_eff_proxy':>13}")
+    print(f"{'eps':>5} {'W':>3} {'pred_gain':>12} {'om_gain':>12} {'d_eff_proxy':>13}")
     for row in ladder:
         pg = row["pred_gain"]
+        og = row["om_gain"]
         de = row["d_eff_proxy"]
         sd_pg = f"±{pg['sd']:.3f}" if pg["sd"] is not None else ""
+        sd_og = f"±{og['sd']:.3f}" if og["sd"] is not None else ""
         sd_de = f"±{de['sd']:.1f}" if de["sd"] is not None else ""
         print(
             f"{row['eps_scale']:>5.1f} {row['W']:>3d} "
             f"{pg['mean']:>+7.3f} {sd_pg:>5} "
+            f"{og['mean']:>+7.3f} {sd_og:>5} "
             f"{de['mean']:>+7.1f} {sd_de:>5}"
         )
     print(f"[kalman] report: {out_path}")
