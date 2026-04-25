@@ -270,9 +270,13 @@ def run_one_seed(
     noise_model = PoseNoiseModel(
         sigma_j=torch.full((20,), obs_noise_sigma, dtype=torch.float64)
     )
+    # Fabrication prior σ uses the calibrator's physics-aligned default
+    # (σ_θ = 0.0953 rad, Clements/Reck FDTD MC pushforward). Earlier code
+    # hardcoded sigma_mzi=sigma_nl=0.05 with no physics derivation — fixed
+    # 2026-04-25 to align with §2.1/§2.2 architectures.
     cal = PINMotionCalibrator(
         model=model, spec=spec, noise=noise_model, z_ref=z_ref,
-        sigma_mzi=0.05, sigma_nl=0.05, init_log_std_offset=-1.0,
+        init_log_std_offset=-1.0,
     )
     prior = cal.physics_prior(PriorMode.FABRICATION_SCALE)
     obs = MotionObservation(pose_input=pose_input, pose_target=pose_target).as_joint()

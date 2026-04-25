@@ -190,9 +190,14 @@ def run_one_condition(
     noise_model = PoseNoiseModel(
         sigma_j=torch.full((20,), obs_noise_sigma, dtype=torch.float64)
     )
+    # Fabrication prior σ uses the calibrator's physics-aligned default
+    # (σ_θ = 0.0953 rad from Clements/Reck FDTD MC pushforward). Crucially,
+    # this is SEPARATE from drift_sigma_mzi/_nl which parameterise the AR(1)
+    # one-step innovation in `sample_ar1_chain`. Earlier code conflated the
+    # two by passing `sigma_mzi=drift_sigma_mzi`; that aliased a fab-prior
+    # decision to a drift-dynamics decision and was fixed 2026-04-25.
     cal = PINMotionCalibrator(
         model=model, spec=spec, noise=noise_model, z_ref=z_ref,
-        sigma_mzi=drift_sigma_mzi, sigma_nl=drift_sigma_nl,
         init_log_std_offset=-1.0,
     )
     rho_vec = build_rho_tensor(z_ref, n_mzi, rho_mzi, rho_nl)
