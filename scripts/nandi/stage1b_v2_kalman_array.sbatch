@@ -1,16 +1,19 @@
 #!/bin/bash
-# §11.9 PIN motion multi-window Kalman ablation array.
+# §11.9 PIN motion multi-window Kalman ablation array (POST-BUGFIX).
 #
-# Pre-registered layout (PREREGISTRATION §11.9, filed 2026-04-24):
-#   ε ∈ {5, 20} × W ∈ {1, 2, 5} × seeds [10835..10854] (N=20 extension).
-#   Total tasks = 2 × 3 × 20 = 120. Note W=1 tasks reuse §11.8 ladder and
-#   could be skipped on Nandi, but we run them anyway so the analyzer can
-#   operate self-contained without --single-window-ref. Locally the §11.8
-#   ladder is authoritative; the Nandi W=1 results are a cross-check.
+# Pre-registered layout (PREREGISTRATION §11.9, filed 2026-04-24;
+# §11.9 W=1 chain bug fixed 2026-04-25 in stage1b_v2_kalman.py):
+#   ε ∈ {5, 20} × W ∈ {2, 5} × seeds [10835..10854] (N=20 extension).
+#   Total tasks = 2 × 2 × 20 = 80.
+#   W=1 is OMITTED — PREREG §11.9(c) explicitly says "W=1 reuses §11.8
+#   ladder verbatim — no re-run". Earlier (pre-bugfix) sbatch had W=1
+#   tasks; those outputs are discarded along with the W=2/W=5 ones,
+#   which were misinterpreted by the buggy chain (first window observed
+#   at z_ref instead of at z_1, halving the effective pooling depth).
 #
-# Layout (ARR = 0..119):
-#   Block = ε bucket (0..1) × W bucket (0..2), each has 20 seed tasks.
-#     base = eps_idx * 60 + W_idx * 20, seed = 10835 + (ARR - base)
+# Layout (ARR = 0..79):
+#   Block = ε bucket (0..1) × W bucket (0..1), each has 20 seed tasks.
+#     base = eps_idx * 40 + W_idx * 20, seed = 10835 + (ARR - base)
 #
 # Concurrency %60: up to 60 parallel tasks on the nodes partition.
 # Timing: W=5 × full VI ≈ 1.5 h per seed worst case; 8h pad.
@@ -20,7 +23,7 @@
 
 #SBATCH --job-name=pin_v2_kalman
 #SBATCH --partition=nodes
-#SBATCH --array=0-119%60
+#SBATCH --array=0-79%60
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=16G
 #SBATCH --time=08:00:00
@@ -36,10 +39,10 @@ PY="$ENV/bin/python"
 
 ARR=$SLURM_ARRAY_TASK_ID
 EPS_VALUES=(5 20)
-W_VALUES=(1 2 5)
+W_VALUES=(2 5)
 
-eps_idx=$((ARR / 60))
-rem=$((ARR - eps_idx * 60))
+eps_idx=$((ARR / 40))
+rem=$((ARR - eps_idx * 40))
 W_idx=$((rem / 20))
 seed_idx=$((rem - W_idx * 20))
 

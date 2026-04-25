@@ -5,13 +5,14 @@ ablation for §2.5. Does NOT modify §11.8 primary acceptance.
 
 Design: W ∈ {1, 2, 5} × ε ∈ {5, 20} × seeds [10835..10839] = 30 runs. For each
 seed × ε × W:
-  1. Sample AR(1) drift chain z_0, z_1, ..., z_{W-1} from z_ref (z_0 = z_ref).
-  2. For w = 0 ... W-1:
+  1. Sample AR(1) drift chain z_1, z_2, ..., z_W from z_ref. z_1 is the FIRST
+     AR(1) step (drifted), so W=1 reproduces §11.8 single-window semantics.
+  2. For w = 1 ... W:
      - Generate observation y_w = f(x_probe,w, z_w) + σ_obs ε
-     - Prior: w=0 → FABRICATION_SCALE; w ≥ 1 → kalman_ar1_predict(posterior_{w-1})
+     - Prior: w=1 → FABRICATION_SCALE; w ≥ 2 → kalman_ar1_predict(posterior_{w-1})
      - VI fit → posterior_w
-  3. At window W-1: record d_eff_proxy (P5) + evaluate pred_gain (P2) on
-     held-out probes.
+  3. At window W: record d_eff_proxy (P5) + evaluate pred_gain (P2) on
+     held-out probes (vs z_W, the final drifted state).
 
 Per-seed npz dump: z_chain, all posterior (μ, σ) per window, final-window
 tensors. JSON ladder mirrors §11.8's structure with a W axis added.
@@ -82,7 +83,9 @@ def sample_ar1_chain(
     """Stationary AR(1) around z_ref: z[w+1]-z_ref = ρ·(z[w]-z_ref) + σ·ε.
 
     Per-block (ρ, σ); eps_scale multiplies the innovation std (matches §11.8
-    sample_ar1_one_step). z[0] = z_ref (no drift at window 0).
+    sample_ar1_one_step). chain[0] is the FIRST AR(1) step from z_ref so
+    W=1 reproduces §11.8 single-window semantics (§11.9(c) calls W=1
+    "the §11.8 ladder result verbatim").
     """
     innov_std = np.empty(z_ref.numel(), dtype=np.float64)
     innov_std[:n_mzi] = eps_scale * math.sqrt(1.0 - rho_mzi ** 2) * sigma_drift_mzi
@@ -92,13 +95,14 @@ def sample_ar1_chain(
     rho_vec[n_mzi:] = rho_nl
 
     z_ref_np = z_ref.detach().cpu().numpy().astype(np.float64)
-    chain_np = [z_ref_np.copy()]
-    for _ in range(W - 1):
-        prev = chain_np[-1]
+    chain_np: list[np.ndarray] = []
+    prev = z_ref_np
+    for _ in range(W):
         eps = rng.standard_normal(z_ref.numel())
         innov = innov_std * eps
         nxt = z_ref_np + rho_vec * (prev - z_ref_np) + innov
         chain_np.append(nxt)
+        prev = nxt
 
     return [
         torch.from_numpy(z).to(z_ref.dtype).to(z_ref.device) for z in chain_np
@@ -170,7 +174,8 @@ def run_one_condition(
     rng = np.random.default_rng(seed)
     n_mzi = spec.n_mzi
 
-    # 1) Drift chain: z_0, z_1, ..., z_{W-1}. z_0 = z_ref.
+    # 1) Drift chain z_1, z_2, ..., z_W (each entry is a drifted state;
+    # post-bugfix 2026-04-25, no z_ref anchor at index 0).
     z_chain = sample_ar1_chain(
         z_ref, W=W, n_mzi=n_mzi,
         sigma_drift_mzi=drift_sigma_mzi, sigma_drift_nl=drift_sigma_nl,
