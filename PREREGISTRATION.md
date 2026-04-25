@@ -780,3 +780,53 @@ Filed 2026-04-25. **Honest provenance**: prompted by reviewer-style scrutiny ("f
 
 **Audit.** An Amendment-11.11 change log would read: "§2.5 base-model audit disclosed (post-hoc): pipeline byte-for-byte matches Yan generate.py; the 'paper FID 8.4' claim is treated as phantom; ckpt 99 is mildly over-trained vs ckpt 49 (~10 %); seed=10835 sits at the worst-FID percentile of N=10 sweep; multi-action FID ranges 2.4× across {1,5,10,15}. Multi-action follow-up §11.11(d)–(e) pre-committed: actions {1,5,15} × W∈{1,5} × ε∈{5,20} × N=5 with paired-Wilcoxon acceptance per new action; does not alter §11.8/§11.9 acceptance or any Holm family."
 
+## §11.12 · §2.5 task-level fidelity — does cal enable correct downstream task behaviour?
+
+Filed 2026-04-25, **before any new classifier-evaluation run**. **Honest provenance**: §11.8/§11.9 establish that cal tracks oracle in pose space (om_gain). A reviewer-style critique pointed out that this is a *digital twin* claim, not a *task recovery* claim: cal-vs-oracle similarity in pose space does not by itself prove the calibrator delivers any deployment-relevant value. §11.12 pre-commits a classifier-accuracy test that bridges the pose-fidelity claim to a Yan-paper-native task metric.
+
+**(a) Hypothesis (pre-committed).** Yan's pretrained action classifier (`Network(20)` trained on real MSR-Action3D for 200 epochs, weights at `ckpt_classification/199.pt`) provides an action-recognition head. Apply this classifier to four 200-frame sequences per (seed, ε, W): GT, uncal-generated, oracle-generated, cal-generated. Measure top-1 classification accuracy at the **target action** (the action the sequence was supposed to depict). Hypothesis: `|acc(cal) − acc(oracle)| < |acc(uncal) − acc(oracle)|` paired across seeds — i.e., cal's twin tracks the actual drifted-device classification behaviour better than the pristine prediction does.
+
+**(b) Why this is the right test.** The classifier was trained on the *real* data distribution. When the photonic device drifts (z=z_drifted), generated sequences shift away from the training distribution → classifier accuracy drops. uncal (z=z_ref) produces sequences from the *trained* distribution → classifier high accuracy, but this prediction is wrong because the actual deployed device produces oracle, not z_ref output. cal (z=μ_post) should produce sequences from the *drifted-device* distribution → classifier accuracy should match oracle's accuracy. If yes, the calibrator gives downstream consumers (e.g., a fine-tuning pipeline) a faithful sample of what they will actually see in deployment.
+
+**(c) Conditions (pre-committed).**
+
+- N=5 seeds [10835..10839] from §11.9 Nandi run already complete
+- Two regimes: ε=5 (mid drift; informative test) and ε=20 (deep drift; second test)
+- W=5 (the §11.9 winning configuration); also reuse §11.8 W=1 cal results
+- One action in scope (action=1) for §11.12; multi-action follow-up via §11.11
+- 200-frame sequences with iter=3 refinement (Yan default; matches §11.8/§11.9)
+
+**(d) Metric & acceptance (pre-committed).** Per (seed, ε, W) classifier evaluation:
+
+```
+acc_X(seed, ε, W) = (1/n_windows) * Σ_w 1{argmax classifier(X_w) == target_action}
+```
+
+where `X ∈ {GT, uncal, oracle, cal}` and `n_windows ≈ 185` (200 frames sliding 16-frame window).
+
+Two paired contrasts:
+
+- **T1 (primary)**: `|acc_cal − acc_oracle|` vs `|acc_uncal − acc_oracle|` across seeds at (ε=5, W=5). One-sided paired Wilcoxon H0: median difference ≥ 0 vs H1: < 0. **PASS_T1**: p < 0.05 AND mean reduction ≥ 50 %.
+- **T2 (replication)**: same at (ε=20, W=5).
+
+Combined paper claim conditional on (T1, T2):
+
+| Outcome | Paper text |
+|---|---|
+| T1 PASS, T2 PASS | "Calibrator enables drift-faithful downstream task evaluation across the operationally-relevant drift range." |
+| T1 PASS, T2 INCONCLUSIVE | "Demonstrated at ε=5; ε=20 evidence inconclusive at N=5; future work expands seed count." |
+| T1 FAIL | Paper retracts the "task-faithful twin" framing; reports pose-fidelity alone (om_gain) as the §2.5 contribution. |
+
+**(e) Confound to disclose.** Yan's classifier was *not* trained on device-drift augmentation. If oracle accuracy is already at ceiling (≈100 %) or floor (≈chance) at the chosen ε, the contrast is uninformative. Pre-committed mitigation: report all four accuracies (GT, uncal, oracle, cal) in the paper Supp; if oracle accuracy is in [0.7, 0.95] use the contrast as primary evidence; if outside this band, mark T1/T2 as floor/ceiling-affected and downgrade to descriptive reporting.
+
+**(f) Non-change.** §11.12 does not alter: §1–§10; §11.1–§11.11; §11.8/§11.9 N=20 results or any Holm family; the §11.11 multi-action sweep design.
+
+**(g) Artefact locations.**
+- Prereg commit: this §11.12 entry, committed before any classifier evaluation run
+- Driver: `experiments/pin_motion_pilot/eval_classifier_task_fidelity.py` (to be created)
+- Inputs: §11.9 N=20 dumps + §11.8 N=5 ladder (existing)
+- Output: `logs/pin_motion_pilot/task_fidelity_<stamp>.json`
+- Analysis: `experiments/pin_motion_pilot/analyse_task_fidelity.py` (to be created)
+
+**Audit.** An Amendment-11.12 change log would read: "§2.5 task-level fidelity registered: classifier top-1 accuracy on GT / uncal / oracle / cal sequences at ε∈{5,20} W=5 N=5 seeds, action=1. Two paired Wilcoxon contrasts (T1 primary at ε=5, T2 replication at ε=20) with PASS criterion p<0.05 AND ≥50 % distance-to-oracle reduction. Confound flag for floor/ceiling accuracy. Does not alter §11.8/§11.9 acceptance or any Holm family. Bridges the pose-fidelity claim (om_gain) to a Yan-paper-native task metric."
+
