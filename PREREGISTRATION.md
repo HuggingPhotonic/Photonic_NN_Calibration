@@ -744,3 +744,39 @@ The W=5 vs W=1 om_gain lift at ε=5 (+0.078 → +0.590, single seed) is the pred
 
 **Audit.** An Amendment-11.9.1 change log would read: "§11.9 driver had two pre-rollout bugs (W=1 chain → pred_gain garbage; missing om_gain). Both fixed; pre-bugfix Nandi outputs discarded; sbatch shape changed from 120 tasks (W ∈ {1,2,5}) to 80 tasks (W ∈ {2,5}) consistent with PREREG §11.9(c) saying W=1 reuses §11.8. Acceptance rules and Holm family unchanged."
 
+## §11.11 · §2.5 base-model audit disclosure + multi-action validation
+
+Filed 2026-04-25. **Honest provenance**: prompted by reviewer-style scrutiny ("first reproduce paper, then proceed"), a full base-model audit (`experiments/pin_motion_pilot/audit_base_model.py`, 22 configs, 12 min CPU) and a verbatim Yan-`generate.py` byte-for-byte reproduction (`verify_yan_generate.py`) were run after §11.8/§11.9 data already existed. §11.11 (a)–(c) honestly discloses what was found; §11.11 (d)–(f) registers a multi-action follow-up sweep that is pre-committed before any new run.
+
+**(a) Verbatim Yan reproduction.** Running the exact body of Yan's `generate.py` (with `.cuda()` no-op patch and `cv2` stub for CPU) at `action=1, ckpt=99, iter=3, seed=10835` produces FID=6.709909, KID=0.001650, diversity=3.959827. Our audit pipeline produces FID=6.710, identical to 6 decimal places. **The "paper Supp Fig 18: FID ≈ 8.4" claim** that previously appeared in `stage0a_yan_smoke.py` and `experiments/pin_motion_pilot/README.md` **is treated as a phantom** — it does not match the output of Yan's released code on the released checkpoint, and could not be verified against the paper text in the working directory. The README has been updated to reflect the verbatim-reproduction gate instead. No code changes resulted.
+
+**(b) Audit findings (post-hoc, fully disclosed; do NOT alter §11.8/§11.9 acceptance).** Single seed=10835 was used in §11.8/§11.9 by Yan-protocol convention. Audit (`logs/pin_motion_pilot/audit_base_model_20260425_223842.json`) establishes:
+
+| sweep | configs | result | risk |
+|---|---|---|---|
+| ITER trajectory | iter ∈ {0,1,2,3,4} at action=1 ckpt=99 seed=10835 | iter=0 FID=34.7; iter=1..4 plateau in 5.7–7.1; iter=3 (our default) is mid-plateau, not the optimum | iter=3 was the Yan-`generate.py` default; we keep it for PREREG hygiene |
+| CONVERGENCE | ckpt ∈ {49,79,99} | 6.04 → 6.30 → 6.71; ckpt 99 is mildly over-trained (~10 % above ckpt 49) | small magnitude; we keep ckpt 99 for PREREG hygiene |
+| SEED VARIANCE | seed ∈ [10835..10844] (N=10) | FID 5.30 ± 0.63 (CV 12 %); seed=10835 sits at the **100th percentile (worst)** | §11.9 N=20 already spans this seed range, so the §11.9 om_gain claim is robust; the single-seed visualisations (e.g. pose anim) used the worst-base seed and are reported as such |
+| MULTI-ACTION | actions ∈ {1,5,10,15} | FID 3.08–7.52 across 4 actions (range 2.4×); diversity 1.47–4.74 | **§11.8/§11.9 single-action results need multi-action confirmation; this motivates §11.11(d)** |
+
+**(c) What §11.11 is NOT.** §11.11 does **not** alter the §11.8 or §11.9 N=20 data; it does **not** change Holm families; it does **not** retire the `pred_gain` / `om_gain` gates. It registers an honest-disclosure amendment plus a new multi-action sweep, parallel in structure to §11.9.
+
+**(d) Multi-action sweep (pre-committed; no data exists at filing time).** Actions ∈ {1, 5, 15} × W ∈ {1, 5} × ε ∈ {5, 20} × seeds [10835..10839] = 60 runs on Nandi `nodes` partition. Drivers and metric family identical to §11.9 (so reusable analyzer). action=1 is included as a sanity check that re-running reproduces §11.9 N=5 within seed-overlap noise; actions=5 and 15 are the new generality test. We deliberately omit action=10 because its baseline FID (7.52) sits closer to action=1 (6.71); actions 5 and 15 stress the algorithm with distinct baseline behaviours (FID 5.45 and 3.08; diversity 1.47 and 1.51 — both far below action=1 4.74).
+
+**(e) Acceptance rule (pre-committed).** For each new action a ∈ {5, 15}:
+- **PASS_a**: `om_gain(W=5, ε=5) > 0.20` (P3 threshold from §11.8) AND lift `om_gain(W=5) − om_gain(W=1)` is paired-positive across seeds (Wilcoxon p < 0.10). If both pass at action 5 AND action 15, paper claims "multi-window pooling generalises across motion classes".
+- **PARTIAL**: PASS at one action and not the other → paper limits scope to "action a₀ class" with explicit boundary
+- **FAIL** at both new actions → paper retracts the multi-action generalisation claim and reports §11.9 as "demonstrated for action=1"; multi-action becomes future work
+
+**(f) Non-change.** §11.11 does not alter: §1–§10; §11.1–§11.10; the §11.9 N=20 results or its Holm-2; the §2.5 reference outcome from §11.8 N=5; the `pred_gain` / `om_gain` thresholds.
+
+**(g) Artefact locations.**
+- Prereg commit: this §11.11 entry, committed before any §11.11 run
+- Audit driver: `experiments/pin_motion_pilot/audit_base_model.py`
+- Yan verification: `experiments/pin_motion_pilot/verify_yan_generate.py`
+- Audit data: `logs/pin_motion_pilot/audit_base_model_20260425_223842.json`
+- Multi-action sbatch: `scripts/nandi/stage1b_v2_kalman_multiaction_array.sbatch` (to be created at submission time)
+- Multi-action analysis: reuses `experiments/pin_motion_pilot/analyse_v2_kalman.py` per action
+
+**Audit.** An Amendment-11.11 change log would read: "§2.5 base-model audit disclosed (post-hoc): pipeline byte-for-byte matches Yan generate.py; the 'paper FID 8.4' claim is treated as phantom; ckpt 99 is mildly over-trained vs ckpt 49 (~10 %); seed=10835 sits at the worst-FID percentile of N=10 sweep; multi-action FID ranges 2.4× across {1,5,10,15}. Multi-action follow-up §11.11(d)–(e) pre-committed: actions {1,5,15} × W∈{1,5} × ε∈{5,20} × N=5 with paired-Wilcoxon acceptance per new action; does not alter §11.8/§11.9 acceptance or any Holm family."
+
