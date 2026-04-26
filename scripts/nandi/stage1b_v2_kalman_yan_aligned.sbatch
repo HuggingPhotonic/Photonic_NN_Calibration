@@ -1,25 +1,24 @@
 #!/bin/bash
-# §11.13 PIN motion calibration aligned with Yan 2025 physical drift baseline.
+# §11.13.1 PIN motion per-window calibration trajectory (W=10 deployment windows).
 #
-# Pre-registered changes from §11.9:
-#   1. σ_drift_block 0.05 → 0.0015 (PIN MNIST scale = Bogaerts 2020 physical
-#      baseline, 1.5 mrad/window for SiN MZI thermal drift).
-#   2. ε ladder reinterpreted as multiples of physical baseline:
-#      ε=1 → 1.5 mrad/win, ε=5 → 7.5 mrad, ε=20 → 30 mrad.
-#   3. cal arm: basis_aware_shrinkage_correction(P_T) instead of μ_post.
-#   4. labels flipped: oracle = z_ref pristine, uncal = z_drifted, cal = z_corrected.
+# Updated 2026-04-26: driver now does PER-WINDOW motion evaluation (oracle
+# constant, uncal + cal at every w in 1..W). Per task ~80-100 min local,
+# ~40-50 min on Nandi 8-CPU. Cost: 1 oracle refinement + 2W per-window
+# refinements + W VI fits per task.
 #
-# Layout: ε ∈ {1, 5, 20} × W=5 × seeds [10835..10839] = 15 tasks.
-#
-# Output dir: outputs/pin_motion_v2_kalman_yan_aligned/
-# (preserves §11.9 N=20 outputs at outputs/pin_motion_v2_kalman/ for legacy.)
+# Pre-registered (PREREG §11.13 + §11.13.1 amendment):
+#   σ_drift_block = 0.0015 (Bogaerts 2020 SiN-MZI baseline)
+#   ε ∈ {1, 5} × W=10 × seeds [10835..10839] = 10 tasks
+#   ε=1 → 1.5 mrad/win, ε=5 → 7.5 mrad/win
+#   cal arm: basis_aware_shrinkage_correction(P_T) per window
+#   labels: oracle=z_ref pristine, uncal=z_drift_w, cal=z_corrected_w
 
-#SBATCH --job-name=pin_v2_yan_aligned
+#SBATCH --job-name=pin_v2_perwin
 #SBATCH --partition=nodes
-#SBATCH --array=0-14%15
+#SBATCH --array=0-9%10
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=16G
-#SBATCH --time=03:00:00
+#SBATCH --time=04:00:00
 #SBATCH --requeue
 #SBATCH --output=logs/%x.%A_%a.out
 #SBATCH --error=logs/%x.%A_%a.err
@@ -31,17 +30,17 @@ ENV=/users/fengf1/projects/photonic_neural_network_deployment_reliability/.conda
 PY="$ENV/bin/python"
 
 ARR=$SLURM_ARRAY_TASK_ID
-EPS_VALUES=(1 5 20)
+EPS_VALUES=(1 5)
 
 eps_idx=$((ARR / 5))
 seed_idx=$((ARR - eps_idx * 5))
 
 EPS=${EPS_VALUES[$eps_idx]}
 SEED=$((10835 + seed_idx))
-W=5
+W=10
 ACT=1
 
-OUT_DIR="outputs/pin_motion_v2_kalman_yan_aligned"
+OUT_DIR="outputs/pin_motion_v2_perwin"
 OUT_FILE="$OUT_DIR/seed_$(printf '%03d' "$SEED")_eps_${EPS}_W_${W}.json"
 mkdir -p "$OUT_DIR"
 
