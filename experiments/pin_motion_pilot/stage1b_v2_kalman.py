@@ -282,10 +282,12 @@ def run_one_condition(
         # 3d) Active correction at this window: basis-aware shrinkage.
         with torch.no_grad():
             val_target_w = pin_motion_flat_forward(model, z_ref, pose_input, spec).detach()
+        # Use full probe batch for P_T (was limited to 8). More samples → smoother
+        # task-gradient covariance → less stochastic basis. Cost: linear in n_samples.
         P_T_w, _ = compute_pin_motion_task_basis(
             model=model, spec=spec, z_lin=mu_w,
             val_x=pose_input, val_target=val_target_w,
-            n_samples=min(8, pose_input.shape[0]), tau=0.95,
+            n_samples=int(pose_input.shape[0]), tau=0.95,
         )
         z_cal_w, _ = basis_aware_shrinkage_correction(
             z_true=z_chain[w], z_ref=z_ref, z_hat=mu_w,
