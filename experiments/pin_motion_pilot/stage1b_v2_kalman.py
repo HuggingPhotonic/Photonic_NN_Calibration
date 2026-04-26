@@ -64,11 +64,20 @@ from stage1b_single_window import load_probe_batch, _paired_stats  # noqa: E402
 from stage1b_v2_full_metrics import (  # noqa: E402
     run_refinement_and_eval, _output_match_mpjpe,
 )
-# §11.13 alignment with §2.4 PCNN: active James-Stein correction (shrinkage)
-# replaces "cal = run_yan(μ_post)" with "cal = run_yan(z_drifted + w·(z_ref-μ_post))"
-# and flips oracle/uncal labels so oracle = pristine ceiling (z_ref) and
-# uncal = drifted no-correction (z_drifted). Mirrors PCNN smoke_50w_methods.py.
-from src.tasks.mnist_classification import shrinkage_correction  # noqa: E402
+# §11.13 alignment with §2.3 PIN reconstruction (same MZI mesh, regression
+# task with task-aware basis). Uses basis_aware_shrinkage_correction in
+# task gradient subspace P_T, mirroring src/tasks/pin_reconstruction.py +
+# experiments/pin_pilot/smoke_10w_recon.py. Simple per-coord shrinkage
+# (PCNN/PIN MNIST kalman config) was empirically catastrophic for both
+# PIN MNIST classification and PIN motion — basis-aware is the regression
+# winning recipe.
+from src.tasks.mnist_classification import (  # noqa: E402
+    shrinkage_correction,
+    basis_aware_shrinkage_correction,
+)
+from src.tasks.generation.pin_motion_calibrator import (  # noqa: E402
+    compute_pin_motion_task_basis,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -275,11 +284,27 @@ def run_one_condition(
     std_final = posterior.std.detach()
     z_final = z_chain[-1]
 
-    # 4) §11.13 PCNN-aligned active correction: z_cal = z_drifted + w·(z_ref - μ_post)
-    # with per-coord James-Stein weight w_i = σ_prior_i² / (σ_prior_i² + σ_post_i²).
-    # See `src/tasks/mnist_classification.shrinkage_correction` and
-    # `experiments/pcnn_pilot/smoke_50w_methods.py:829-846` for the §2.4 reference.
-    z_cal_corrected, shrink_w = shrinkage_correction(
+    # 4) §11.13 PIN-recon-aligned active correction: basis_aware_shrinkage_correction
+    # in the MSE-pixel-gradient task subspace P_T. Mirrors
+    # experiments/pin_pilot/smoke_10w_recon.py + src/tasks/pin_reconstruction.py.
+    # Simple per-coord shrinkage was empirically catastrophic on PIN MZI mesh
+    # for both classification (PIN MNIST kalman) and generation (motion).
+    # Build the P_T from the per-frame regression gradient at val_x = probe_input.
+    val_target_for_basis = pin_motion_flat_forward(
+        model, z_ref, pose_input, spec
+    ).detach()
+    P_T, basis_info = compute_pin_motion_task_basis(
+        model=model, spec=spec, z_lin=mu_final.detach(),
+        val_x=pose_input, val_target=val_target_for_basis,
+        n_samples=min(8, pose_input.shape[0]), tau=0.95,
+    )
+    z_cal_corrected, basis_sh_info = basis_aware_shrinkage_correction(
+        z_true=z_final, z_ref=z_ref, z_hat=mu_final,
+        post_std=std_final, effective_prior_std=prior.std,
+        P_T=P_T, ortho_mode="zero",
+    )
+    # Legacy per-coord shrink_w (for transition disclosure only):
+    _, shrink_w = shrinkage_correction(
         z_true=z_final, z_ref=z_ref, z_hat=mu_final,
         post_std=std_final, effective_prior_std=prior.std,
     )
@@ -436,8 +461,13 @@ def main() -> int:
     ap.add_argument("--Ws", type=int, nargs="+", default=[1, 2, 5])
     ap.add_argument("--probe-batch", type=int, default=16)
     ap.add_argument("--test-batch", type=int, default=32)
-    ap.add_argument("--drift-sigma-mzi", type=float, default=0.05)
-    ap.add_argument("--drift-sigma-nl", type=float, default=0.05)
+    # σ_drift_block defaults rescaled 2026-04-26 to match PIN MNIST physical
+    # baseline (Bogaerts 2020: 1.5 mrad/window for SiN MZI thermal drift).
+    # Previous default 0.05 made ε=5 = 32 mrad/win = 21× PIN MNIST scale,
+    # putting the calibration test outside Yan's deployment regime (10% MNIST
+    # accuracy gap implies ~5-10 mrad residual phase error per shifter).
+    ap.add_argument("--drift-sigma-mzi", type=float, default=0.0015)
+    ap.add_argument("--drift-sigma-nl", type=float, default=0.0015)
     ap.add_argument("--rho-mzi", type=float, default=0.9917)
     ap.add_argument("--rho-nl", type=float, default=0.9048)
     ap.add_argument("--obs-noise-sigma", type=float, default=0.01)

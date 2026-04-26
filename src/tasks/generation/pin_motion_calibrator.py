@@ -268,3 +268,69 @@ class PINMotionCalibrator(BayesianCalibrator):
             "block_shrink_mzi": block_shrink_mzi,
             "block_shrink_nl": block_shrink_nl,
         }
+
+
+# --------------------------------------------------------------------------
+# §11.13 Task basis for active correction (mirror of pin_reconstruction's
+# compute_pin_recon_task_basis; SVD-based to handle PIN motion's 11088-dim
+# parameter space without forming the full 11088×11088 covariance matrix).
+# --------------------------------------------------------------------------
+
+import torch.nn.functional as _F  # noqa: E402  (alias to avoid shadowing torch.functional)
+
+
+def compute_pin_motion_task_basis(
+    *,
+    model: nn.Module,
+    spec: PINMotionLatentSpec,
+    z_lin: Tensor,
+    val_x: Tensor,        # (N, 20, 24) probe inputs
+    val_target: Tensor,   # (N, 20, 3) reference outputs at the linearisation point
+    n_samples: int,
+    tau: float,
+) -> tuple[Tensor, dict[str, float | int]]:
+    """PIN motion analogue of compute_pin_recon_task_basis.
+
+    G_T = (1/N) · Σ_i ∇_z ‖f(x_i; z) − target_i‖² · ∇_z⊤
+    P_T = top-k eigenvectors of G_T by cumulative energy ≥ τ.
+
+    Implementation note: PIN motion has n_params=11088, so the full
+    n × n covariance matrix would be ~1 GB. Instead we form the per-sample
+    gradient matrix G_mat ∈ R^{n_params × N} and use SVD: the non-zero
+    eigenvectors of G_mat G_mat^T are the left-singular vectors of G_mat.
+    Cost: O(n_params · N) memory, O(n_params · N²) for SVD.
+    """
+    from src.tasks.generation.pin_motion_forward import pin_motion_flat_forward
+
+    n = min(int(n_samples), int(val_x.shape[0]))
+    xs = val_x[:n]
+    ts = val_target[:n]
+    n_params = int(z_lin.numel())
+    grads: list[Tensor] = []
+    for j in range(n):
+        z = z_lin.detach().clone().to(torch.float64).requires_grad_(True)
+        y_hat = pin_motion_flat_forward(model, z, xs[j : j + 1], spec)
+        loss = _F.mse_loss(y_hat.to(ts.dtype), ts[j : j + 1])
+        (g,) = torch.autograd.grad(loss, z)
+        grads.append(g.detach().to(torch.float64).view(-1))
+    G_mat = torch.stack(grads, dim=1)            # (n_params, n)
+    # Singular-value decomposition: G_mat = U Σ V^T
+    # G G^T = U Σ² U^T, so eigenvalues of G_T = (1/n) G_mat G_mat^T are σ_i² / n
+    U, S, _ = torch.linalg.svd(G_mat, full_matrices=False)
+    eigvals_desc = (S ** 2 / float(n)).clamp_min(0.0)  # already in descending order
+    eigvecs_desc = U
+    total = float(eigvals_desc.sum().item())
+    if total <= 0.0:
+        k = 1
+    else:
+        cum = torch.cumsum(eigvals_desc, dim=0) / total
+        k = int((cum < float(tau)).sum().item()) + 1
+    k = max(1, min(k, eigvecs_desc.shape[1]))
+    P_T = eigvecs_desc[:, :k].contiguous().to(z_lin.dtype)
+    info = {
+        "k_task": int(k),
+        "n_samples_used": int(n),
+        "eig_top": [float(v) for v in eigvals_desc[: min(k, 8)].tolist()],
+        "total_energy": float(total),
+    }
+    return P_T, info
