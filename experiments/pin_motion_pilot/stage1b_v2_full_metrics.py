@@ -397,10 +397,11 @@ def main() -> int:
     ap.add_argument("--eps-scales", type=float, nargs="+", default=[1.0])
     ap.add_argument("--probe-batch", type=int, default=16)
     ap.add_argument("--test-batch", type=int, default=32)
-    # σ_drift_block default 0.0015 (PIN MNIST physical baseline, Bogaerts 2020);
-    # see stage1b_v2_kalman.py header comment for rationale.
-    ap.add_argument("--drift-sigma-mzi", type=float, default=0.0015)
-    ap.add_argument("--drift-sigma-nl", type=float, default=0.0015)
+    # σ_drift_block default 0.01 (motion-detection scale, 6.7× PIN MNIST stationary);
+    # see stage1b_v2_kalman.py header comment for rationale (motion gen needs larger
+    # absolute drift than classification to overcome attractor stability).
+    ap.add_argument("--drift-sigma-mzi", type=float, default=0.01)
+    ap.add_argument("--drift-sigma-nl", type=float, default=0.01)
     ap.add_argument("--rho-mzi", type=float, default=0.9917)
     ap.add_argument("--rho-nl", type=float, default=0.9048)
     ap.add_argument("--obs-noise-sigma", type=float, default=0.01)

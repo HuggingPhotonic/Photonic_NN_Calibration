@@ -476,13 +476,16 @@ def main() -> int:
     ap.add_argument("--Ws", type=int, nargs="+", default=[1, 2, 5])
     ap.add_argument("--probe-batch", type=int, default=16)
     ap.add_argument("--test-batch", type=int, default=32)
-    # σ_drift_block defaults rescaled 2026-04-26 to match PIN MNIST physical
-    # baseline (Bogaerts 2020: 1.5 mrad/window for SiN MZI thermal drift).
-    # Previous default 0.05 made ε=5 = 32 mrad/win = 21× PIN MNIST scale,
-    # putting the calibration test outside Yan's deployment regime (10% MNIST
-    # accuracy gap implies ~5-10 mrad residual phase error per shifter).
-    ap.add_argument("--drift-sigma-mzi", type=float, default=0.0015)
-    ap.add_argument("--drift-sigma-nl", type=float, default=0.0015)
+    # σ_drift_block defaults updated 2026-04-26 to 0.01 (motion-detection scale).
+    # PIN MNIST nominal σ=0.0015 (Bogaerts 2020 stationary std) was found
+    # below motion-task degradation threshold (uncal MPJPE remained at oracle
+    # level even at ε=20 = 30 mrad/win). Motion gen has stronger attractor
+    # stability than MNIST classification — small parameter drifts don't break
+    # iterative refinement output. σ=0.01 = 6.7× PIN MNIST baseline gives
+    # innov_std=1.29 mrad/win at ε=1 (still close to physical drift literature)
+    # and ε=5 → 6.45 mrad/win (matches old σ=0.05 ε=1 = §11.10 detectable regime).
+    ap.add_argument("--drift-sigma-mzi", type=float, default=0.01)
+    ap.add_argument("--drift-sigma-nl", type=float, default=0.01)
     ap.add_argument("--rho-mzi", type=float, default=0.9917)
     ap.add_argument("--rho-nl", type=float, default=0.9048)
     ap.add_argument("--obs-noise-sigma", type=float, default=0.01)
