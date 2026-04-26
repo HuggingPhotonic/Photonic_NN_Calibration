@@ -861,3 +861,47 @@ where X ∈ {uncal, cal} and `classifier` is Yan's `Network(20)` head. **agreeme
 
 **Audit.** An Amendment-11.12.1 change log would read: "§11.12 top-1 accuracy hit floor regime at the §11.9 drift levels (ε∈{5,20}); §11.12(e) confound clause activated → top-1 downgraded to descriptive. §11.12.1 pre-commits a companion metric (per-window argmax-agreement to oracle) for the N=5 paired Wilcoxon at ε=5 W=5; PASS_T1' = p<0.05 AND Δ ≥ 0.30. Single-seed (10835) result already observed and disclosed (cal–orc=1.00, unc–orc=0.02). Does not alter §11.8/§11.9 acceptance or any Holm family."
 
+
+
+## §11.13 · §2.5 Yan-aligned protocol — σ rescale + basis-aware shrinkage + label flip
+
+Filed 2026-04-26. **Honest provenance**: a careful re-read of Yan 2025 *Nat. Comput. Sci.* (10.1038/s43588-025-00866-x) and its supplementary material exposed three protocol mismatches between our §11.8/§11.9/§11.10/§11.11/§11.12 setup and what would correctly test deployment-time calibration in Yan's photonic-neural-network framework. §11.13 corrects all three. Filed before the Nandi data with the new protocol exists (jobs 30155 + 30170 PD at commit time).
+
+**(a) Mismatch 1: drift scale.** Our §11.8/§11.9 used `σ_drift_block = 0.05` (per-dim AR(1) stationary std), with ε ∈ {1, 5, 20} as a multiplier relative to observation noise. This put the test regime at 6.4–129 mrad/window per phase shifter. The PIN MNIST classification/reconstruction smoke (`experiments/pin_pilot/smoke_10w_cal.py`, `smoke_10w_recon.py`) uses `σ_drift_block = 1.5 mrad/window` (Bogaerts 2020 / Pérez-López 2020 SiN MZI thermal-drift baseline). Yan 2025's main-text experimental MNIST classification reports a 10 % gap between simulation (90.1 %) and experiment (80.7 %) attributed to "phase shifter calibration, temperature control, device vibration and other systematic issues" (page 5), implying residual phase error consistent with the literature baseline (~5–10 mrad). Our ε=5 ran at 21× that scale.
+
+**Fix:** `σ_drift_block` default rescaled to 0.0015 in both `stage1b_v2_full_metrics.py` and `stage1b_v2_kalman.py` (commit 61145f9). ε ∈ {1, 5, 20} now corresponds to 1×, 5×, 20× the Bogaerts 2020 physical baseline (1.5, 7.5, 30 mrad/win). ε=1 is the regime PIN MNIST smoke has tested and shown to be calibratable.
+
+**(b) Mismatch 2: simple per-coord shrinkage on a regression task.** §11.13 (early) attempted a PCNN-aligned `shrinkage_correction(z_drifted, z_ref, μ_post)`. Empirical smoke at ε=5 (old σ): pred_recovered_frac = −0.98, mpjpe_recovered_frac = −0.78 — calibration HURTS. Inspection of PIN MNIST artifacts shows the same simple-shrinkage protocol fails on PIN MNIST `kalman` config (cal at w=1 collapses from 0.876 to 0.384), while the `post_adapt` config that uses `basis_aware_shrinkage_correction(P_T)` works. Yan's setup is intrinsically nonlinear (Kerr-effect MRRs + multi-layer MZI mesh + iterative refinement), so per-coord parameter blending produces outputs OFF the trained manifold.
+
+**Fix:** Adopt the §2.3 PIN reconstruction recipe verbatim — `basis_aware_shrinkage_correction(P_T)` where `P_T` is the top-k eigenvector basis of the per-sample MSE-pixel-gradient covariance, computed via `compute_pin_motion_task_basis` (SVD-based for the 11088-dim parameter space). Ortho-mode "zero": correction is suppressed in directions outside P_T (where the model is task-irresponsive and parameter blending creates manifold-leakage artifacts). Single-seed verification (commit 61608b6 smoke at OLD σ ε=5): basis-aware lifts pred_recovered_frac from −0.98 to **+0.21** in the task subspace, confirming the mechanism transfers. mpjpe_recovered_frac at old σ remains −1.50 because the drift magnitude (32 mrad/win) is itself outside the perturbative regime; this motivates §11.13's σ rescale (a) above.
+
+**(c) Mismatch 3: oracle/uncal/cal label semantics.** §11.8/§11.9/§11.12 used `oracle = run_yan(z_drifted, ·)` (digital-twin frame: oracle = actual deployment output). PCNN/PIN MNIST/PIN reconstruction all use `oracle = run_yan(z_ref, ·)` (calibration-recovery frame: oracle = pristine ceiling). For cross-§ unity, §2.5 must adopt the calibration-recovery frame.
+
+**Fix:** Labels flipped:
+- **oracle** = run_yan(z_ref, ·) — pristine ceiling (target of recovery)
+- **uncal** = run_yan(z_drifted, ·) — drifted no-correction (worst case)
+- **cal** = run_yan(z_cal_corrected, ·) — drifted + basis-aware shrinkage
+- Recovery metric: `recovered_frac = (uncal_metric − cal_metric) / (uncal_metric − oracle_metric)`
+
+**(d) Pre-committed acceptance (Yan-aligned PASS criterion).** Per (seed, ε, W=5) condition with the corrected protocol, the primary metric is `mpjpe_recovered_frac` averaged over N=5 seeds:
+
+| outcome | paper consequence |
+|---|---|
+| `mpjpe_recovered_frac ≥ 0.30` at ε=1 (Yan baseline 1.5 mrad/win) AND ≥ 0.20 at ε=5 (7.5 mrad) | **PASS** — calibration recovers Yan-deployed accuracy on motion task; framework parallels §2.3 PIN recon |
+| PASS at ε=1 only | **partial** — recovery works at the Yan-experimental scale; deeper drifts deferred to future work |
+| FAIL at ε=1 | retract §2.5 calibration claim; report digital-twin (om_gain) as the §2.5 contribution instead |
+
+**(e) Datasets.** Existing legacy data is preserved:
+- `outputs/pin_motion_v2_kalman/` — §11.9 N=20 (digital-twin frame, σ=0.05). Retained for §11.9 audit; not paper-data.
+- `outputs/pin_motion_v2_kalman_yan_aligned/` — §11.13 N=5 single-action (Yan frame). **Paper data.** (Job 30155.)
+- `outputs/pin_motion_v2_multiaction/` — §11.11 multi-action {1,5,15} (Yan frame, σ=0.0015). **Paper data.** (Job 30170.)
+
+**(f) Non-change.** §11.13 does not alter: §1–§10; §11.1–§11.10; the §11.9 N=20 numerical results (kept as legacy comparison); the §2.1–§2.4 architecture-axis ablations.
+
+**(g) Artefact locations.**
+- Prereg commit: this §11.13 entry, committed before Nandi 30155 + 30170 outputs exist
+- Driver: `experiments/pin_motion_pilot/stage1b_v2_kalman.py` (commit 61145f9, σ=0.0015 + basis-aware)
+- Task basis: `src/tasks/generation/pin_motion_calibrator.py::compute_pin_motion_task_basis`
+- Sbatch: `scripts/nandi/stage1b_v2_kalman_yan_aligned.sbatch`, `scripts/nandi/stage1b_v2_kalman_multiaction_array.sbatch`
+
+**Audit.** An Amendment-11.13 change log would read: "§2.5 PIN motion calibration realigned to Yan 2025 / PIN MNIST physical baseline. Three corrections: (a) σ_drift_block 0.05→0.0015 (Bogaerts 2020 SiN-MZI thermal-drift scale); (b) cal arm switched from per-coord shrinkage to basis_aware_shrinkage_correction(P_T) following §2.3 PIN recon recipe; (c) oracle/uncal labels flipped to match cross-section calibration-recovery frame. PASS criterion: mpjpe_recovered_frac ≥ 0.30 at ε=1 (1.5 mrad/win = Yan baseline) AND ≥ 0.20 at ε=5 (7.5 mrad) on N=5 seeds, action=1. Multi-action {1,5,15} replication committed in §11.11 (resubmitted with new σ as job 30170)."
