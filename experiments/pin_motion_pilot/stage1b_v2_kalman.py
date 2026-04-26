@@ -220,8 +220,23 @@ def run_one_condition(
     )
     control_std_zero = torch.zeros_like(drift_std_vec)
 
-    # 3) Per-window loop.
+    # 3) Per-window loop with PER-WINDOW motion evaluation (§11.13.1 update).
+    # Pre-compute oracle motion ONCE (z_ref doesn't change across windows).
+    print(f"  pre-computing oracle motion at z_ref ...", flush=True)
+    ev_oracle = run_refinement_and_eval(
+        model, z_ref, spec, action_num=action_num,
+        iter_=refine_iter, length=refine_length, frames=refine_frames,
+        seed=seed, device=device,
+    )
+    mpjpe_oracle = ev_oracle["mpjpe_vs_gt"]
+    fid_oracle = ev_oracle["fid"]
+    kid_oracle = ev_oracle["kid_mean"]
+    div_oracle = ev_oracle["diversity"]
+    oracle_generated = ev_oracle["generated"]  # (length, 20, 3)
+
     per_window: list[dict] = []
+    per_window_uncal_gen: list = []  # save for animation later
+    per_window_cal_gen: list = []
     posterior = None
     prior = None
     t0 = time.time()
@@ -253,7 +268,7 @@ def run_one_condition(
                 mean=pred_mean, std=pred_std,
             )
 
-        # 3c) VI fit.
+        # 3c) VI fit at this window.
         tol = ELBOTolerance(
             rel_tol=1e-4, patience_steps=20,
             min_steps=max(vi_steps // 4, 100), max_steps=vi_steps, smoothing=10,
@@ -261,21 +276,73 @@ def run_one_condition(
         t_vi = time.time()
         posterior = cal.fit_window(obs, prior, tol, lr=lr, n_mc=1, verbose_every=0)
         t_vi = time.time() - t_vi
+        mu_w = posterior.mean.detach()
+        std_w = posterior.std.detach()
 
-        # 3d) Per-window diagnostics.
-        deff = d_eff_proxy(posterior.std.detach(), prior.std.detach())
+        # 3d) Active correction at this window: basis-aware shrinkage.
+        with torch.no_grad():
+            val_target_w = pin_motion_flat_forward(model, z_ref, pose_input, spec).detach()
+        P_T_w, _ = compute_pin_motion_task_basis(
+            model=model, spec=spec, z_lin=mu_w,
+            val_x=pose_input, val_target=val_target_w,
+            n_samples=min(8, pose_input.shape[0]), tau=0.95,
+        )
+        z_cal_w, _ = basis_aware_shrinkage_correction(
+            z_true=z_chain[w], z_ref=z_ref, z_hat=mu_w,
+            post_std=std_w, effective_prior_std=prior.std,
+            P_T=P_T_w, ortho_mode="zero",
+        )
+
+        # 3e) Per-window MOTION EVALUATION at z_drifted_w (uncal) and z_cal_w (cal).
+        # Oracle is constant across windows, computed pre-loop.
+        t_eval = time.time()
+        ev_uncal_w = run_refinement_and_eval(
+            model, z_chain[w], spec, action_num=action_num,
+            iter_=refine_iter, length=refine_length, frames=refine_frames,
+            seed=seed, device=device,
+        )
+        ev_cal_w = run_refinement_and_eval(
+            model, z_cal_w, spec, action_num=action_num,
+            iter_=refine_iter, length=refine_length, frames=refine_frames,
+            seed=seed, device=device,
+        )
+        eval_w_seconds = time.time() - t_eval
+
+        mpjpe_uncal_w = ev_uncal_w["mpjpe_vs_gt"]
+        mpjpe_cal_w = ev_cal_w["mpjpe_vs_gt"]
+        gap = mpjpe_uncal_w - mpjpe_oracle
+        mpjpe_rec_w = ((mpjpe_uncal_w - mpjpe_cal_w) / gap) if abs(gap) > 1e-9 else 0.0
+
+        deff = d_eff_proxy(std_w, prior.std.detach())
         per_window.append({
             "w": w,
             "vi_seconds": t_vi,
+            "eval_seconds": eval_w_seconds,
             "vi_steps": posterior.convergence.steps_taken,
             "vi_converged": bool(posterior.convergence.converged),
             "vi_final_elbo": posterior.convergence.final_elbo,
-            "prior_mean_rms": float(prior.mean.pow(2).mean().sqrt().item()),
-            "prior_std_rms": float(prior.std.pow(2).mean().sqrt().item()),
-            "post_mean_rms": float(posterior.mean.pow(2).mean().sqrt().item()),
-            "post_std_rms": float(posterior.std.pow(2).mean().sqrt().item()),
+            "post_std_rms": float(std_w.pow(2).mean().sqrt().item()),
             "d_eff_proxy": deff,
+            "mpjpe_oracle_vs_gt": mpjpe_oracle,        # constant
+            "mpjpe_uncal_vs_gt": mpjpe_uncal_w,
+            "mpjpe_cal_vs_gt": mpjpe_cal_w,
+            "mpjpe_recovered_frac": mpjpe_rec_w,
+            "fid_oracle": fid_oracle,                  # constant
+            "fid_uncal": ev_uncal_w["fid"],
+            "fid_cal": ev_cal_w["fid"],
+            "kid_oracle": kid_oracle,
+            "kid_uncal": ev_uncal_w["kid_mean"],
+            "kid_cal": ev_cal_w["kid_mean"],
+            "diversity_oracle": div_oracle,
+            "diversity_uncal": ev_uncal_w["diversity"],
+            "diversity_cal": ev_cal_w["diversity"],
         })
+        # Save generated tensors for visualization (downsampled)
+        per_window_uncal_gen.append(ev_uncal_w["generated"])
+        per_window_cal_gen.append(ev_cal_w["generated"])
+
+        print(f"    w={w}: mpjpe[orc/unc/cal]={mpjpe_oracle:.4f}/{mpjpe_uncal_w:.4f}/{mpjpe_cal_w:.4f} "
+              f"rec_frac={mpjpe_rec_w:+.3f} ({(time.time() - t0):.0f}s)", flush=True)
 
     t_total = time.time() - t0
     assert posterior is not None
@@ -284,81 +351,32 @@ def run_one_condition(
     std_final = posterior.std.detach()
     z_final = z_chain[-1]
 
-    # 4) §11.13 PIN-recon-aligned active correction: basis_aware_shrinkage_correction
-    # in the MSE-pixel-gradient task subspace P_T. Mirrors
-    # experiments/pin_pilot/smoke_10w_recon.py + src/tasks/pin_reconstruction.py.
-    # Simple per-coord shrinkage was empirically catastrophic on PIN MZI mesh
-    # for both classification (PIN MNIST kalman) and generation (motion).
-    # Build the P_T from the per-frame regression gradient at val_x = probe_input.
-    val_target_for_basis = pin_motion_flat_forward(
-        model, z_ref, pose_input, spec
-    ).detach()
-    P_T, basis_info = compute_pin_motion_task_basis(
-        model=model, spec=spec, z_lin=mu_final.detach(),
-        val_x=pose_input, val_target=val_target_for_basis,
+    # 4) Final-window summary (reuses last per_window entry — already computed).
+    final_w = per_window[-1]
+    mpjpe_oracle_vs_gt = final_w["mpjpe_oracle_vs_gt"]
+    mpjpe_uncal_vs_gt = final_w["mpjpe_uncal_vs_gt"]
+    mpjpe_cal_vs_gt = final_w["mpjpe_cal_vs_gt"]
+    mpjpe_recovered_frac = final_w["mpjpe_recovered_frac"]
+    d_eff_proxy_final = final_w["d_eff_proxy"]
+
+    # P2 held-out probe MSE (final-window only — kept for legacy comparison).
+    x_test = load_probe_batch(action_num, test_batch, seed=seed + 9991).to(device)
+    # Reconstruct z_cal_w at final window for pred_mse computation.
+    val_target_final = pin_motion_flat_forward(model, z_ref, pose_input, spec).detach()
+    P_T_final, _ = compute_pin_motion_task_basis(
+        model=model, spec=spec, z_lin=mu_final,
+        val_x=pose_input, val_target=val_target_final,
         n_samples=min(8, pose_input.shape[0]), tau=0.95,
     )
-    z_cal_corrected, basis_sh_info = basis_aware_shrinkage_correction(
+    z_cal_corrected, _ = basis_aware_shrinkage_correction(
         z_true=z_final, z_ref=z_ref, z_hat=mu_final,
         post_std=std_final, effective_prior_std=prior.std,
-        P_T=P_T, ortho_mode="zero",
+        P_T=P_T_final, ortho_mode="zero",
     )
-    # Legacy per-coord shrink_w (for transition disclosure only):
-    _, shrink_w = shrinkage_correction(
-        z_true=z_final, z_ref=z_ref, z_hat=mu_final,
-        post_std=std_final, effective_prior_std=prior.std,
-    )
-
-    # P2 evaluation: predict held-out probe outputs.
-    # PCNN-aligned semantics:
-    #   oracle = run_yan(z_ref, ·)         ← pristine ceiling (target)
-    #   uncal  = run_yan(z_drifted, ·)     ← drifted no-correction
-    #   cal    = run_yan(z_cal_corrected,·) ← drifted + James-Stein correction
-    x_test = load_probe_batch(action_num, test_batch, seed=seed + 9991).to(device)
-    # MSE relative to oracle (pristine z_ref output) — what calibration aims to recover.
     pred_mse_uncal_to_oracle = output_prediction_mse(model, spec, z_final, z_ref, x_test)
     pred_mse_cal_to_oracle = output_prediction_mse(model, spec, z_cal_corrected, z_ref, x_test)
-    # PCNN-style recovered fraction: 1 = full recovery to oracle, 0 = no recovery.
     pred_recovered_frac = 1.0 - pred_mse_cal_to_oracle / max(pred_mse_uncal_to_oracle, 1e-30)
-    # Legacy digital-twin metric (kept for transition disclosure):
-    pred_mse_uncal_legacy = output_prediction_mse(model, spec, z_ref, z_final, x_test)
-    pred_mse_cal_legacy = output_prediction_mse(model, spec, mu_final, z_final, x_test)
-    pred_gain_legacy = 1.0 - pred_mse_cal_legacy / max(pred_mse_uncal_legacy, 1e-30)
-
-    # 5) P5 at final window (directly reuses last per_window entry).
-    d_eff_proxy_final = per_window[-1]["d_eff_proxy"]
-
-    # 6a) Refinement triple (PCNN-aligned semantics) + legacy digital-twin metrics.
-    t_eval = time.time()
-    # New PCNN-aligned triple
-    ev_oracle_new = run_refinement_and_eval(   # pristine ceiling (z_ref)
-        model, z_ref, spec, action_num=action_num,
-        iter_=refine_iter, length=refine_length, frames=refine_frames,
-        seed=seed, device=device,
-    )
-    ev_uncal_new = run_refinement_and_eval(    # drifted no-correction (z_drifted)
-        model, z_final, spec, action_num=action_num,
-        iter_=refine_iter, length=refine_length, frames=refine_frames,
-        seed=seed, device=device,
-    )
-    ev_cal_new = run_refinement_and_eval(      # drifted + active correction
-        model, z_cal_corrected, spec, action_num=action_num,
-        iter_=refine_iter, length=refine_length, frames=refine_frames,
-        seed=seed, device=device,
-    )
-    # PCNN-style recovered_frac on MPJPE-vs-GT (where oracle is pristine ceiling).
-    mpjpe_oracle_vs_gt = ev_oracle_new["mpjpe_vs_gt"]   # ≈ pristine model performance
-    mpjpe_uncal_vs_gt = ev_uncal_new["mpjpe_vs_gt"]     # drifted, no correction
-    mpjpe_cal_vs_gt = ev_cal_new["mpjpe_vs_gt"]         # drifted + correction
-    # (uncal − cal) / (uncal − oracle): 1.0 = full recovery to oracle, 0 = no gain.
-    gap = mpjpe_uncal_vs_gt - mpjpe_oracle_vs_gt
-    mpjpe_recovered_frac = ((mpjpe_uncal_vs_gt - mpjpe_cal_vs_gt) / gap) if abs(gap) > 1e-9 else 0.0
-
-    # Legacy om_gain (digital-twin: cal-output vs old-oracle = z_drifted output)
-    om_cal_legacy = _output_match_mpjpe(ev_cal_new["generated"], ev_uncal_new["generated"])  # cal vs drifted
-    om_uncal_legacy = _output_match_mpjpe(ev_oracle_new["generated"], ev_uncal_new["generated"])  # pristine vs drifted
-    om_gain_legacy = 1.0 - om_cal_legacy / max(om_uncal_legacy, 1e-30)
-    eval_seconds = time.time() - t_eval
+    eval_seconds = sum(w["eval_seconds"] for w in per_window)
 
     # 6) Parameter-space recovery (for diagnostics; not gated).
     d_drift = (z_final - z_ref).to(torch.float64)
@@ -383,12 +401,16 @@ def run_one_condition(
         "cos_nl": _cos(d_post[n_mzi:], d_drift[n_mzi:]),
     }
 
-    # 7) Dump npz.
+    # 7) Dump npz including per-window generated tensors (for visualization).
     npz_rel = None
     if save_dir is not None:
         save_dir.mkdir(parents=True, exist_ok=True)
         npz_path = save_dir / f"seed{seed}_eps{eps_scale:g}_W{W}.npz"
         chain_np = np.stack([z.cpu().numpy() for z in z_chain], axis=0)
+        # Per-window generated tensors stacked: shape (W, length, 20, 3)
+        uncal_gen_arr = np.stack(per_window_uncal_gen, axis=0).astype(np.float32)
+        cal_gen_arr = np.stack(per_window_cal_gen, axis=0).astype(np.float32)
+        oracle_gen_arr = np.asarray(oracle_generated, dtype=np.float32)
         np.savez(
             npz_path,
             z_chain=chain_np,                # (W, n_total)
@@ -399,6 +421,9 @@ def run_one_condition(
             z_ref=z_ref.cpu().numpy(),
             x_test=x_test.cpu().numpy(),
             n_mzi=np.array(n_mzi, dtype=np.int64),
+            oracle_generated=oracle_gen_arr,        # (length, 20, 3)
+            uncal_generated_per_window=uncal_gen_arr,  # (W, length, 20, 3)
+            cal_generated_per_window=cal_gen_arr,
         )
         npz_rel = str(npz_path)
 
@@ -420,26 +445,16 @@ def run_one_condition(
             "mpjpe_uncal_vs_gt": mpjpe_uncal_vs_gt,                # drifted no-correction
             "mpjpe_cal_vs_gt": mpjpe_cal_vs_gt,                    # drifted + correction
             "mpjpe_recovered_frac": mpjpe_recovered_frac,          # PCNN-style recovery
-            "shrink_w_mean": float(shrink_w.mean().item()),
-            "shrink_w_min": float(shrink_w.min().item()),
-            "shrink_w_max": float(shrink_w.max().item()),
-            "fid_oracle": ev_oracle_new["fid"],
-            "fid_uncal": ev_uncal_new["fid"],
-            "fid_cal": ev_cal_new["fid"],
-            "kid_oracle": ev_oracle_new["kid_mean"],
-            "kid_uncal": ev_uncal_new["kid_mean"],
-            "kid_cal": ev_cal_new["kid_mean"],
-            "diversity_oracle": ev_oracle_new["diversity"],
-            "diversity_uncal": ev_uncal_new["diversity"],
-            "diversity_cal": ev_cal_new["diversity"],
+            "fid_oracle": final_w["fid_oracle"],
+            "fid_uncal": final_w["fid_uncal"],
+            "fid_cal": final_w["fid_cal"],
+            "kid_oracle": final_w["kid_oracle"],
+            "kid_uncal": final_w["kid_uncal"],
+            "kid_cal": final_w["kid_cal"],
+            "diversity_oracle": final_w["diversity_oracle"],
+            "diversity_uncal": final_w["diversity_uncal"],
+            "diversity_cal": final_w["diversity_cal"],
             "d_eff_proxy": d_eff_proxy_final,
-            # Legacy digital-twin metrics (kept for §11.9 transition disclosure).
-            "legacy_pred_mse_uncal": pred_mse_uncal_legacy,
-            "legacy_pred_mse_cal": pred_mse_cal_legacy,
-            "legacy_pred_gain": pred_gain_legacy,
-            "legacy_om_mpjpe_uncal_vs_oracle": om_uncal_legacy,
-            "legacy_om_mpjpe_cal_vs_oracle": om_cal_legacy,
-            "legacy_om_gain": om_gain_legacy,
             "eval_seconds": eval_seconds,
         },
         "recovery": recov,
@@ -520,7 +535,6 @@ def main() -> int:
                     f"mpjpe_rec={f['mpjpe_recovered_frac']:+.3f} "
                     f"MPJPE[orc/unc/cal]={f['mpjpe_oracle_vs_gt']:.4f}/{f['mpjpe_uncal_vs_gt']:.4f}/{f['mpjpe_cal_vs_gt']:.4f} "
                     f"FID[orc/unc/cal]={f['fid_oracle']:.2f}/{f['fid_uncal']:.2f}/{f['fid_cal']:.2f} "
-                    f"shrink_w={f['shrink_w_mean']:.3f} "
                     f"d_eff={f['d_eff_proxy']:.0f} "
                     f"wall={res['total_seconds']:.0f}s"
                 )
