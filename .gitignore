@@ -188,6 +188,16 @@ data/imagenet*
 *.dvi
 texput.log
 
+# latexmk out-of-tree build directory (see z_paper_writing/.latexmkrc).
+# Keep build artefacts isolated locally; never ship to GitHub or Overleaf.
+z_paper_writing/out/
+z_paper_writing/presentation/out/
+z_paper_writing/**/out/
+
+# Overleaf upload bundle produced by scripts/export_overleaf.sh.
+# Regenerate locally; do not commit (it is a build artefact, not a source).
+overleaf_upload.zip
+
 
 # -----------------------------------------------------------------------------
 # Tarballs / archives (large binaries belong on Zenodo, not git)
