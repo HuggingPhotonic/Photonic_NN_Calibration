@@ -1,7 +1,38 @@
 # PIN motion-generation pilot — paper §2.5
 
 > Subsection title (locked):
-> *Sequential calibration tracks dynamic drift in online deployment*
+> *Sequential calibration tracks dynamic drift over 50 deployment windows*
+
+## Required remote data
+
+The §2.5 figures consume per-seed JSONs cached locally under `_remote_data/`:
+
+| Subdirectory | Size | Purpose |
+|---|---:|---|
+| `_remote_data/pin_motion_v2_section25_W50/` | 1.6 MB | Fig. 7 W=50 trajectory + recovery panels |
+| `_remote_data/pin_motion_v2_eps_scan/` | 900 KB | ε-robustness Extended Data Fig. |
+| `_remote_data/pin_motion_v2_K_sweep/` | 900 KB | K_GN ablation panel |
+
+These are small enough that fetching all of them costs <5 MB total:
+
+```bash
+bash scripts/fetch_remote_data.sh pin_motion_v2_section25_W50
+bash scripts/fetch_remote_data.sh pin_motion_v2_eps_scan
+bash scripts/fetch_remote_data.sh pin_motion_v2_K_sweep
+```
+
+## Fig. 7 W=50 trajectory
+
+The 4-panel W=50 trajectory figure (per-window MPJPE / FID / diversity / pooled recovery) is regenerated from the cached per-seed JSONs by:
+
+```bash
+PYTHONPATH=. python experiments/pin_motion_pilot/_plot_w50_trajectory.py
+```
+
+Inputs: `_remote_data/pin_motion_v2_section25_W50/seed_*_act_*_eps_20_W_50.json` (30 files, 3 actions × 10 seeds; produced by Nandi jobs 30880 + 31151).
+Outputs: `z_paper_writing/figures/section25_w50_trajectory.{pdf,png}`.
+
+The pooling convention is: per-window mean ± s.d. across all 30 runs (the 5-seed original plus the pre-registered 5-seed N=10 extension). Recovery fraction $r_\mathrm{pred}(w)$ is computed per-run-per-window before pooling, so the band visualises run-to-run variability rather than a single ratio of pooled means. The plateau-band annotation reports the mean ± s.d.\ of $r_\mathrm{pred}(w)$ over $w\in[5, 49]$.
 
 Primary dynamic-task experiment for the Bayesian-calibration paper:
 PIN motion generation on MSR-Action3D, reusing the Yan 2025

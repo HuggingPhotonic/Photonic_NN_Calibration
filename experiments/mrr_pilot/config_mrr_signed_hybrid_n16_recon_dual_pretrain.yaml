@@ -1,0 +1,55 @@
+# §2.3 regression analogue — SIGNED HYBRID MRR RECONSTRUCTOR with DUAL HEAD.
+#
+# Variant of config_mrr_signed_hybrid_n16_recon_pretrain.yaml that trains
+# the auxiliary classifier head on the same 32-D post-MRR latent. Joint
+# loss: MSE(pixels) + λ·CE(classifier).  The classifier head is then used
+# at deployment as the composite_labels channel (argmax-cushioned residual)
+# stacked onto the existing pixel composite — the goal is to lift §2.3
+# Fashion-MNIST recon recovery from ~28% (pixel-only baseline) toward the
+# 94% retained that the same MRR architecture achieves on classification.
+#
+# λ=0.3 was chosen so that initial CE gradient ~ MSE gradient at epoch 0
+# (Fashion-MNIST 10-way CE init ≈ ln(10) ≈ 2.3, MSE init ≈ 0.05 → λ_eq ≈ 0.02
+# in raw scale; we scale up to 0.3 so CE shapes the latent strongly enough
+# for argmax separation while leaving most capacity to pixel decode).
+
+mrr:
+  rows_a: 32
+  cols_a: 16
+  physics:
+    detuning_scale_nm: 3.0
+    fsr_nm: 58.7
+    center_wavelength_nm: 1550.0
+    channel_span_nm: 0.8
+    q_factor: 9000.0
+
+task:
+  dataset: fashion_mnist
+  dataset_root: /Users/fans/code/dataset
+  image_size: 28
+  train_n: 10000
+  test_n: 2000
+  val_n: 2500
+  target_rmse: 0.20
+  pretrain_epochs: 400
+  pretrain_lr: 3.0e-3
+  pretrain_batch_size: 128
+  pretrain_stopping:
+    min_epochs: 120
+    convergence_window: 60
+    convergence_rel_threshold: 0.0005
+    convergence_patience: 2
+    log_every: 10
+  mrr_in_dim: 16
+  dct_k_side: 8
+  power_floor: 0.01
+  init_theta_mean: 0.0
+  init_std: 0.3
+  # Dual-head additions
+  aux_n_classes: 10
+  aux_classification_weight: 0.3
+
+rng:
+  pretrain_prime: 31337
+
+pretrain_output: outputs/mrr_pilot_signed_hybrid_recon_dual/reconstructor.pt

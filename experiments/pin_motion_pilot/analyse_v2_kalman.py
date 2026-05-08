@@ -220,7 +220,7 @@ def main() -> int:
     in_path = Path(args.in_path)
     ladder_data = json.loads(in_path.read_text())
     ladder = ladder_data["ladder"]
-    seeds = list(ladder_data["seeds"])
+    seeds_all = list(ladder_data["seeds"])
     idx = _index_ladder(ladder)
 
     # W=1 pred_gain: prefer §11.8 v2 reference if provided.
@@ -234,6 +234,18 @@ def main() -> int:
                 if abs(float(row["eps_scale"]) - eps) < 1e-9:
                     return row
             return None
+
+        # Restrict the contrast to seeds present in BOTH the §11.9 ladder
+        # AND the §11.8 reference (typically [10835..10839]).
+        ref_seeds = set()
+        for r in ref_ladder:
+            for s in r["seed_results"]:
+                ref_seeds.add(int(s["seed"]))
+        seeds = [s for s in seeds_all if s in ref_seeds]
+        if not seeds:
+            raise ValueError("No seed overlap between §11.9 ladder and §11.8 reference.")
+    else:
+        seeds = seeds_all
 
     def _pg_W1(eps: float) -> np.ndarray:
         if ref_data is not None:

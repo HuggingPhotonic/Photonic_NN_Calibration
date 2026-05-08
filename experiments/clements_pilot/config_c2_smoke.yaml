@@ -1,0 +1,148 @@
+# 5-seed pilot — gate for the N=20 confirmatory run.
+#
+# Per PREREGISTRATION.md §9 A1: propagate to N=20 only if
+#   (a) ≥4/5 confirmatory tests reject at Holm α=0.05 in the correct
+#       direction on this pilot, AND
+#   (b) converged_fraction ≥ 0.9 in every (mode, transition, snr) cell.
+# Otherwise: stop, report null, audit — no re-specification.
+#
+# This file differs from `config.yaml` in seeds range + output_dir only.
+# Every other value is shared: identical mesh, likelihood, VI optimizer,
+# tolerance, priors, transitions, drift, SNR sweep.
+
+mesh:
+  n_modes: 8                  # 8-mode mesh -> 28 MZIs -> 56 phases
+  input_field_mode: eye       # one experiment per input basis vector, stacked
+
+drift:
+  # Stationary AR(1) in phase space modelling "aggregated slow drift"
+  # (thermal + aging + laser-wavelength). Decoupled from fab_std — drift
+  # is a deployment-dynamic phenomenon, not a fabrication one.
+  # AR(1) is the max-entropy choice given (σ, τ) without per-chip thermal
+  # characterization; see PREREGISTRATION.md for the stated assumption.
+  n_windows: 12
+  correlation_length: 2.0     # τ in window units; ρ = exp(-1/τ) ≈ 0.607
+  theta_std_rad: 0.0953       # ≈ thermal drift equivalent to 1-2 °C on a DC
+  phi_std_rad: 0.2            # ≈ slow thermal drift on a heater (mrad-scale
+                              # per window, not wrapping around the circle)
+
+control:
+  # Per-window iid control jitter on setpoints. Models DAC + heater-driver
+  # + current-source noise — independent of drift, no autocorrelation.
+  # This is the fast-noise complement to the slow AR(1) drift above.
+  theta_std_rad: 0.005        # 5 mrad DAC jitter on coupler bias (if any)
+  phi_std_rad: 0.05           # 50 mrad per-window jitter on heater current
+
+noise:
+  # Heteroscedastic intensity noise: σ²(I) = intensity_sigma² + shot_coeff · I
+  # - intensity_sigma: dark + readout + ADC floor (signal-independent)
+  # - shot_coeff: photon-counting coefficient (signal-dependent Poisson term)
+  # Set shot_coeff to 0.0 to recover the legacy read-noise-only model.
+  intensity_sigma: 0.02
+  shot_coeff: 4.0e-3          # picks I≈0.1 as read/shot crossover
+  snr_conditions:             # sigma_multiplier scales total σ(I) uniformly:
+    - name: hi_snr            #   σ_read → m·σ_read, shot_coeff → m²·shot_coeff
+      sigma_multiplier: 1.0
+    - name: low_snr
+      sigma_multiplier: 5.0
+
+prior:
+  # Physics-derived per-parameter fab_std.
+  #
+  # Each MZI has TWO phases: θ (directional-coupler angle, set by gap & Lc)
+  # and φ (external phase shifter, set by Δn_eff · L_ps). They have
+  # fundamentally different fabrication uncertainties:
+  #   - θ: narrow (~0.1 rad) because (gap, Lc) tolerances are well-controlled
+  #        and the LUT is in a benign region. MC-propagated from the coupler LUT.
+  #   - φ: effectively non-informative on an untrimmed chip — Δφ wraps many
+  #        times under 4-nm width jitter over a 100-µm phase shifter, so the
+  #        pre-calibration prior is uniform on [-π, π], moment-matched to a
+  #        Gaussian with std = π/√3 ≈ 1.8138 rad.
+  # This asymmetry is the mechanistic driver of the FABRICATION_SCALE
+  # advantage in the pre-registered hypotheses.
+  fabrication:
+    coupler_lut_path: data/lumerical_fdtd/dc_theta_calibration_golden_varfdtd.mat
+    coupler_matrix_key: theta_cpl_matrix
+    nominal_geometry:        # keys must match LUT axis names
+      gap_list: 3.5e-7       # 350 nm nominal DC gap
+      lc_list:  3.5e-5       # 35 µm nominal coupling length
+    std_geometry:            # 1-σ fabrication tolerances
+      gap_list: 1.0e-8       # ±10 nm on gap
+      lc_list:  5.0e-7       # ±500 nm on Lc
+    phi_std_rad: 1.8138      # π/√3, the std of uniform on [-π, π]
+    n_mc_samples: 30000
+    mc_seed: 42
+    clip_to_lut_domain: true
+    theta_value_clamp: [0.0, 3.141592653589793]  # θ ∈ [0, π] (2×2 rotation)
+
+  # Synthetic fallback — used only when fabrication.coupler_lut_path is null.
+  # Per-phase log-normal draw, kept for smoke tests / dryruns without real data.
+  synthetic_fab_std_median: 0.15
+  synthetic_fab_std_logspread: 0.5
+
+vi:
+  # Tuned at PREREG §9 A1-e (2026-04-17, pre-pilot). Tolerance history:
+  #   rel_tol=0.05 (original) → 1e-3 (A1-b) → 5e-3 (A1-c) → 1e-3 (A1-e);
+  #   semantics changed at A1-e from MAX-pairwise-rel-change to
+  #   OLS-slope-rel of the last (patience+1) smoothed windows.
+  # A1-c relaxed on a noise-floor argument, but the 5-seed pilot smoke
+  # produced converged_fraction ≈ 2.7% — every cell hit max_steps. The
+  # A1-e diagnostic (experiments/clements_pilot/diag_convergence.py)
+  # showed the MAX criterion is dominated by single-window MC-gradient
+  # spikes (MAX ≈ 3× cv) on plateaued cells (FAB, WEAK: slope_rel ≈
+  # 3–5e-4, cv ≈ 5–7e-3), AND that NO_PRIOR is genuinely still climbing
+  # at step 1500 (slope_rel ≈ 1.7e-2). Two separate fixes:
+  #   (i) replace MAX with OLS-slope over same patience horizon;
+  #   (ii) raise max_steps 1500 → 3000 for NO_PRIOR headroom.
+  # Threshold 1e-3 ≈ 2·SE(slope-rel) above zero for typical cv — robust
+  # to noise, catches genuine drift. See PREREG §9 A1-e for derivation.
+  rel_tol: 1.0e-3
+  patience_steps: 10
+  min_steps: 300
+  max_steps: 3000
+  smoothing: 50
+  lr: 0.005
+  n_mc: 4
+
+seeds:
+  start: 50
+  end: 51                     # inclusive — 2-seed C.2 smoke (disjoint from pilot5)
+
+prior_modes:
+  - fabrication_scale
+  - weak_gaussian
+  - no_prior
+
+# Transition axis — how the prior (mean AND std) propagates across windows.
+# See src/priors/modes.py::TransitionMode for the mechanism-isolation
+# argument. The 3×3 factorial of prior_modes × transition_modes is what
+# Claims B and C are tested over:
+#   - FROZEN:           re-center at z_ref, fab_std           (naive baseline)
+#   - POSTERIOR_RELAY:  carry posterior mean, fab_std          (mean-only relay)
+#   - PHYSICS_RELAY:    carry posterior mean, √(fab² + drift²) (Kalman predict)
+# Changing either list after seed 41 has run violates the pre-reg — add a
+# new file. Claim B's main test is FROZEN vs PHYSICS_RELAY;
+# POSTERIOR_RELAY is the adversarial naive relay (attribution baseline).
+transition_modes:
+  - frozen
+  - posterior_relay
+  - physics_relay
+
+bootstrap:
+  n_replicates: 5000
+  alpha: 0.05
+
+# Deterministic RNG primes. These decouple bit-identical reproducibility from
+# the code — changing any one of these does NOT change the semantics of the
+# experiment (each generator still receives a unique seed per cell), but it
+# invalidates bit-level cross-run comparison. Versioned alongside the main
+# `seeds:` block because they're part of the experimental apparatus, not
+# implementation detail.
+rng:
+  obs_prime: 1000                 # seed * obs_prime + window  →  observation RNG
+  control_prime: 7919             # seed * control_prime       →  control jitter RNG
+  vi_prime_offset: 10000000       # base of vi seed: + seed*seed_mult + snr*snr_mult + w
+  vi_prime_seed: 10000
+  vi_prime_snr: 100
+
+output_dir: outputs/clements_c2_smoke

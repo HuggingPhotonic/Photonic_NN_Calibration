@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\caption{Cross-architecture deployment recovery under the FAB prior at the deepest deployment window ($w=49$). Aggregate recovery ratio $r=(\mathrm{cal}-\mathrm{drifted})/(\mathrm{ref}-\mathrm{drifted})$ on per-cell paired seeds; $r=1$ is full recovery. Bonferroni-corrected paired $t$-test $p$-values are reported for FAB versus No-prior at family-wise $\alpha=0.05$ over 48 cell-by-pair comparisons (threshold $p<1.04\times 10^{-3}$). Cells with non-trivial drift gap are marked $\star$ when FAB-vs-No-prior survives Bonferroni correction. Abbreviations: FAB, fabrication-scale prior; n, paired seeds. The full 16-cell table appears in Extended Data Table~\ref{tab:cross_arch_full}.}
+\label{tab:cross_arch_recovery}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Architecture & Task / Dataset & FAB $r$ ($\pm$CI95) & Weak $r$ & No-prior $r$ & FAB-NPR Bonf \\
+\midrule
+Clements 16-mode & class / Fashion & $0.92 \pm 0.07$ & $+0.17 \pm 0.21$ & $-0.00 \pm 0.03$ & $\star$ \\
+\rowcolor{winshade}Reck 16-mode & class / Fashion & $\mathbf{0.97 \pm 0.05}$ & $+0.61 \pm 0.18$ & $+0.01 \pm 0.15$ & $\star$ \\
+Clements 16-mode & class / MNIST  & $0.14 \pm 0.90$ & $-0.34 \pm 0.85$ & $-0.46 \pm 0.78$ & --- \\
+Reck 16-mode & class / MNIST  & $0.83 \pm 0.11$ & $+0.41 \pm 0.13$ & $+0.02 \pm 0.05$ & $\star$ \\
+Clements 16-mode & recon / Fashion & $0.95 \pm 0.03$ & $+0.88 \pm 0.04$ & $+0.14 \pm 0.09$ & $\star$ \\
+Reck 16-mode & recon / Fashion & $0.94 \pm 0.03$ & $+0.86 \pm 0.08$ & $+0.33 \pm 0.16$ & $\star$ \\
+Clements 16-mode & recon / MNIST  & $0.89 \pm 0.10$ & $+0.87 \pm 0.12$ & $+0.03 \pm 0.26$ & $\star$ \\
+Reck 16-mode & recon / MNIST  & $0.96 \pm 0.01$ & $+0.84 \pm 0.15$ & $+0.32 \pm 0.07$ & $\star$ \\
+MRR signed-hybrid & class / Fashion & $0.29 \pm 0.22$ & $+0.23 \pm 0.19$ & $+0.35 \pm 0.22$ & --- \\
+MRR signed-hybrid & class / MNIST  & $0.46 \pm 0.09$ & $+0.45 \pm 0.09$ & $+0.28 \pm 0.13$ & --- \\
+MRR signed-hybrid & recon / Fashion & $0.55 \pm 0.21$ & $+0.42 \pm 0.21$ & $-0.06 \pm 0.16$ & $\star$ \\
+MRR signed-hybrid & recon / MNIST  & $0.51 \pm 0.11$ & $+0.36 \pm 0.15$ & $+0.06 \pm 0.13$ & $\star$ \\
+PIN 4-class hybrid & class / Fashion & $0.60 \pm 0.26$ & $+0.68 \pm 0.25$ & $+0.57 \pm 0.26$ & --- \\
+PIN 4-class hybrid & class / MNIST  & $0.92 \pm 0.05$ & $+0.89 \pm 0.05$ & $+0.88 \pm 0.07$ & --- \\
+PIN 4-class hybrid & recon / Fashion & $0.74 \pm 0.10$ & $+0.74 \pm 0.10$ & $+0.78 \pm 0.08$ & --- \\
+PIN 4-class hybrid & recon / MNIST  & $0.92 \pm 0.04$ & $+0.91 \pm 0.04$ & $+0.94 \pm 0.04$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}

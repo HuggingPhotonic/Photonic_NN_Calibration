@@ -1,0 +1,104 @@
+# §2.3.min — Hybrid + Drift-Robust + Fab-Realistic Drift.
+#
+# Changes vs. config_clements_mnist_hybrid.yaml:
+#   A. drift_robust_{theta,phi}_std > 0 in training — head learns to stay
+#      sharp over a FAMILY of mesh operating points, not just z_ref.
+#      Sigma sized to match expected posterior residual at deployment:
+#        phi_step=0.10 × √10 × 0.8 (posterior captures ~20%) ≈ 0.25 rad.
+#   B. drift_step rescaled to fab-realistic magnitude. Original
+#      phi_step=0.6 rad/window (~30°) is worst-case thermal-uncompensated
+#      μ-heater under minute-scale 1/f noise; realistic silicon photonic
+#      chip under active thermal stabilization yields <0.10 rad/window.
+#      θ-step likewise 0.05→0.02 (coupler thermal coefficient << heater).
+#
+# Pre-reg §11.5 amendment: this rescale has to be logged explicitly
+# before paper submission.
+#
+# Expected: cal approaches oracle (ideal state = V3 gate oracle-cal<0.12).
+
+mesh:
+  n_modes: 16
+
+task:
+  dataset: mnist
+  dataset_root: /Users/fans/code/dataset
+  train_n: 10000
+  test_n: 2000
+  val_n: 2500
+  pretrain_epochs: 600          # hard cap; DR is slower to converge
+  pretrain_lr: 3.0e-3
+  pretrain_batch_size: 128
+  pretrain_stopping:
+    min_epochs: 160
+    convergence_window: 40
+    convergence_rel_threshold: 0.005
+    convergence_patience: 2
+  n_classes: 10
+  controller: shrinkage
+  gain_grid: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]
+  init_theta_mean: 0.7853981633974483   # π/4
+  init_phi_mean:   0.0
+  theta_anchor_lambda: 0.0
+  # --- A: drift-robust ---
+  drift_robust_theta_std: 0.02
+  drift_robust_phi_std:   0.20
+
+drift:
+  mode: brownian
+  n_windows: 10
+  # --- B: fab-realistic drift step ---
+  theta_step_std_rad: 0.02
+  phi_step_std_rad:   0.10
+  correlation_length: 2.0
+  # Marginals are not used in brownian mode; kept for provenance only.
+  theta_std_rad: 0.06
+  phi_std_rad:   0.30
+
+control:
+  theta_std_rad: 0.005
+  phi_std_rad: 0.05
+
+noise:
+  intensity_sigma: 0.02
+  shot_coeff: 4.0e-3
+
+prior:
+  mode: fabrication_scale
+  transition: physics_relay
+  fabrication:
+    coupler_lut_path: data/lumerical_fdtd/dc_theta_calibration_golden_varfdtd.mat
+    coupler_matrix_key: theta_cpl_matrix
+    nominal_geometry:
+      gap_list: 3.5e-7
+      lc_list:  3.5e-5
+    std_geometry:
+      gap_list: 1.0e-8
+      lc_list:  5.0e-7
+    phi_std_rad: 1.8138
+    n_mc_samples: 30000
+    mc_seed: 42
+    clip_to_lut_domain: true
+    theta_value_clamp: [0.0, 3.141592653589793]
+
+vi:
+  rel_tol: 1.0e-3
+  patience_steps: 10
+  min_steps: 300
+  max_steps: 3000
+  smoothing: 50
+  lr: 0.005
+  n_mc: 4
+
+seeds:
+  start: 0
+  end: 2
+
+rng:
+  obs_prime: 1000
+  control_prime: 7919
+  vi_prime_offset: 10000000
+  vi_prime_seed: 10000
+  pretrain_prime: 31337
+
+pretrain_output: outputs/task_recovery_hybrid_dr/classifier.pt
+output_dir: outputs/task_recovery_hybrid_dr

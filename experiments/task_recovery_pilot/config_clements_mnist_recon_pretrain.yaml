@@ -1,0 +1,40 @@
+# MNIST reconstruction (autoencoder) pretraining — Clements.
+#
+# MNIST analogue of config_clements_fashion_recon_pretrain.yaml. The
+# encoder physics (DCT-16 → 16-mode mesh → |·|²) and decoder head
+# (Linear(16, 784) + MSE) are identical; only the dataset root and the
+# checkpoint output path differ. Oracle PSNR on MNIST typically sits
+# ~1-2 dB HIGHER than Fashion because the digits are cleaner and more
+# compressible under DCT-16 retention.
+#
+# Run (local smoke):
+#   python -u experiments/task_recovery_pilot/pretrain_recon.py \
+#     --config experiments/task_recovery_pilot/config_clements_mnist_recon_pretrain.yaml
+
+mesh:
+  n_modes: 16
+  topology: clements
+
+task:
+  dataset: mnist
+  dataset_root: /Users/fans/code/dataset
+  image_size: 28
+  train_n: 10000
+  test_n: 2000
+  val_n: 2500
+  pretrain_epochs: 400
+  pretrain_lr: 3.0e-3
+  pretrain_batch_size: 128
+  pretrain_stopping:
+    min_epochs: 120
+    convergence_window: 40
+    convergence_rel_threshold: 0.005
+    convergence_patience: 2
+    log_every: 10
+  init_theta_mean: 0.7853981633974483
+  init_phi_mean:   0.0
+
+rng:
+  pretrain_prime: 31337
+
+pretrain_output: outputs/task_recovery_mnist_recon_clem/reconstructor.pt

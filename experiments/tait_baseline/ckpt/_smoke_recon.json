@@ -1,0 +1,57 @@
+{
+  "args": {
+    "ckpt": "experiments/tait_baseline/ckpt/tait_mrr_recon.pt",
+    "data_dir": "./data",
+    "n_windows": 3,
+    "sigma_drift": 0.041,
+    "sigma_phy": 0.0375,
+    "n_probe": 64,
+    "sigma_obs": 0.01,
+    "vi_steps": 30,
+    "n_mc": 2,
+    "vi_lr": 0.01,
+    "init_std": 0.05,
+    "commit_gain": 1.0,
+    "eval_batch": 1024,
+    "seed": 7,
+    "out": "experiments/tait_baseline/ckpt/_smoke_recon.json"
+  },
+  "history": [
+    {
+      "oracle_rmse": 0.06727479276309775
+    },
+    {
+      "w": 0,
+      "oracle_rmse": 0.06727479276309775,
+      "raw_rmse": 0.06728292245022048,
+      "cal_rmse": 0.2686953850188349,
+      "raw_minus_cal": -0.2014124625686144,
+      "cal_minus_oracle": 0.20142059225573714,
+      "cum_drift_norm": 0.0,
+      "cum_control_norm": 33.09480285644531,
+      "elapsed_sec": 4.840957880020142
+    },
+    {
+      "w": 1,
+      "oracle_rmse": 0.06727479276309775,
+      "raw_rmse": 0.1331113165328603,
+      "cal_rmse": 0.3368546131879826,
+      "raw_minus_cal": -0.2037432966551223,
+      "cal_minus_oracle": 0.2695798204248848,
+      "cum_drift_norm": 36.68756866455078,
+      "cum_control_norm": 45.47569274902344,
+      "elapsed_sec": 4.826214790344238
+    },
+    {
+      "w": 2,
+      "oracle_rmse": 0.06727479276309775,
+      "raw_rmse": 0.17003290811552957,
+      "cal_rmse": 0.3016959660529408,
+      "raw_minus_cal": -0.13166305793741123,
+      "cal_minus_oracle": 0.23442117328984305,
+      "cum_drift_norm": 51.95008087158203,
+      "cum_control_norm": 57.7720832824707,
+      "elapsed_sec": 4.9745032787323
+    }
+  ]
+}

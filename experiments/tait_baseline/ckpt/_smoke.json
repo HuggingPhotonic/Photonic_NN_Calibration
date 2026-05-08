@@ -1,0 +1,38 @@
+{
+  "args": {
+    "ckpt": "experiments/tait_baseline/ckpt/tait_mrr_mnist.pt",
+    "data_dir": "./data",
+    "n_windows": 2,
+    "sigma_drift": 0.041,
+    "sigma_phy": 0.0375,
+    "n_probe": 64,
+    "sigma_obs": 0.01,
+    "vi_steps": 5,
+    "n_mc": 2,
+    "vi_lr": 0.01,
+    "init_std": 0.05,
+    "eval_batch": 1024,
+    "seed": 7,
+    "out": "experiments/tait_baseline/ckpt/_smoke.json"
+  },
+  "history": [
+    {
+      "w": 0,
+      "acc_oracle": 0.9416,
+      "acc_phy": 0.9337,
+      "acc_froz": 0.9416,
+      "phy_minus_froz": -0.007900000000000018,
+      "oracle_minus_phy": 0.007900000000000018,
+      "elapsed_sec": 1.5708460807800293
+    },
+    {
+      "w": 1,
+      "acc_oracle": 0.9398,
+      "acc_phy": 0.9333,
+      "acc_froz": 0.9415,
+      "phy_minus_froz": -0.008199999999999985,
+      "oracle_minus_phy": 0.00649999999999995,
+      "elapsed_sec": 1.5942962169647217
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+mrr:
+  rows_a: 32
+  cols_a: 16
+  physics:
+    detuning_scale_nm: 3.0
+    fsr_nm: 58.7
+    center_wavelength_nm: 1550.0
+    channel_span_nm: 0.8
+    q_factor: 9000.0
+task:
+  dataset: mnist
+  dataset_root: /Users/fans/code/dataset
+  image_size: 28
+  train_n: 10000
+  test_n: 2000
+  val_n: 2500
+  target_rmse: 0.2
+  pretrain_epochs: 400
+  pretrain_lr: 0.003
+  pretrain_batch_size: 128
+  pretrain_stopping:
+    min_epochs: 120
+    convergence_window: 60
+    convergence_rel_threshold: 0.0005
+    convergence_patience: 2
+    log_every: 10
+  mrr_in_dim: 16
+  dct_k_side: 8
+  power_floor: 0.01
+  init_theta_mean: 0.0
+  init_std: 0.3
+  aux_n_classes: 10
+  aux_classification_weight: 0.3
+rng:
+  pretrain_prime: 31337
+pretrain_output: outputs/mrr_pilot_signed_hybrid_recon_dual_mnist/reconstructor.pt

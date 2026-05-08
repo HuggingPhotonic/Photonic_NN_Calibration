@@ -1,0 +1,37 @@
+{
+  "mat_path": "/Users/fans/code/physics_informed_digital_twin_PNN/physical_prior/simulation_data/neff_width_height_map.mat",
+  "output_dir": "/Users/fans/code/.claude/worktrees/clean-methodology/fabricated_prior/n_eff",
+  "nominal_geometry": {
+    "w0_m": 4e-07,
+    "h0_m": 1.8e-07,
+    "R0_m": 3.1153e-06
+  },
+  "geometric_prior_std": {
+    "sigma_w_m": 3e-10,
+    "sigma_h_m": 3e-10,
+    "sigma_R_m": 6e-10
+  },
+  "sampling": {
+    "n_samples": 20000,
+    "seed": 42
+  },
+  "lut_smoothing": {
+    "sigma_cells": 4.5,
+    "method": "scipy.ndimage.gaussian_filter (isotropic, cells)"
+  },
+  "wavelengths": {
+    "lambda0_m": 1.55e-06,
+    "lambdaL_m": 1.55e-06
+  },
+  "derived_nominal": {
+    "neff0": 2.0590510991110818,
+    "resonance_order_m": 26
+  },
+  "scan_range": {
+    "width_min_m": 3.8e-07,
+    "width_max_m": 4.2e-07,
+    "height_min_m": 1.7e-07,
+    "height_max_m": 1.9e-07
+  },
+  "invalid_points_count": 0
+}

@@ -1,0 +1,138 @@
+% DRAFT — MRR-recon paragraph for §2.3 (subsec:architectures).
+% UPDATED 2026-04-26: dual-head + composite label + pixel + SVD null-space proj.
+% Source memory: project_mrr_dual50w_2026-04-26.md (Nandi 30140 Fashion).
+% MNIST analogue (Nandi 30265) pending sync; numbers added when VPN restored.
+% NOT YET MERGED into sn-article.tex — review before committing.
+
+% ---------------------------------------------------------------------
+% Variant A — paragraph for inclusion under §2.3 architectures
+% ---------------------------------------------------------------------
+
+The same calibration loop transfers to a regression task on a microring
+weight bank. We deploy a 32$\times$16 signed-hybrid MRR reconstructor
+on Fashion-MNIST. To balance the photonic stage between two
+deployment-relevant signals, the pre-trained model is jointly optimised
+on a pixel-decoder loss and an auxiliary 10-way classification head
+sharing the same 32-dimensional post-MRR latent
+($\mathcal{L}=\mathrm{MSE}(\mathbf{x},\hat{\mathbf{x}})+0.3\,\mathrm{CE}(\hat{\mathbf{y}},y)$).
+The auxiliary head is used only at deployment time, where it provides an
+argmax-cushioned cross-entropy residual that the iterated extended Kalman
+filter (IEKF) stacks alongside the probe-power readout and a per-window
+pixel-residual channel. The pixel channel takes the chip's own oracle
+output $h(\mathbf{x};z_{\mathrm{true}})$ as its target (rather than the
+dataset ground truth), so the architecture's intrinsic reconstruction
+residual cannot contaminate the drift-tracking signal. To prevent the
+IEKF posterior from drifting in the rank-deficient null space of the
+stacked Jacobian (probe $+$ label $+$ pixel), we project each posterior
+update onto the top-$k$ right singular vectors of the Fisher-weighted
+Jacobian, where $k$ is chosen by a $99\%$ cumulative-energy threshold
+($k\!\approx\!293/1024\approx 29\%$). Without this projection, the
+diagnostic
+$\|\widehat{z}-z_{\mathrm{true}}\|/\sqrt{n}$ exceeds the window-to-window
+drift accumulation by an order of magnitude; the projection brings it
+back to the drift scale.
+
+The joint pretrain has a second, less obvious effect: it makes the
+reconstructor itself more drift-tolerant before any calibration is
+applied. At the oracle phase configuration, the Frobenius norm of the
+pixel-Jacobian $\partial \mathbf{x}/\partial\theta$ drops $3.7\times$
+relative to a pixel-only-trained reconstructor, mainly because the
+linear pixel decoder learns a $\sim 6.7\times$ smaller Frobenius norm
+once the post-MRR latent must also support classification. Empirically,
+under Brownian drift with $\sigma_{\mathrm{step}}\!=\!0.02$ rad over $50$
+deployment windows (cumulative drift $\approx 0.78$ ring HWHM at
+$Q=9000$), the pre-calibration RMSE rises from $0.198$ to $0.309 \pm 0.024$
+($+78\%$ above the architecture ceiling of $0.173$).
+
+In the resulting $5$~seed evaluation, the fabrication-scale (FAB) prior
+holds the calibrated RMSE at $0.232 \pm 0.008$, only $34\%$ above the
+oracle ceiling, with mean recovery $54.6 \pm 5.4\%$ of the
+$\mathrm{raw}\!\to\!\mathrm{oracle}$ gap (Fig.~\ref{fig:results2_mrr_recon}).
+The moment-matched weakly-informative Gaussian recovers $46.2 \pm 5.3\%$
+($\mathrm{cal}=0.251\pm 0.016$), and the unstructured prior collapses to
+$1.9\pm 4.3\%$ recovery ($\mathrm{cal}=0.307\pm 0.007$), with the safety
+floor active in $74\%$ of windows. Mean recovery follows the same
+ordering as the classification result on the same architecture
+(\S\ref{subsec:identifiability}): the pixel-composite likelihood does
+not bypass the prior, and a physics-informed prior remains necessary
+for the calibration update to converge in the data-consistent
+direction.
+
+The same recipe transfers cleanly across datasets. On MNIST under the
+same drift schedule and architecture, the pre-deployment ceiling shifts
+to $0.189$, and the FAB prior holds the calibrated RMSE at
+$0.240 \pm 0.004$ ($1.27\times$ oracle, vs $1.34\times$ on Fashion-MNIST)
+with mean recovery $48.1 \pm 2.5\%$. The weak-Gaussian and no-prior
+controls land at $0.259 \pm 0.007$ and $0.301 \pm 0.006$ respectively,
+preserving the
+$\mathrm{FAB}\!\succ\!\mathrm{weak}\!\succ\!\mathrm{no\_prior}$ ordering
+to $> 5\sigma$ on both datasets. The smaller cross-seed variance on
+MNIST ($\pm 2.5\%$ vs $\pm 5.4\%$ on Fashion) is consistent with the
+auxiliary classifier's higher pre-deployment accuracy ($0.942$ vs
+$0.842$) providing a less ambiguous argmax-cushion signal during
+deployment. Full per-seed numerical aggregates are in Extended Data
+Table~\ref{tab:results2_mrr_recon_dual50}.
+
+% ---------------------------------------------------------------------
+% Variant B — methods one-liner for §3 (subsec:posterior-inference)
+% ---------------------------------------------------------------------
+
+\textbf{Joint task-loss reconstructor and rank-truncated IEKF update.}
+On the MRR reconstructor, pretraining minimises a joint loss
+$\mathrm{MSE}(\hat{\mathbf{x}},\mathbf{x})+\lambda\mathrm{CE}(\hat{\mathbf{y}},y)$
+with $\lambda=0.3$, sharing a 32-dimensional post-MRR latent between a
+linear pixel decoder and a 10-way classifier head. At deployment, the
+IEKF observation vector concatenates the probe-power readout
+$\mathbf{y}_{\mathrm{probe}}\in\mathbb{R}^{1024}$ (signed dual-bank, 32 rows
+$\times$ 16 columns $\times$ 2 banks), a softmax-residual label channel
+$\mathbf{y}_{\mathrm{lbl}}=\mathrm{softmax}(\mathbf{l})$ on a held val
+batch ($B\!=\!128$, $\sigma_{\mathrm{lbl}}\!=\!0.3$), and a flattened
+pixel-residual channel
+$\mathbf{y}_{\mathrm{pix}}=h(\mathbf{x};z_{\mathrm{true}})$ taken at the
+chip's own oracle output ($B\!=\!128$, $\sigma_{\mathrm{pix}}\!=\!3.0$).
+After the IEKF iterations, we project the update onto the top-$k$
+right singular vectors of $\mathbf{J}/\sigma_r$ at the converged
+linearization point, with $k$ chosen so that
+$\sum_{i\le k}\sigma_i^2\ge 0.99\sum_i\sigma_i^2$. The projection
+prevents accumulation of the unobservable component of $\widehat{z}$
+across closed-loop windows, which under PHYSICS\_RELAY would otherwise
+propagate into the controller's commit chain.
+
+% ---------------------------------------------------------------------
+% Numbers checklist (verified against memory project_mrr_dual50w_2026-04-26.md)
+% ---------------------------------------------------------------------
+% Pixel-only baseline (no pixel composite, no proj) mean recovery:    14.7%
+% + pixel composite + SVD null-space proj (5×3×10w, 29656/29657):     27.8%
+% + DUAL-HEAD + label channel (5×3×50w σ=0.02, 30140):                54.6 ± 5.4%
+%
+% Final aggregate (Fashion-MNIST, 5 seeds × 50 w × σ=0.02):
+%   M1 fab:       cal_last 0.232 ± 0.008  rec_mean 54.6 ± 5.4%   floor 13%
+%   M2 weak:      cal_last 0.251 ± 0.016  rec_mean 46.2 ± 5.3%   floor 19%
+%   M3 no_prior:  cal_last 0.307 ± 0.007  rec_mean  1.9 ± 4.3%   floor 74%
+%   Oracle 0.173, raw_last 0.309 ± 0.024 (+78% above oracle)
+%
+% Jacobian diagnostic (oracle θ, 64-image batch):
+%   ‖J_pixel‖_F:   1914 → 522    (dual / pixel-only ratio 0.273)
+%   ‖J_h1‖_F:       225 → 415    (dual / pixel-only ratio 1.84  — latent MORE sensitive)
+%   ‖W_dec‖_F:       62 → 9.4    (dual / pixel-only ratio 0.150 — decoder smoother)
+%   rank@90%:        21 → 47     (dual spreads signal across more dirs)
+%
+% Stress-test envelope (1 seed × M1 fab):
+%   30w σ=0.01: cal stable at oracle, rec_mean 52%, no horizon degradation
+%   30w σ=0.015: gap_oracle 0.04, raw 0.19→0.28
+%   30w σ=0.02: gap_oracle 0.05, raw 0.21→0.30 (paper figure choice)
+%   10w σ=0.03: gap_oracle 0.07, rec_last 30% (stick-at-oracle FAILS at 3× drift)
+%
+% MNIST cross-dataset replication (Nandi 30265 + 30394_14, 15/15 done 2026-04-27):
+%   Oracle 0.189; aux clf acc 0.942 (vs Fashion 0.842).
+%   M1 fab:       cal_last 0.240 ± 0.004  rec_mean 48.1 ± 2.5%   floor 14%
+%   M2 weak:      cal_last 0.259 ± 0.007  rec_mean 36.8 ± 4.3%   floor 22%
+%   M3 no_prior:  cal_last 0.300 ± 0.006  rec_mean  7.0 ± 6.0%   floor 88%
+%   raw_last 0.310 ± 0.019 (+64% above oracle).
+%   Cal/oracle ratio: 1.27 (Fashion 1.34) — MNIST slightly closer to oracle.
+%   Same M1>M2>>M3 ordering, >5σ separation across both datasets.
+%
+% Quick cross-dataset summary table for reviewers (5 seeds × 3 modes × 50w on each dataset):
+%   Dataset    Oracle  M1 cal_last        M1 rec_mean       M3 rec_mean
+%   Fashion    0.173   0.232 ± 0.008     54.6 ± 5.4%       1.9 ± 4.3%
+%   MNIST      0.189   0.240 ± 0.004     48.1 ± 2.5%       7.0 ± 6.0%

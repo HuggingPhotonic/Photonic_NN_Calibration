@@ -1,13 +1,13 @@
 #!/bin/bash
-# §11.11 PIN motion multi-action validation (PRE-COMMITTED 2026-04-25).
+# §11.11 PIN motion multi-action validation, Yan-aligned (UPDATED 2026-04-26).
 #
-# Pre-registered layout (PREREGISTRATION §11.11):
+# Pre-registered layout (PREREGISTRATION §11.11 + §11.13 σ-rescale amendment):
 #   actions ∈ {1, 5, 15} × W ∈ {1, 5} × ε ∈ {5, 20} × seeds [10835..10839]
 #   Total = 3 × 2 × 2 × 5 = 60 tasks.
-#   Note: §11.9 covered W=1 reference for action=1 via the §11.8 ladder,
-#   but new actions {5, 15} have no §11.8 reference, so we measure W=1
-#   here for them. Action=1 W=1 is also re-measured to verify
-#   reproducibility within seed-overlap noise.
+#   σ_drift_block = 0.0015 (default in driver, PIN MNIST physical baseline).
+#   ε=5 = 7.5 mrad/win, ε=20 = 30 mrad/win (cf. Bogaerts 2020 1.5 mrad).
+#   cal arm: basis_aware_shrinkage_correction(P_T) (§2.3 PIN recon recipe).
+#   Labels: oracle = z_ref pristine, uncal = z_drifted, cal = z_corrected.
 #
 # Layout (ARR = 0..59):
 #   action_idx = ARR / 20      (0=action 1, 1=action 5, 2=action 15)

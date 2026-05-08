@@ -60,7 +60,11 @@ from src.tasks.generation.pin_motion_forward import (  # noqa: E402
     pin_motion_pack,
 )
 
-from stage1b_single_window import load_probe_batch, _paired_stats  # noqa: E402
+from stage1b_single_window import (  # noqa: E402
+    load_probe_batch,
+    load_motion_aligned_probe_batch,
+    _paired_stats,
+)
 from stage1b_v2_full_metrics import (  # noqa: E402
     run_refinement_and_eval, _output_match_mpjpe,
 )
@@ -171,6 +175,76 @@ def d_eff_proxy(posterior_std: torch.Tensor, prior_std: torch.Tensor) -> float:
     return float((1.0 - ratio).sum().item())
 
 
+def mle_warm_init(
+    *, model, spec, z_init: torch.Tensor,
+    pose_input: torch.Tensor, pose_target: torch.Tensor,
+    sigma_obs: float, n_steps: int = 200, lr: float = 1e-3,
+    max_dz_norm: float = 5.0,
+) -> tuple[torch.Tensor, dict]:
+    """Adam minimisation of MSE(pred, target) starting from z_init.
+
+    Approximates the Gauss-Newton / IEKF iterations the panel proposed for w=0
+    warm start — drives z toward the likelihood MLE without the prior KL term
+    that drags VI back to z_ref. Loss is normalised per-element to avoid
+    Adam's first-step overshoot in high-output-dim models. We track the best
+    iterate (early-stop in spirit) and abort if dz norm exceeds `max_dz_norm`.
+
+    Returns (z_warm, diag) where diag contains the loss trajectory, the dz
+    norm achieved, and the step at which `best_loss` was reached.
+    """
+    z = z_init.detach().clone().to(torch.float64).requires_grad_(True)
+    pose_target_d = pose_target.detach().to(torch.float64)
+    pose_input_d = pose_input.detach()
+    opt = torch.optim.Adam([z], lr=lr)
+    z_init_ref = z_init.detach().to(torch.float64)
+
+    init_loss = None
+    best_loss = float("inf")
+    best_z = z.detach().clone()
+    best_step = 0
+    diverged = False
+    for step in range(n_steps):
+        opt.zero_grad()
+        pred = pin_motion_flat_forward(
+            model, z, pose_input_d, spec
+        ).to(torch.float64)
+        # Per-element MSE — keeps gradient magnitude O(1) regardless of probe_batch
+        loss = (pred - pose_target_d).pow(2).mean()
+        loss.backward()
+        if init_loss is None:
+            init_loss = float(loss.item())
+        cur_loss = float(loss.item())
+        if cur_loss < best_loss:
+            best_loss = cur_loss
+            best_z = z.detach().clone()
+            best_step = step
+        # Trust-region: abort if step has wandered too far in parameter space
+        cur_dz = float((z.detach() - z_init_ref).norm().item())
+        if cur_dz > max_dz_norm:
+            diverged = True
+            break
+        opt.step()
+
+    final_loss = float(loss.item())
+    final_dz_norm = float((z.detach() - z_init_ref).norm().item())
+    grad_norm = float(z.grad.detach().norm().item()) if z.grad is not None else float("nan")
+    # Use best iterate (early-stop) — guards against Adam late-stage drift
+    z_warm = best_z.to(z_init.dtype)
+    diag = {
+        "warm_init_loss_mse": init_loss,
+        "warm_best_loss_mse": best_loss,
+        "warm_final_loss_mse": final_loss,
+        "warm_n_steps": int(min(step + 1, n_steps)),
+        "warm_best_step": int(best_step),
+        "warm_grad_norm": grad_norm,
+        "warm_dz_norm_best": float((best_z - z_init_ref).norm().item()),
+        "warm_dz_norm_final": final_dz_norm,
+        "warm_diverged": bool(diverged),
+        "warm_lr": float(lr),
+    }
+    return z_warm, diag
+
+
 # ---------------------------------------------------------------------------
 # One (seed, eps, W) run
 # ---------------------------------------------------------------------------
@@ -188,6 +262,26 @@ def run_one_condition(
     vi_steps: int, lr: float,
     refine_iter: int, refine_length: int, refine_frames: int,
     save_dir: Path | None, device: str,
+    w0_init_mode: str = "prior",
+    w0_warm_steps: int = 200,
+    w0_warm_lr: float = 5e-2,
+    probe_source: str = "pose_dataset",
+    probe_noise_sigma: float = 0.1,
+    shrinkage_mode: str = "basis_zero",
+    shrinkage_sigma_q_tight: float = 0.005,
+    online_revert_threshold: float = 3.0,
+    mu_finder: str = "vi",
+    iekf_K: int = 10,
+    iekf_cg_iters: int = 30,
+    iekf_lm: bool = False,
+    iekf_lm_mu_init: float = 1e-3,
+    cl_K: int = 50,
+    cl_lr: float = 1e-3,
+    cl_lambda_motion: float = 1.0,
+    cl_sigma_motion: float = 0.05,
+    cl_refine_length: int = 50,
+    cl_refine_iter: int = 1,
+    cl_bma_n: int = 1,
 ) -> dict:
     rng = np.random.default_rng(seed)
     n_mzi = spec.n_mzi
@@ -239,25 +333,60 @@ def run_one_condition(
     per_window_cal_gen: list = []
     posterior = None
     prior = None
+    mu_w = None  # tracked across windows for both VI and IEKF μ-finders
+    std_w = None
     t0 = time.time()
     for w in range(W):
-        # 3a) Observation at z_w.
-        pose_input = load_probe_batch(
-            action_num, probe_batch, seed=seed + 1 + w
-        ).to(device)
+        # 3a) Observation at z_w. Probe source controlled by `probe_source`:
+        #   pose_dataset    — original Pose(action_num) random samples
+        #   motion_aligned  — drawn from the s10_e01 sequence motion gen actually
+        #                     uses, with iter-1-matched 0.1-σ noise. This forces
+        #                     J_probe ≈ J_motion and tests the panel hypothesis
+        #                     that probe/task subspace mismatch is the bottleneck.
+        if probe_source == "motion_aligned":
+            pose_input = load_motion_aligned_probe_batch(
+                action_num, probe_batch, seed=seed + 1 + w,
+                frames=refine_frames, noise_sigma=probe_noise_sigma,
+            ).to(device)
+        else:
+            pose_input = load_probe_batch(
+                action_num, probe_batch, seed=seed + 1 + w
+            ).to(device)
         with torch.no_grad():
             y_clean = pin_motion_flat_forward(model, z_chain[w], pose_input, spec)
         pose_target = (y_clean + obs_noise_sigma * torch.randn_like(y_clean)).detach()
         obs = MotionObservation(pose_input=pose_input, pose_target=pose_target).as_joint()
 
         # 3b) Prior.
+        warm_diag = None
         if w == 0:
             prior = cal.physics_prior(PriorMode.FABRICATION_SCALE)
+            if w0_init_mode == "mle_warm":
+                # Panel-prescribed IEKF-style init: pre-optimise z by Adam on
+                # neg-log-lik (no prior KL), then use that as q.mean init via
+                # `prior.mean` override. VI then does its normal job; this
+                # diagnostic isolates "VI got stuck because init was prior.mean".
+                z_warm, warm_diag = mle_warm_init(
+                    model=model, spec=spec, z_init=prior.mean,
+                    pose_input=pose_input, pose_target=pose_target,
+                    sigma_obs=obs_noise_sigma,
+                    n_steps=w0_warm_steps, lr=w0_warm_lr,
+                )
+                prior = PriorSpec(mode=prior.mode, mean=z_warm, std=prior.std)
+                print(
+                    f"  [w=0 mle_warm] dz_best={warm_diag['warm_dz_norm_best']:.4f} "
+                    f"mse {warm_diag['warm_init_loss_mse']:.4g} → "
+                    f"{warm_diag['warm_best_loss_mse']:.4g} "
+                    f"@step{warm_diag['warm_best_step']}/{warm_diag['warm_n_steps']} "
+                    f"diverged={warm_diag['warm_diverged']}",
+                    flush=True,
+                )
         else:
-            assert posterior is not None
+            # Use last window's μ/σ as Kalman relay (works for both VI and IEKF modes)
+            assert mu_w is not None and std_w is not None
             pred_mean, pred_std = kalman_ar1_predict(
-                relay_mean=posterior.mean.detach(),
-                relay_std=posterior.std.detach(),
+                relay_mean=mu_w.detach(),
+                relay_std=std_w.detach(),
                 z_ref=z_ref,
                 drift_std=drift_std_vec,
                 control_std=control_std_zero,
@@ -268,16 +397,89 @@ def run_one_condition(
                 mean=pred_mean, std=pred_std,
             )
 
-        # 3c) VI fit at this window.
+        # 3c) μ-finder fit at this window. Two modes:
+        #   vi    — mean-field VI (legacy default)
+        #   iekf  — Hessian-free Gauss-Newton (PASS_T1 with identity_W
+        #           shrinkage at canonical ε=20, panel finding 2026-04-26).
+        #           Walks K small CG-solved steps from prior.mean; stays close
+        #           to gradient direction so V_motion-component of μ is
+        #           preserved even if the iterate lands at a probe-likelihood
+        #           alias (cos/sin periodicity).
+        cl_z_samples = None  # set only by closed_loop μ-finder; gates BMA eval below
         tol = ELBOTolerance(
             rel_tol=1e-4, patience_steps=20,
             min_steps=max(vi_steps // 4, 100), max_steps=vi_steps, smoothing=10,
         )
         t_vi = time.time()
-        posterior = cal.fit_window(obs, prior, tol, lr=lr, n_mc=1, verbose_every=0)
+        if mu_finder == "vi":
+            posterior = cal.fit_window(obs, prior, tol, lr=lr, n_mc=1, verbose_every=0)
+            mu_w = posterior.mean.detach()
+            std_w = posterior.std.detach()
+            vi_converged_flag = bool(posterior.convergence.converged)
+            vi_steps_taken = int(posterior.convergence.steps_taken)
+            vi_final_elbo = float(posterior.convergence.final_elbo)
+        elif mu_finder == "iekf":
+            from experiments.pin_motion_pilot.iekf_mu_test import gauss_newton_iekf
+            mu_w, iekf_hist = gauss_newton_iekf(
+                model=model, spec=spec, z_init=prior.mean,
+                x_probe=pose_input, y_target=pose_target,
+                sigma_obs=obs_noise_sigma,
+                sigma_prior_per_dim=prior.std,
+                K=iekf_K, n_cg_iters=iekf_cg_iters, verbose=False,
+                lm=iekf_lm, lm_mu_init=iekf_lm_mu_init,
+            )
+            mu_w = mu_w.detach().to(prior.mean.dtype)
+            std_w = (prior.std * 0.8).clone()
+            vi_converged_flag = True  # IEKF deterministic, K-step
+            vi_steps_taken = iekf_K
+            vi_final_elbo = float(-iekf_hist[-1]["mse"]) if iekf_hist else float("nan")
+            posterior = None
+        elif mu_finder == "closed_loop":
+            # 2026-04-27 closed-loop sensor fusion μ-finder.
+            # Probe likelihood + motion-task likelihood (cf. AO focal-plane
+            # sharpening, ORBIT QOC, ILC output projection).
+            # Cost: each Adam step backprops through `cl_refine_length` ×
+            # `cl_refine_iter` motion forward passes.
+            from experiments.pin_motion_pilot.closed_loop_mu_finder import (
+                differentiable_refinement_short, closed_loop_mu_finder,
+            )
+            # Pre-compute the deployed device's motion observation
+            with torch.no_grad():
+                y_motion_obs = differentiable_refinement_short(
+                    model, z_chain[w], spec, action_num=action_num,
+                    refine_length=cl_refine_length,
+                    refine_iter=cl_refine_iter,
+                    refine_frames=refine_frames,
+                    seed=seed, device=device,
+                )
+            mu_w_final, cl_hist, z_traj = closed_loop_mu_finder(
+                model=model, spec=spec, z_init=prior.mean,
+                x_probe=pose_input, y_probe=pose_target,
+                y_motion_obs=y_motion_obs.detach(),
+                sigma_obs=obs_noise_sigma, sigma_motion=cl_sigma_motion,
+                sigma_prior_per_dim=prior.std,
+                action_num=action_num,
+                motion_seed=seed,
+                refine_length=cl_refine_length,
+                refine_iter=cl_refine_iter,
+                refine_frames=refine_frames,
+                lambda_motion=cl_lambda_motion,
+                K=cl_K, lr=cl_lr,
+                verbose=True,
+            )
+            # SWA-Gaussian crude posterior approximation: use last cl_bma_n
+            # iterates as q(z|D) samples. cl_bma_n=1 reduces to plug-in mode.
+            swa_n = max(1, min(cl_bma_n, len(z_traj)))
+            cl_z_samples = [z_b.to(prior.mean.dtype) for z_b in z_traj[-swa_n:]]
+            mu_w = torch.stack(cl_z_samples).mean(0)
+            std_w = (prior.std * 0.8).clone()
+            vi_converged_flag = True
+            vi_steps_taken = cl_K
+            vi_final_elbo = float(-cl_hist[-1]["L_probe"]) if cl_hist else float("nan")
+            posterior = None
+        else:
+            raise ValueError(f"mu_finder must be 'vi' or 'iekf', got {mu_finder!r}")
         t_vi = time.time() - t_vi
-        mu_w = posterior.mean.detach()
-        std_w = posterior.std.detach()
 
         # 3d) Active correction at this window: basis-aware shrinkage.
         with torch.no_grad():
@@ -289,11 +491,78 @@ def run_one_condition(
             val_x=pose_input, val_target=val_target_w,
             n_samples=int(pose_input.shape[0]), tau=0.95,
         )
-        z_cal_w, _ = basis_aware_shrinkage_correction(
-            z_true=z_chain[w], z_ref=z_ref, z_hat=mu_w,
-            post_std=std_w, effective_prior_std=prior.std,
-            P_T=P_T_w, ortho_mode="zero",
-        )
+        if shrinkage_mode == "basis_zero":
+            z_cal_w, _ = basis_aware_shrinkage_correction(
+                z_true=z_chain[w], z_ref=z_ref, z_hat=mu_w,
+                post_std=std_w, effective_prior_std=prior.std,
+                P_T=P_T_w, ortho_mode="zero",
+            )
+        elif shrinkage_mode == "basis_diag":
+            z_cal_w, _ = basis_aware_shrinkage_correction(
+                z_true=z_chain[w], z_ref=z_ref, z_hat=mu_w,
+                post_std=std_w, effective_prior_std=prior.std,
+                P_T=P_T_w, ortho_mode="diag",
+            )
+        elif shrinkage_mode == "identity_W":
+            # 2026-04-26 oracle-μ ablation finding: basis_aware with
+            # ortho_mode="zero" leaves 95-99% of drift uncorrected (P_T captures
+            # only V_probe-projected part, which is 5% at canonical ε=20). The
+            # diag/identity_W shrinkage uses the full e=z_ref-μ vector with
+            # diagonal W=σ_pri²/(σ_pri²+σ_post²) per-dim weighting. With oracle μ,
+            # this recovers rec_frac=+0.67 at ε=20 (vs -0.45 with basis_zero).
+            w_diag = (prior.std.pow(2) /
+                      (prior.std.pow(2) + std_w.pow(2)).clamp_min(1e-30))
+            z_cal_w = (z_chain[w] + (w_diag * (z_ref - mu_w))).to(z_chain[w].dtype)
+        elif shrinkage_mode == "identity_W_tight":
+            # 2026-04-27 Tier 1 mechanism fix: under the W=σ_p²/(σ_p²+σ_q²)
+            # formula, the legacy std_w ≈ 0.8·σ_p produces W ≈ 0.61 — z_cal
+            # gets stuck 39% short of z_ref even with oracle μ. Override σ_q
+            # with a TIGHT scalar (default 0.005 << σ_p=0.0953) to push W → 1
+            # and let z_cal nearly fully revert toward z_ref. Caveat: any
+            # μ-noise propagates ~1×, so multi-seed variance may grow.
+            sigma_q_scalar = float(shrinkage_sigma_q_tight)
+            sigma_q_vec = torch.full_like(prior.std, sigma_q_scalar,
+                                            dtype=prior.std.dtype)
+            w_diag = (prior.std.pow(2) /
+                      (prior.std.pow(2) + sigma_q_vec.pow(2)).clamp_min(1e-30))
+            z_cal_w = (z_chain[w] + (w_diag * (z_ref - mu_w))).to(z_chain[w].dtype)
+        elif shrinkage_mode == "identity_full":
+            # 2026-04-27 Tier 0 trivial baseline: z_cal := z_ref directly.
+            # Should give rec_frac → 1.0 by construction (motion at z_ref =
+            # oracle motion). Tests whether the calibrator's "active correction"
+            # mechanism actually beats just resetting the device to factory
+            # parameters. If yes, the calibrator framework is justified;
+            # if no, the experimental setup has no role for the calibrator.
+            z_cal_w = z_ref.detach().clone().to(z_chain[w].dtype)
+        elif shrinkage_mode == "online_revert":
+            # 2026-04-27 detection-based online calibration: use probes to
+            # DETECT drift magnitude (not direction), then full revert when
+            # drift exceeds tolerance. Calibrator's role becomes a binary
+            # trigger informed by observations, sidestepping the V_motion
+            # direction non-identifiability that prevents direction-based
+            # correction from preserving high-amplitude motion content (e.g.,
+            # the "high arm wave" gesture in action 1).
+            with torch.no_grad():
+                y_ref_pred = pin_motion_flat_forward(
+                    model, z_ref, pose_input, spec
+                ).to(torch.float64)
+            # Whitened RMS residual against z_ref; ~ N(0, 1) per dim under no drift
+            residual = (pose_target.to(torch.float64) - y_ref_pred) / max(obs_noise_sigma, 1e-12)
+            r = float(residual.pow(2).mean().sqrt())
+            # Trigger threshold: 3× the noise floor (i.e., 3σ_obs detection)
+            drift_detected = r > online_revert_threshold
+            print(f"  [online_revert] residual_rms={r:.2f} (threshold={online_revert_threshold:.2f}, "
+                  f"trigger={drift_detected})", flush=True)
+            if drift_detected:
+                z_cal_w = z_ref.detach().clone().to(z_chain[w].dtype)
+            else:
+                z_cal_w = z_chain[w].detach().clone().to(z_chain[w].dtype)
+        else:
+            raise ValueError(
+                f"shrinkage_mode must be in {{basis_zero, basis_diag, "
+                f"identity_W, identity_W_tight, identity_full, online_revert}}, "
+                f"got {shrinkage_mode!r}"
+            )
 
         # 3e) Per-window MOTION EVALUATION at z_drifted_w (uncal) and z_cal_w (cal).
         # Oracle is constant across windows, computed pre-loop.
@@ -303,11 +572,43 @@ def run_one_condition(
             iter_=refine_iter, length=refine_length, frames=refine_frames,
             seed=seed, device=device,
         )
-        ev_cal_w = run_refinement_and_eval(
-            model, z_cal_w, spec, action_num=action_num,
-            iter_=refine_iter, length=refine_length, frames=refine_frames,
-            seed=seed, device=device,
-        )
+        if cl_z_samples is not None and len(cl_z_samples) > 1 and \
+                shrinkage_mode == "identity_W_tight":
+            # Posterior-predictive (BMA) eval over SWA samples from closed_loop.
+            # Each z_b → z_cal_b via identity_W_tight shrinkage → motion eval.
+            # Aggregates: mean per-sample mpjpe/fid/kid/diversity (predictive
+            # mean), pooled generated for downstream viz.
+            sigma_q_t = float(shrinkage_sigma_q_tight)
+            w_diag_bma = (prior.std.pow(2) /
+                          (prior.std.pow(2) + sigma_q_t * sigma_q_t)
+                          ).clamp_min(1e-30)
+            mpjpes_b, fids_b, kids_b, divs_b, gens_b = [], [], [], [], []
+            for z_b in cl_z_samples:
+                z_cal_b = (z_chain[w] + (w_diag_bma * (z_ref - z_b))
+                           ).to(z_chain[w].dtype)
+                ev_b = run_refinement_and_eval(
+                    model, z_cal_b, spec, action_num=action_num,
+                    iter_=refine_iter, length=refine_length,
+                    frames=refine_frames, seed=seed, device=device,
+                )
+                mpjpes_b.append(ev_b["mpjpe_vs_gt"])
+                fids_b.append(ev_b["fid"])
+                kids_b.append(ev_b["kid_mean"])
+                divs_b.append(ev_b["diversity"])
+                gens_b.append(ev_b["generated"])
+            ev_cal_w = {
+                "mpjpe_vs_gt": float(sum(mpjpes_b) / len(mpjpes_b)),
+                "fid": float(sum(fids_b) / len(fids_b)),
+                "kid_mean": float(sum(kids_b) / len(kids_b)),
+                "diversity": float(sum(divs_b) / len(divs_b)),
+                "generated": np.concatenate(gens_b, axis=0),
+            }
+        else:
+            ev_cal_w = run_refinement_and_eval(
+                model, z_cal_w, spec, action_num=action_num,
+                iter_=refine_iter, length=refine_length, frames=refine_frames,
+                seed=seed, device=device,
+            )
         eval_w_seconds = time.time() - t_eval
 
         mpjpe_uncal_w = ev_uncal_w["mpjpe_vs_gt"]
@@ -320,9 +621,9 @@ def run_one_condition(
             "w": w,
             "vi_seconds": t_vi,
             "eval_seconds": eval_w_seconds,
-            "vi_steps": posterior.convergence.steps_taken,
-            "vi_converged": bool(posterior.convergence.converged),
-            "vi_final_elbo": posterior.convergence.final_elbo,
+            "vi_steps": vi_steps_taken,
+            "vi_converged": vi_converged_flag,
+            "vi_final_elbo": vi_final_elbo,
             "post_std_rms": float(std_w.pow(2).mean().sqrt().item()),
             "d_eff_proxy": deff,
             "mpjpe_oracle_vs_gt": mpjpe_oracle,        # constant
@@ -338,6 +639,7 @@ def run_one_condition(
             "diversity_oracle": div_oracle,
             "diversity_uncal": ev_uncal_w["diversity"],
             "diversity_cal": ev_cal_w["diversity"],
+            "warm_init": warm_diag,  # None unless w=0 + mle_warm
         })
         # Save generated tensors for visualization (downsampled)
         per_window_uncal_gen.append(ev_uncal_w["generated"])
@@ -347,10 +649,15 @@ def run_one_condition(
               f"rec_frac={mpjpe_rec_w:+.3f} ({(time.time() - t0):.0f}s)", flush=True)
 
     t_total = time.time() - t0
-    assert posterior is not None
     assert prior is not None
-    mu_final = posterior.mean.detach()
-    std_final = posterior.std.detach()
+    # IEKF mode doesn't construct a Posterior object — recover μ/std from the
+    # last per-window saved values.
+    if posterior is not None:
+        mu_final = posterior.mean.detach()
+        std_final = posterior.std.detach()
+    else:
+        mu_final = mu_w.detach()
+        std_final = std_w.detach()
     z_final = z_chain[-1]
 
     # 4) Final-window summary (reuses last per_window entry — already computed).
@@ -499,6 +806,84 @@ def main() -> int:
     ap.add_argument("--device", type=str, default="cpu")
     ap.add_argument("--no-dump", action="store_true")
     ap.add_argument("--tag", type=str, default="v2_kalman")
+    # 2026-04-26 panel ablation: w=0 init mode
+    ap.add_argument("--w0-init-mode", type=str, default="prior",
+                    choices=["prior", "mle_warm"],
+                    help="prior=q.mean init from FAB prior (default); "
+                         "mle_warm=Adam pretraining of z on -log_lik before VI.")
+    ap.add_argument("--w0-warm-steps", type=int, default=200,
+                    help="Adam steps for mle_warm.")
+    ap.add_argument("--w0-warm-lr", type=float, default=1e-3,
+                    help="Adam lr for mle_warm. Smaller than VI lr (5e-3) because "
+                         "MLE has no KL regulariser; large lr blows up Adam's "
+                         "first-step bias on high-output-dim photonic models.")
+    # 2026-04-26 panel ablation: probe distribution
+    ap.add_argument("--probe-source", type=str, default="pose_dataset",
+                    choices=["pose_dataset", "motion_aligned"],
+                    help="pose_dataset=Pose(action_num) random (default); "
+                         "motion_aligned=draw from the s10_e01 sequence motion "
+                         "task uses, matching iter-1 noise level. Tests whether "
+                         "J_probe-vs-J_motion subspace mismatch is the §2.5 bottleneck.")
+    ap.add_argument("--probe-noise-sigma", type=float, default=0.1,
+                    help="Gaussian noise σ added to motion_aligned probes "
+                         "(default 0.1 = matches Yan refinement iter-1).")
+    # 2026-04-26 oracle-μ ablation: shrinkage formula choice
+    ap.add_argument("--shrinkage-mode", type=str, default="basis_zero",
+                    choices=["basis_zero", "basis_diag", "identity_W",
+                             "identity_W_tight", "identity_full",
+                             "online_revert"],
+                    help="basis_zero (legacy default) corrects only V_probe-"
+                         "projected drift via P_T (~5% at canonical ε=20). "
+                         "basis_diag adds diagonal correction in V_probe^perp. "
+                         "identity_W uses full vector × diag W=σ_pri²/(σ_pri²+σ_post²) "
+                         "with no projection. Oracle-μ data: identity_W and "
+                         "basis_diag give rec_frac +0.67 at ε=20 (PASS_T1 ✓), "
+                         "basis_zero gives -0.45 (legacy fails).")
+    # 2026-04-26 panel finding: combine identity_W shrinkage with IEKF μ-finder
+    # for paper-grade active correction at canonical ε=20.
+    ap.add_argument("--mu-finder", type=str, default="vi",
+                    choices=["vi", "iekf", "closed_loop"],
+                    help="vi=mean-field Adam (legacy). iekf=K-step Gauss-Newton "
+                         "(panel finding: with identity_W, gives rec_frac +0.48 "
+                         "single-seed at ε=20 vs -2.33 with VI).")
+    ap.add_argument("--iekf-K", type=int, default=10,
+                    help="Number of IEKF iterations.")
+    ap.add_argument("--iekf-cg-iters", type=int, default=30,
+                    help="Conjugate-gradient iterations per IEKF step.")
+    ap.add_argument("--iekf-lm", action="store_true",
+                    help="Enable Levenberg-Marquardt damping in IEKF "
+                         "(Skoglund et al. FUSION 2015 / Bell SIAM 1994). "
+                         "Trust-region accept/reject around GN step. Cures "
+                         "cos/sin overshoot at ε=20 in nonlinear regime.")
+    ap.add_argument("--iekf-lm-mu-init", type=float, default=1e-3,
+                    help="Initial LM damping μ_LM. Grows ×10 on cost-reject, "
+                         "shrinks ÷3 on accept.")
+    # 2026-04-27 closed-loop sensor-fusion μ-finder
+    ap.add_argument("--cl-K", type=int, default=50,
+                    help="Adam iterations for closed_loop μ-finder.")
+    ap.add_argument("--cl-lr", type=float, default=1e-3,
+                    help="Adam lr for closed_loop μ-finder.")
+    ap.add_argument("--cl-lambda-motion", type=float, default=1.0,
+                    help="Weight on motion-task likelihood vs probe likelihood.")
+    ap.add_argument("--cl-sigma-motion", type=float, default=0.05,
+                    help="Motion-task observation noise.")
+    ap.add_argument("--cl-refine-length", type=int, default=50,
+                    help="Reduced motion length for closed_loop autograd.")
+    ap.add_argument("--cl-refine-iter", type=int, default=1,
+                    help="Reduced motion refinement iter for closed_loop autograd.")
+    ap.add_argument("--cl-bma-n", type=int, default=1,
+                    help="SWA-Gaussian BMA: posterior-predictive eval over the "
+                         "last N closed_loop iterates as crude q(z|D) samples. "
+                         "n=1 reduces to plug-in mode estimate (legacy). n>1 "
+                         "averages mpjpe/fid/diversity across N motion evals; "
+                         "currently only supported with shrinkage=identity_W_tight.")
+    ap.add_argument("--shrinkage-sigma-q-tight", type=float, default=0.005,
+                    help="σ_q used by identity_W_tight (default 0.005 << "
+                         "σ_p=0.0953 → W ≈ 0.997, near-full revert to z_ref).")
+    ap.add_argument("--online-revert-threshold", type=float, default=3.0,
+                    help="online_revert mode trigger: revert z_cal := z_ref "
+                         "when whitened residual RMS > threshold (units of σ_obs). "
+                         "Default 3.0 = 3σ detection.")
     args = ap.parse_args()
 
     t_all = time.time()
@@ -532,6 +917,26 @@ def main() -> int:
                     refine_length=args.refine_length,
                     refine_frames=args.refine_frames,
                     save_dir=dump_dir, device=args.device,
+                    w0_init_mode=args.w0_init_mode,
+                    w0_warm_steps=args.w0_warm_steps,
+                    w0_warm_lr=args.w0_warm_lr,
+                    probe_source=args.probe_source,
+                    probe_noise_sigma=args.probe_noise_sigma,
+                    shrinkage_mode=args.shrinkage_mode,
+                    shrinkage_sigma_q_tight=args.shrinkage_sigma_q_tight,
+                    online_revert_threshold=args.online_revert_threshold,
+                    mu_finder=args.mu_finder,
+                    iekf_K=args.iekf_K,
+                    iekf_cg_iters=args.iekf_cg_iters,
+                    iekf_lm=args.iekf_lm,
+                    iekf_lm_mu_init=args.iekf_lm_mu_init,
+                    cl_K=args.cl_K,
+                    cl_lr=args.cl_lr,
+                    cl_lambda_motion=args.cl_lambda_motion,
+                    cl_sigma_motion=args.cl_sigma_motion,
+                    cl_refine_length=args.cl_refine_length,
+                    cl_refine_iter=args.cl_refine_iter,
+                    cl_bma_n=args.cl_bma_n,
                 )
                 f = res["final"]
                 r = res["recovery"]

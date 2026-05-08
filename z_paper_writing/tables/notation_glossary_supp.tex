@@ -1,0 +1,102 @@
+{\small
+\begin{longtable}{@{}l p{0.66\linewidth} l@{}}
+\caption{Unified notation used throughout the main paper and these Supplementary Notes. Symbols are grouped by role; each appears exactly once to enforce one-to-one symbol/concept correspondence. Unless stated otherwise, vector quantities are real-valued and matrices are real with the indicated shape. Where a Greek letter has a Roman counterpart used as an index, both forms appear in the table.}\label{tab:supp-glossary}\\
+\toprule
+Symbol & Meaning & First defined \\
+\midrule
+\endfirsthead
+\multicolumn{3}{c}{\tablename\ \thetable\ -- \textit{continued from previous page}}\\
+\toprule
+Symbol & Meaning & First defined \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\textit{continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{3}{l}{\emph{Indices and counts}} \\
+$N$ & Number of optical modes in the photonic mesh & §\ref{subsec:architectures} \\
+$n$ & Number of paired drift seeds per cell & §\ref{subsec:architectures} \\
+$d$ & Dimension of the latent photonic state $z$ (i.e., $\dim z$) & §\ref{subsec:problem-formulation} \\
+$D$ & Output dimension of the photonic forward map (e.g., 10 for 10-class logits) & §\ref{subsec:architectures} \\
+$w$ & Deployment-window index, $w \in \{0, 1, \dots, W-1\}$ & §\ref{subsec:problem-formulation} \\
+$W$ & Total number of deployment windows ($W=50$ standard) & §\ref{subsec:problem-formulation} \\
+$K$ & Probe budget per window (number of probe inputs supplied to the device) & §\ref{subsec:architectures} \\
+$K_\mathrm{GN}$ & Number of outer Gauss--Newton iterations per window in the IEKF inner loop & §\ref{subsec:dynamic} \\
+$C_\mathrm{CG}$ & Number of conjugate-gradient steps per inner Gauss--Newton solve & §\ref{subsec:dynamic} \\
+$P$ & Probe-pool size from which the $K$ probes are selected & §\ref{subsec:stability} \\
+$j$ & Per-coordinate index over the $d$ latent-state dimensions & §\ref{subsec:closed-loop-method} \\
+$k$ & Inner-iteration counter for the Gauss--Newton solver, $k \in \{0, \dots, K_\mathrm{GN}\}$ & §\ref{subsec:closed-loop-method} \\
+$N_\mathrm{MC}$ & Number of Monte-Carlo samples in the FAB push-forward & §\ref{subsec:prior-construction} \\
+\midrule
+\multicolumn{3}{l}{\emph{Latent state and target}} \\
+$z, z_w$ & Hidden photonic state vector at window $w$, $z_w \in \mathbb{R}^{d}$ & §\ref{subsec:problem-formulation} \\
+$z_\mathrm{ref}$ & Pre-deployment target state at which the network was trained & §\ref{subsec:problem-formulation} \\
+$z_\mathrm{cal}, z_\mathrm{drifted}$ & Post-control and pre-control deployed states (used in metric definitions) & §\ref{subsec:section25-protocol} \\
+\midrule
+\multicolumn{3}{l}{\emph{Probes, observations, forward map}} \\
+$x_w$ & Probe input at window $w$ (e.g., a digit image or a pose tensor) & §\ref{subsec:problem-formulation} \\
+$y_w$ & Noisy probe-response observation, $y_w \in \mathbb{R}^{D}$ & §\ref{subsec:problem-formulation} \\
+$h(z, x)$ & Photonic forward map (intensity at the output ports) & §\ref{subsec:problem-formulation} \\
+$\eta_w$ & Observation noise, $\eta_w \sim \mathcal{N}(0, \Sigma_\mathrm{obs})$ & §\ref{subsec:problem-formulation} \\
+$\sigma_\mathrm{obs}$ & Per-port observation-noise standard deviation & §\ref{subsec:section25-protocol} \\
+$\Sigma_\mathrm{obs}$ & Observation-noise covariance matrix, $\Sigma_\mathrm{obs} = \sigma_\mathrm{obs}^2 I_D$ & §\ref{subsec:closed-loop-method} \\
+$U$ & Mesh transfer unitary, $U \in \mathbb{C}^{N\times N}$ (used in $\mathrm{fid}(U_\mathrm{cal}, U_\mathrm{ref})$) & §\ref{subsec:architectures} \\
+\midrule
+\multicolumn{3}{l}{\emph{Drift kernel and prior}} \\
+$\xi_w$ & Per-window drift increment, $\xi_w \sim \mathcal{N}(0, \Sigma_\mathrm{drift})$ & §\ref{subsec:problem-formulation} \\
+$\Sigma_\mathrm{drift}$ & Drift covariance set by published silicon-photonic measurements & §\ref{subsec:problem-formulation} \\
+$\sigma_{\theta,\mathrm{step}}$ & Per-window drift step on the splitting-angle block & §\ref{subsec:stability} \\
+$\sigma_{\varphi,\mathrm{step}}$ & Per-window drift step on the external-phase block & §\ref{subsec:stability} \\
+$\rho_\mathrm{MZI}, \rho_\mathrm{NL}$ & AR(1) decay coefficients on splitting and nonlinear blocks & §\ref{subsec:section25-protocol} \\
+$\varepsilon$ & Drift-magnitude scaling factor for the §\ref{subsec:dynamic} dynamic-drift experiment & §\ref{subsec:dynamic} \\
+$\Sigma_\mathrm{FAB}$ & Physics-informed (FAB) prior covariance, block-structured & §\ref{subsec:problem-formulation} \\
+$\sigma_\theta$ & FAB prior block standard deviation on splitting angles ($\theta$) & §\ref{subsec:identifiability} \\
+$\sigma_\varphi$ & FAB prior block standard deviation on external phases ($\varphi$) & §\ref{subsec:identifiability} \\
+$\sigma_{\Delta\lambda}$ & FAB prior block standard deviation on MRR detuning & §\ref{subsec:prior-construction} \\
+$\sigma_{\varphi_\mathrm{rt}}$ & FAB prior block standard deviation on MRR round-trip phase & §\ref{subsec:prior-construction} \\
+\midrule
+\multicolumn{3}{l}{\emph{Posterior, ELBO, predictor}} \\
+$q(z_w \mid y_{1:w})$ & Variational posterior over the hidden state at window $w$ & §\ref{subsec:problem-formulation} \\
+$\mu_w$ & Posterior mean of $q$ at window $w$ & §\ref{subsec:vi-inference} \\
+$\sigma_w$ & Posterior per-coordinate standard deviation of $q$ at window $w$ & §\ref{subsec:vi-inference} \\
+$\pi_w^{-} = \mathcal{N}(\mu_w^{-}, \Sigma_w^{-})$ & Predictor (relayed prior) for window $w$ & §\ref{subsec:vi-inference} \\
+$\mathcal{L}(\mu_w, \sigma_w)$ & Evidence lower bound (ELBO) at window $w$ & §\ref{subsec:vi-inference} \\
+$h_\theta$ & Per-dimension posterior entropy on the $\theta$ block (in nats) & §\ref{subsec:identifiability} \\
+\midrule
+\multicolumn{3}{l}{\emph{Control map and IEKF}} \\
+$u_w$ & Control update applied to the deployed mesh at window $w$ & §\ref{subsec:problem-formulation} \\
+$W^{(j)}$ & Per-coordinate posterior-to-control shrinkage weight (Eq.~\ref{eq:shrinkage}) & §\ref{subsec:closed-loop-method} \\
+$\sigma_q$ & Fixed shrinkage scale used in $W^{(j)}$ (set to $0.005$) & §\ref{subsec:closed-loop-method} \\
+$J_k$ & Jacobian $\partial h / \partial z$ at the $k$-th GN iterate & §\ref{subsec:closed-loop-method} \\
+$\delta^{(k)}$ & Gauss--Newton step at iteration $k$ & §\ref{subsec:closed-loop-method} \\
+$\mu_\mathrm{LM}$ & Levenberg--Marquardt damping coefficient (initialised at $10^{-3}$) & §\ref{subsec:closed-loop-method} \\
+$\Phi(z)$ & Joint log-cost minimised by the IEKF inner loop & §\ref{subsec:closed-loop-method} \\
+\midrule
+\multicolumn{3}{l}{\emph{Metrics, statistical quantities and recovery}} \\
+$\mathrm{acc}_\mathrm{cal}, \mathrm{acc}_\mathrm{drifted}, \mathrm{acc}_\mathrm{ref}$ & Calibrated, drifted and trained-state reference test accuracies & §\ref{subsec:section25-protocol} \\
+$r$ & Recovery ratio $(\mathrm{acc}_\mathrm{cal} - \mathrm{acc}_\mathrm{drifted}) / (\mathrm{acc}_\mathrm{ref} - \mathrm{acc}_\mathrm{drifted})$ & §\ref{subsec:section25-protocol} \\
+$\Delta$ & Paired difference (typically a between-prior or between-arm gap, in pp) & §\ref{subsec:identifiability} \\
+$\mathrm{fid}(U_\mathrm{cal}, U_\mathrm{ref})$ & Squared Hilbert--Schmidt unitary fidelity, $|\langle U_\mathrm{cal}, U_\mathrm{ref}\rangle|^2/N^2$ & §\ref{subsec:architectures} \\
+$\mathrm{MPJPE}$ & Mean per-joint position error in metres (motion-generation experiments) & §\ref{subsec:dynamic} \\
+$\mathrm{FID}$ & Yan-classifier Fr\'echet Inception Distance & §\ref{subsec:dynamic} \\
+$r_\mathrm{pred}, r_\mathrm{motion}$ & Prediction-recovery and motion-recovery fractions for §\ref{subsec:dynamic} & §\ref{subsec:section25-protocol} \\
+$d$ (Cohen's) & Cohen's $d$, paired-difference mean divided by its standard deviation & §\ref{subsec:identifiability} \\
+$p$ & Significance level (Wilcoxon, paired $t$, Welch $t$, as specified at use) & §\ref{subsec:identifiability} \\
+$\alpha$ & Family-wise error rate (set to $0.05$ in all multiple-comparison contexts) & §\ref{subsec:identifiability} \\
+\midrule
+\multicolumn{3}{l}{\emph{Subspaces and rank diagnostics}} \\
+$G_T$ & Task-gradient covariance, $G_T = \mathbb{E}[\nabla L \nabla L^\top]$ at $z_\mathrm{ref}$ & §\ref{subsec:architectures} \\
+$V_\mathrm{probe}, V_\mathrm{motion}$ & Probe-resolved and motion-relevant subspaces of the latent state & §\ref{subsec:dynamic} \\
+$\mathrm{rank}_{90\%}$ & Eigenvalue rank carrying 90\% of $G_T$'s cumulative energy & §\ref{subsec:architectures} \\
+\midrule
+\multicolumn{3}{l}{\emph{Geometric / device parameters (FAB derivation)}} \\
+$g, L_c$ & Coupler gap and coupler length (MZI directional coupler) & §\ref{subsec:prior-construction} \\
+$w_\mathrm{guide}, h_\mathrm{guide}$ & Waveguide width and height & §\ref{subsec:prior-construction} \\
+$L_\mathrm{ps}$ & Phase-shifter length (MZI external phase block) & §\ref{subsec:prior-construction} \\
+$R_\mathrm{ring}$ & MRR ring radius (renamed from $R$ to avoid clash with $\Sigma_\mathrm{obs}$) & §\ref{subsec:prior-construction} \\
+$n_\mathrm{eff}$ & Effective refractive index from MODE eigensolver & §\ref{subsec:prior-construction} \\
+$\theta_\mathrm{cpl}(g, L_c)$ & varFDTD coupler look-up table (splitting angle as function of geometry) & §\ref{subsec:prior-construction} \\
+\end{longtable}
+}

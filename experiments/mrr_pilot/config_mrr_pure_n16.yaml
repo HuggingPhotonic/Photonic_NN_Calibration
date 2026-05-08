@@ -1,0 +1,112 @@
+# §2.4.min — Photonic-Dominated MRR-Bank Calibration Proof (small-scale).
+#
+# Architecture: PureMRRBankClassifier
+#   - Encoder:  fixed DCT-16 low-freq block + |·|² + normalise   (0 params)
+#   - Photonic: 16×16 add-drop MRR bank (256 heater θ — ALL trainable)
+#   - Readout:  fixed 16→10 grouping matrix, softmax             (0 params)
+#
+# Trainable split: 256 photonic / 0 electronic  →  strict 0-electronic gate
+# mirroring the Clements §2.3.min config. Photonic layer dominates by
+# construction, electronic layer contributes zero capacity (cannot weaken
+# photonic capacity).
+#
+# 10-window small-scale test against three prior modes:
+#   fabrication_scale : physics-informed FAB prior from n_eff.py MC
+#   weak_gaussian     : 10× looser σ (misspecified)
+#   no_prior          : improper uniform (ELBO = ELL only)
+
+mrr:
+  rows: 16
+  cols: 16
+  physics:
+    # All fields optional — omit to accept MRRPhysicsConfig defaults.
+    # Explicit here so the config is self-documenting w.r.t. the prior:
+    detuning_scale_nm: 3.0     # matches prior pushforward (see src/calibrator/mrr_bank.py)
+    fsr_nm: 58.7               # R=3.1153 µm, n_g=2.1  (matches fabricated_prior/n_eff.py)
+    center_wavelength_nm: 1550.0
+    channel_span_nm: 0.8       # 16 channels across 0.8 nm ≈ 53 pm spacing
+    q_factor: 9000.0
+
+task:
+  dataset: mnist
+  dataset_root: /Users/fans/code/dataset
+  train_n: 10000
+  test_n: 2000
+  val_n: 2500
+  pretrain_epochs: 200
+  pretrain_lr: 1.0e-2
+  pretrain_batch_size: 128
+  pretrain_stopping:
+    min_epochs: 60
+    convergence_window: 20
+    convergence_rel_threshold: 0.005
+    convergence_patience: 2
+  n_classes: 10
+  logit_gain: 20.0
+  # Init near 0 — symmetric about cold resonance, Lorentzian response
+  # peaks right at θ=0 so dL/dθ is strong on the first batches.
+  init_theta_mean: 0.0
+  controller: shrinkage
+  gain_grid: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]
+
+drift:
+  mode: brownian
+  n_windows: 10
+  # Random walk on θ. Cum σ over 10 windows: √10 · 0.03 ≈ 0.095 rad ≈
+  # 0.285 nm λ-drift, ≈ σ_fab / 6. Uncal should degrade visibly but not
+  # collapse to chance — leaves clean room for calibration to recover.
+  # (Smoke test at 0.10 collapsed acc_true to ~0.15 by window 2.)
+  theta_step_std_rad: 0.03
+
+control:
+  # Control-step noise each window (before the calibrator runs).
+  theta_std_rad: 0.01
+
+noise:
+  intensity_sigma: 0.01        # 1% of unit-normalised input power
+  shot_coeff: 0.0              # disable shot term for the small-scale proof
+
+prior:
+  # Three prior modes evaluated in one run — matches the clements_pilot
+  # `prior_modes` list convention. `fabrication` key supplies the MC
+  # artifact path + physics for build_mrr_fabrication_prior.
+  prior_modes:
+    - fabrication_scale
+    - weak_gaussian
+    - no_prior
+  transition: physics_relay
+  fabrication:
+    samples_path: fabricated_prior/n_eff/mrr_prior_samples.npz
+    detuning_scale_nm: 3.0     # must match mrr.physics.detuning_scale_nm
+    lambda_c_nm: 1550.0
+    n_g: 2.1
+    radius_nominal_m: 3.1153e-6
+    saturation_warn_threshold: 1.0
+  weak_gaussian:
+    # 10× looser than FAB σ_θ → deliberately misspecified to stress-test
+    # the shrinkage controller on an over-confident posterior.
+    inflate: 10.0
+
+vi:
+  rel_tol: 1.0e-3
+  patience_steps: 10
+  min_steps: 200
+  max_steps: 1500
+  smoothing: 50
+  lr: 0.005
+  n_mc: 4
+
+seeds:
+  start: 0
+  end: 2
+
+rng:
+  obs_prime: 1000
+  control_prime: 7919
+  drift_prime: 4242
+  vi_prime_seed: 10000
+  vi_prime_offset: 10000000
+  pretrain_prime: 31337
+
+pretrain_output: outputs/mrr_pilot_pure/classifier.pt
+output_dir: outputs/mrr_pilot_pure

@@ -1,0 +1,136 @@
+# §2.4.min — Photonic-Dominated SIGNED MRR-Bank Calibration Proof (Hybrid variant).
+#
+# Architecture: HybridSignedMRRClassifier (Option E)
+#   - Encoder:  DCT-8² (fixed basis)  → Linear(64,16) + softplus + normalise
+#                                                                   (1040 electronic)
+#   - Layer A:  signed dual-bank MRR (16→32)   → 2·(16·32) = 1024 photonic θ
+#   - ReLU + bias_a (32 electronic)
+#   - Layer B:  signed dual-bank MRR (32→10)   → 2·(32·10) =  640 photonic θ
+#   - bias_b (10 electronic)
+#
+# Trainable split: 1664 photonic / 1082 electronic  →  60.6% photonic
+# (matches HybridClementsClassifier's 58.5% photonic split — apples-to-apples).
+#
+# Photonic dominance is preserved: drift in §2.3 deployment acts on the
+# photonic θ only. Apples-to-apples with the Clements/Reck Hybrid: the
+# §2.3 pilot calibrates fc1 (1024-dim state); fc2 is held at its trained
+# ideal value by the runner (§2.3 single-layer calibration contract).
+#
+# Convergence gate: pretrain_signed_hybrid.py ASSERTS acc_post ≥
+# task.target_accuracy (default 0.80) before writing the checkpoint.
+# The port-consistency smoke (experiments/mrr_pilot/smoke_clean_twin_
+# hybrid_ourforward.py, 2026-04-23) hit best=0.9460 at lr=3e-3,
+# init_std=0.3, 100 epochs; these numbers are the basis for the defaults
+# below.
+
+mrr:
+  # Layer A: (16 inputs) → 32 hidden  (fc1, the calibrated layer).
+  rows_a: 32
+  cols_a: 16
+  # Layer B: 32 hidden → (10 class logits)  (fc2, held-at-ideal during §2.3).
+  rows_b: 10
+  cols_b: 32
+  physics:
+    detuning_scale_nm: 3.0     # matches prior pushforward (see src/calibrator/mrr_bank.py)
+    fsr_nm: 58.7               # R=3.1153 µm, n_g=2.1  (matches fabricated_prior/n_eff.py)
+    center_wavelength_nm: 1550.0
+    channel_span_nm: 0.8       # 16 channels across 0.8 nm ≈ 53 pm spacing
+    q_factor: 9000.0
+
+task:
+  dataset: mnist
+  dataset_root: /Users/fans/code/dataset
+  train_n: 10000
+  test_n: 2000
+  val_n: 2500
+  # Signed hybrid hit best=0.946 in smoke at lr=3e-3, init_std=0.3, 100 epochs
+  # (best reached by epoch ~30). 0.80 is the pre-reg gate below which the
+  # checkpoint is NOT saved.
+  target_accuracy: 0.80
+  pretrain_epochs: 300           # modest cap: smoke converged in ~30 epochs
+  pretrain_lr: 3.0e-3            # matches port-consistency smoke
+  pretrain_batch_size: 128
+  pretrain_stopping:
+    min_epochs: 100
+    convergence_window: 20
+    convergence_rel_threshold: 0.0005
+    convergence_patience: 5
+  n_classes: 10
+  mrr_in_dim: 16
+  dct_k_side: 8
+  power_floor: 0.01
+  init_theta_mean: 0.0
+  init_std: 0.3                  # raised from 0.02 — port-consistency smoke
+                                 # needed wider init to escape plateau
+  controller: shrinkage
+  gain_grid: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]
+
+drift:
+  mode: brownian
+  n_windows: 10
+  # Same step as other Hybrid configs — √10·0.03 ≈ 0.095 rad cumulative σ
+  # over 10 windows on the photonic θ.
+  theta_step_std_rad: 0.03
+
+control:
+  theta_std_rad: 0.01
+
+noise:
+  intensity_sigma: 0.01        # 1% of unit-normalised input power
+  shot_coeff: 0.0
+
+prior:
+  prior_modes:
+    - fabrication_scale
+    - weak_gaussian
+    - no_prior
+  transition: physics_relay
+  fabrication:
+    samples_path: fabricated_prior/n_eff/mrr_prior_samples.npz
+    detuning_scale_nm: 3.0     # must match mrr.physics.detuning_scale_nm
+    lambda_c_nm: 1550.0
+    n_g: 2.1
+    radius_nominal_m: 3.1153e-6
+    saturation_warn_threshold: 1.0
+  weak_gaussian:
+    inflate: 10.0
+
+vi:
+  rel_tol: 1.0e-3
+  patience_steps: 10
+  # min_steps/max_steps bumped from 200/1500 → 500/5000 after vi5k diagnostic
+  # (config_mrr_signed_hybrid_n16_vi5k.yaml, 2026-04-23): baseline had 60/60
+  # fits hit max_steps with ELBO still descending (−2015 at trunc); 5000-step
+  # budget converges to ELBO≈+252 and lifts uncal acc 0.793→0.828. Within-window
+  # Δ stays +0.007 — composite-labels channel is the next lever (see §2.3
+  # amendment register entry, 2026-04-23).
+  min_steps: 500
+  max_steps: 5000
+  smoothing: 50
+  lr: 0.005
+  n_mc: 4
+
+seeds:
+  start: 0
+  end: 2
+
+rng:
+  obs_prime: 1000
+  control_prime: 7919
+  drift_prime: 4242
+  vi_prime_seed: 10000
+  vi_prime_offset: 10000000
+  pretrain_prime: 31337
+  label_prime: 88888
+
+# Composite-labels channel — the calibrator additionally observes
+# obs.labels on a held val subset, evaluated through the full classifier
+# at the reassembled state [z_fc1, z_ref_fc2]. Purpose: lift the
+# probe-Jacobian rank bottleneck (eff-rank 106/1024 at z_ref) by adding
+# a label-residual signal the probe channel cannot resolve. Set
+# label_batch_size=0 to disable.
+composite:
+  label_batch_size: 256
+
+pretrain_output: outputs/mrr_pilot_signed_hybrid/classifier.pt
+output_dir: outputs/mrr_pilot_signed_hybrid

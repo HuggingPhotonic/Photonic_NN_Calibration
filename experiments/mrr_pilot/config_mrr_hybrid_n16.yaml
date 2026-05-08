@@ -1,0 +1,107 @@
+# §2.4.min — Photonic-Dominated MRR-Bank Calibration Proof (Hybrid variant).
+#
+# Architecture: HybridMRRBankClassifier
+#   - Encoder:  fixed DCT-16 low-freq block + |·|² + normalise   (0 params)
+#   - Photonic: 16×16 add-drop MRR bank (256 heater θ — trainable)
+#   - Readout:  nn.Linear(16, 10)                                (170 electronic)
+#
+# Trainable split: 256 photonic / 170 electronic  →  60.1% photonic
+# (matches HybridClementsClassifier's 58.5% photonic split).
+#
+# Photonic dominance is preserved: drift in §2.3 deployment acts ONLY on
+# the 256 photonic θ; the electronic readout head is frozen outside the
+# calibration loop. The small linear head exists to give the MRR bank
+# the same readout capacity as Clements/Reck Hybrid for apples-to-apples
+# comparison — NOT to weaken the photonic layer's role.
+#
+# Convergence gate: pretrain_hybrid.py ASSERTS acc_post ≥ task.target_accuracy
+# (default 0.80) before writing the checkpoint. This is the hard guard
+# against early-stopped ckpts — mirrors the ≥0.82 achieved by Clements/Reck
+# Hybrid on the same MNIST split.
+
+mrr:
+  rows: 16
+  cols: 16
+  physics:
+    detuning_scale_nm: 3.0     # matches prior pushforward (see src/calibrator/mrr_bank.py)
+    fsr_nm: 58.7               # R=3.1153 µm, n_g=2.1  (matches fabricated_prior/n_eff.py)
+    center_wavelength_nm: 1550.0
+    channel_span_nm: 0.8       # 16 channels across 0.8 nm ≈ 53 pm spacing
+    q_factor: 9000.0
+
+task:
+  dataset: mnist
+  dataset_root: /Users/fans/code/dataset
+  train_n: 10000
+  test_n: 2000
+  val_n: 2500
+  # Hybrid target — Clements/Reck Hybrid pretrain converged at 0.82-0.85 on
+  # the same split after ~500-800 epochs. 0.80 is the pre-reg gate below
+  # which the checkpoint is NOT saved (pretrain_hybrid.py raises).
+  target_accuracy: 0.80
+  pretrain_epochs: 1000          # hard cap — ~5× vs the Pure config's 200
+  pretrain_lr: 5.0e-3            # halved from Pure (1e-2) to reduce loss oscillation
+  pretrain_batch_size: 128
+  pretrain_stopping:
+    min_epochs: 300              # 5× longer guaranteed training vs Pure config
+    convergence_window: 20
+    convergence_rel_threshold: 0.0005   # 10× tighter than Pure (0.005)
+    convergence_patience: 5             # 2.5× more patient than Pure (2)
+  n_classes: 10
+  # No logit_gain here — the trainable Linear head absorbs any scaling.
+  init_theta_mean: 0.0
+  controller: shrinkage
+  gain_grid: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]
+
+drift:
+  mode: brownian
+  n_windows: 10
+  # Same step as Pure config — √10·0.03 ≈ 0.095 rad cumulative σ over 10 windows.
+  theta_step_std_rad: 0.03
+
+control:
+  theta_std_rad: 0.01
+
+noise:
+  intensity_sigma: 0.01        # 1% of unit-normalised input power
+  shot_coeff: 0.0              # disable shot term for the small-scale proof
+
+prior:
+  prior_modes:
+    - fabrication_scale
+    - weak_gaussian
+    - no_prior
+  transition: physics_relay
+  fabrication:
+    samples_path: fabricated_prior/n_eff/mrr_prior_samples.npz
+    detuning_scale_nm: 3.0     # must match mrr.physics.detuning_scale_nm
+    lambda_c_nm: 1550.0
+    n_g: 2.1
+    radius_nominal_m: 3.1153e-6
+    saturation_warn_threshold: 1.0
+  weak_gaussian:
+    inflate: 10.0
+
+vi:
+  rel_tol: 1.0e-3
+  patience_steps: 10
+  min_steps: 200
+  max_steps: 1500
+  smoothing: 50
+  lr: 0.005
+  n_mc: 4
+
+seeds:
+  start: 0
+  end: 2
+
+rng:
+  obs_prime: 1000
+  control_prime: 7919
+  drift_prime: 4242
+  vi_prime_seed: 10000
+  vi_prime_offset: 10000000
+  pretrain_prime: 31337
+
+pretrain_output: outputs/mrr_pilot_hybrid/classifier.pt
+output_dir: outputs/mrr_pilot_hybrid

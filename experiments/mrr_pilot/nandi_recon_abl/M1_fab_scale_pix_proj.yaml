@@ -1,0 +1,92 @@
+# A-test: 10w pixel-composite + truncated-SVD null-space projection.
+# Same config as M1_fab_scale_pix_10w.yaml except inference.project_to_jacobian=true.
+# Goal: verify z_resid drops from 0.31 → ~drift_norm (0.03) and cal stabilizes.
+
+mrr:
+  rows_a: 32
+  cols_a: 16
+  physics:
+    detuning_scale_nm: 3.0
+    fsr_nm: 58.7
+    center_wavelength_nm: 1550.0
+    channel_span_nm: 0.8
+    q_factor: 9000.0
+
+task:
+  dataset: fashion_mnist
+  dataset_root: /Users/fans/code/dataset
+  test_n: 2000
+  val_n: 2500
+  n_classes: 0
+  controller: shrinkage
+  gain_grid: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]
+
+drift:
+  mode: brownian
+  n_windows: 10
+  theta_step_std_rad: 0.01
+
+control:
+  theta_std_rad: 0.01
+
+noise:
+  intensity_sigma: 0.01
+  shot_coeff: 0.0
+
+inference:
+  method: iekf
+  theta_offset_rad: 0.15
+  iekf_iterations: 3
+  iekf_damping: 0.01
+  project_to_jacobian: true
+  svd_energy_thresh: 0.9
+
+prior:
+  prior_modes:
+    - fabrication_scale
+  transition: physics_relay
+  fabrication:
+    samples_path: fabricated_prior/n_eff/mrr_prior_samples.npz
+    detuning_scale_nm: 3.0
+    lambda_c_nm: 1550.0
+    n_g: 2.1
+    radius_nominal_m: 3.1153e-6
+    saturation_warn_threshold: 1.0
+  weak_gaussian:
+    inflate: 10.0
+
+vi:
+  rel_tol: 1.0e-3
+  patience_steps: 10
+  min_steps: 500
+  max_steps: 5000
+  smoothing: 50
+  lr: 0.005
+  n_mc: 4
+
+composite:
+  label_batch_size: 0
+  pixel_batch_size: 128
+  sigma_pixel: 3.0
+
+probe:
+  banks:
+    - type: eye
+
+seeds:
+  start: 0
+  end: 1
+
+rng:
+  obs_prime: 1000
+  control_prime: 7919
+  drift_prime: 4242
+  vi_prime_seed: 10000
+  vi_prime_offset: 10000000
+  pretrain_prime: 31337
+  label_prime: 88888
+  pixel_prime: 77777
+  probe_prime: 20260424
+
+pretrain_output: outputs/mrr_pilot_signed_hybrid_recon/reconstructor.pt
+output_dir: outputs/mrr_recon_smoke_pix_proj

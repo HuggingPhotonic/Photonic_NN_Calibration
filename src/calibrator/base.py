@@ -61,12 +61,22 @@ class Posterior:
     Stores the variational parameters (mean, std) and enough context to
     recompute the distribution, entropy, and KL against the prior it was
     fit with. Diagnostics are computed on demand by `posterior_diagnostics`.
+
+    `block_chol` is optional structured-VI output: when the posterior
+    was fit with a block-diagonal family, each entry is the Cholesky
+    factor L_b of Σ_b = L_b L_b^T for one block. `block_indices[b]`
+    holds the 1-D indices of block b into the flat parameter vector.
+    Downstream code that only reads `mean` and `std` (derived from
+    Σ_b[i,i] per block, see `vi_structured.block_diag_cov_diag`) is
+    unaffected — these fields are purely diagnostic.
     """
 
     mean: torch.Tensor
     std: torch.Tensor
     prior: PriorSpec
     convergence: VIConvergenceReport
+    block_chol: list[torch.Tensor] | None = None
+    block_indices: list[torch.Tensor] | None = None
 
     def distribution(self) -> Distribution:
         from torch.distributions import Independent, Normal

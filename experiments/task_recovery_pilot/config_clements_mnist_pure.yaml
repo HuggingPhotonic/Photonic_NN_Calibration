@@ -1,0 +1,106 @@
+# §2.3.min — Photonic-Dominated Clements Calibration Proof.
+#
+# Architecture: PureClementsClassifier
+#   - Encoder:  fixed DCT-16 low-freq block + fixed phase_mask (0 params)
+#   - Photonic: Clements 16-mode mesh (240 θ,φ phases — ALL trainable)
+#   - Readout:  fixed 16→10 grouping matrix, softmax (0 params)
+#
+# Trainable split: 240 photonic / 0 electronic  →  strict 0-electronic gate
+# for unambiguous Bayesian-calibration attribution (task capacity must
+# live in the photonic phases if FAB prior + VI posterior is to matter).
+#
+# V1 (capacity) gate: oracle ≥ 0.75 on MNIST 10-class after pretrain.
+# If < 0.75: escalate to 2-layer cascaded Clements (still 0-electronic).
+# V2 (cal gain):  cal − uncal ≥ 0.20 over 10 drift windows.
+# V3 (bounded gap): oracle − cal < 0.12 over 10 drift windows.
+
+mesh:
+  n_modes: 16
+
+task:
+  dataset: mnist
+  dataset_root: /Users/fans/code/dataset
+  train_n: 10000
+  test_n: 2000
+  val_n: 2500
+  pretrain_epochs: 500          # hard cap; pure mesh is slow and non-convex
+  pretrain_lr: 1.0e-2
+  pretrain_batch_size: 128
+  pretrain_stopping:
+    min_epochs: 150
+    convergence_window: 40
+    convergence_rel_threshold: 0.005
+    convergence_patience: 2
+  n_classes: 10
+  controller: shrinkage
+  gain_grid: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]
+  # Init near π/4 for max rank(J) at the operating point.
+  init_theta_mean: 0.7853981633974483   # π/4
+  init_phi_mean:   0.0
+  # v1-attempt-1 with λ=1.0 + lr=3e-3 + no logit_gain → loss stuck at
+  # 2.27 (random 2.30), oracle=0.374. Diagnosis: |U·x|² outputs ~1/16,
+  # softmax near-uniform, gradient O(1e-3) on 240 phases. Fix stack:
+  #   (1) logit_gain=20 (fixed scalar in model), (2) lr 3e-3→1e-2,
+  #   (3) θ-anchor λ=1.0→0 (suspected of blocking task learning — if
+  #       v1-attempt-2 still fails, re-enable at 0.1 for rank(J) help).
+  theta_anchor_lambda: 0.0
+  drift_robust_theta_std: 0.0
+  drift_robust_phi_std:   0.0
+
+drift:
+  mode: brownian
+  n_windows: 10
+  theta_step_std_rad: 0.05
+  phi_step_std_rad: 0.6
+  correlation_length: 2.0
+  theta_std_rad: 0.15
+  phi_std_rad: 1.8
+
+control:
+  theta_std_rad: 0.005
+  phi_std_rad: 0.05
+
+noise:
+  intensity_sigma: 0.02
+  shot_coeff: 4.0e-3
+
+prior:
+  mode: fabrication_scale
+  transition: physics_relay
+  fabrication:
+    coupler_lut_path: data/lumerical_fdtd/dc_theta_calibration_golden_varfdtd.mat
+    coupler_matrix_key: theta_cpl_matrix
+    nominal_geometry:
+      gap_list: 3.5e-7
+      lc_list:  3.5e-5
+    std_geometry:
+      gap_list: 1.0e-8
+      lc_list:  5.0e-7
+    phi_std_rad: 1.8138
+    n_mc_samples: 30000
+    mc_seed: 42
+    clip_to_lut_domain: true
+    theta_value_clamp: [0.0, 3.141592653589793]
+
+vi:
+  rel_tol: 1.0e-3
+  patience_steps: 10
+  min_steps: 300
+  max_steps: 3000
+  smoothing: 50
+  lr: 0.005
+  n_mc: 4
+
+seeds:
+  start: 0
+  end: 2
+
+rng:
+  obs_prime: 1000
+  control_prime: 7919
+  vi_prime_offset: 10000000
+  vi_prime_seed: 10000
+  pretrain_prime: 31337
+
+pretrain_output: outputs/task_recovery_pure/classifier.pt
+output_dir: outputs/task_recovery_pure

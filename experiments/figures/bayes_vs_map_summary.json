@@ -1,0 +1,15 @@
+{
+  "n_paired": 8,
+  "bayes_term_mean": 0.6658125,
+  "bayes_term_sd": 0.06009571977865214,
+  "map_term_mean": 0.5706249999999999,
+  "map_term_sd": 0.10909424169693181,
+  "paired_delta_mean_pp": 9.518749999999997,
+  "paired_delta_sd_pp": 5.869408433321273,
+  "wilcoxon_p_greater": 0.00390625,
+  "paired_t_p_two_sided": 0.0025226691704290666,
+  "cohens_d_paired": 1.6217562822789797,
+  "recov_bayes_mean": 0.897929550582666,
+  "recov_map_mean": 0.6406904471185575,
+  "delta_recov_mean_pp": 25.72391034641086
+}

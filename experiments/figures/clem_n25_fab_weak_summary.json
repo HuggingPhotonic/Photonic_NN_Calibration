@@ -1,0 +1,80 @@
+{
+  "config": {
+    "N": 25,
+    "n_phase": 600,
+    "dataset": "fashion_mnist",
+    "sigma_theta_step": 0.02,
+    "P_pool": 500,
+    "n_seeds_target": 8,
+    "w_late_window": [
+      40,
+      49
+    ],
+    "w_terminal": 49
+  },
+  "completion": {
+    "fab_complete_seeds": 8,
+    "weak_complete_seeds": 8,
+    "noprior_complete_seeds": 8,
+    "noprior_max_window": 50,
+    "noprior_status": "TIMEOUT@12h (job 31635, killed at w=25-26 of 50)"
+  },
+  "n25_fashion": {
+    "oracle_terminal_mean": 0.771,
+    "uncal_terminal_mean": 0.39793749999999994,
+    "fab_late_mean": 0.6835,
+    "fab_late_std": 0.039873594914787584,
+    "weak_late_mean": 0.376675,
+    "weak_late_std": 0.057619403973711084,
+    "fab_terminal_mean": 0.6334375,
+    "fab_terminal_std": 0.07815937815039947,
+    "weak_terminal_mean": 0.35100000000000003,
+    "weak_terminal_std": 0.05772966556038832,
+    "fab_recovery_terminal_mean": 0.6095700768141893,
+    "fab_recovery_terminal_std": 0.23012852819981597,
+    "weak_recovery_terminal_mean": -0.18804755329055758,
+    "weak_recovery_terminal_std": 0.3121814264671558,
+    "fab_minus_weak_late": {
+      "n_paired": 8,
+      "delta_mean": 0.30682499999999996,
+      "delta_se": 0.014251964150349844,
+      "delta_std": 0.04031064198375979,
+      "wilcoxon_p_one_sided": 0.00390625,
+      "paired_t_p_two_sided": 1.1759968827962205e-07,
+      "cohens_d_paired": 7.611513607836177
+    },
+    "fab_minus_weak_terminal": {
+      "n_paired": 8,
+      "delta_mean": 0.2824375,
+      "delta_se": 0.02666649809284515,
+      "delta_std": 0.07542424652779577,
+      "wilcoxon_p_one_sided": 0.00390625,
+      "paired_t_p_two_sided": 1.4630025488958236e-05,
+      "cohens_d_paired": 3.744651262719801
+    },
+    "fab_minus_weak_recovery_terminal": {
+      "n_paired": 8,
+      "delta_mean": 0.7976176301047468,
+      "delta_se": 0.0879258416015384,
+      "delta_std": 0.24869183535192818,
+      "wilcoxon_p_one_sided": 0.00390625,
+      "paired_t_p_two_sided": 4.0516460939449176e-05,
+      "cohens_d_paired": 3.207252980283909
+    }
+  },
+  "n16_baseline_reference": {
+    "delta_mean": 0.272,
+    "delta_se_estimate": 0.076,
+    "source": "sn-article.tex Section 2.4 \u2014 16-mode Clements Fashion-MNIST \u03c3=0.020 rad/window"
+  },
+  "n25_vs_n16_terminal": {
+    "n25_delta_mean": 0.2824375,
+    "n16_delta_ref": 0.272,
+    "t_one_sample_p_n25_greater_than_n16": 0.35356828472242263
+  },
+  "n25_vs_n16_late_window_mean": {
+    "n25_delta_mean": 0.30682499999999996,
+    "n16_delta_ref": 0.272,
+    "t_one_sample_p_n25_greater_than_n16": 0.022264126967703204
+  }
+}

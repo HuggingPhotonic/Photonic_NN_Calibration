@@ -1,0 +1,87 @@
+# Fashion-MNIST §2.3 reconstruction-task Sidecar FAB arm — Clements.
+#
+# Reconstruction analogue of config_s23sidecar_fashion_fab.yaml (classifier).
+# Physics, drift, prior, probes, VI are bit-identical; ONLY
+#   - pretrain_output → reconstructor.pt
+#   - output_dir      → task_recovery_s23sidecar_fashion_recon/fab
+#   - task section adds image_size (28) and drops n_classes
+# differ. The purpose is to show the FAB prior's calibration lift
+# transfers from classification accuracy to pixel-level RMSE/PSNR/SSIM
+# under the same drift + probe regime.
+
+mesh:
+  n_modes: 16
+
+task:
+  dataset: fashion_mnist
+  dataset_root: /Users/fans/code/dataset
+  image_size: 28
+  n_classes: 784  # Reconstructor repurpose: image_size^2 (784 = 28*28).
+  train_n: 10000
+  test_n: 2000
+  val_n: 2500
+  controller: shrinkage
+  gain_grid: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]
+  init_theta_mean: 0.7853981633974483
+  init_phi_mean:   0.0
+
+drift:
+  mode: brownian
+  n_windows: 50
+  theta_step_std_rad: 0.02
+  phi_step_std_rad:   0.10
+  correlation_length: 2.0
+  theta_std_rad: 0.06
+  phi_std_rad:   0.30
+
+control:
+  theta_std_rad: 0.005
+  phi_std_rad: 0.05
+
+noise:
+  intensity_sigma: 0.02
+  shot_coeff: 4.0e-3
+
+prior:
+  mode: fabrication_scale
+  transition: physics_relay
+  fabrication:
+    coupler_lut_path: data/lumerical_fdtd/dc_theta_calibration_golden_varfdtd.mat
+    coupler_matrix_key: theta_cpl_matrix
+    nominal_geometry:
+      gap_list: 3.5e-7
+      lc_list:  3.5e-5
+    std_geometry:
+      gap_list: 1.0e-8
+      lc_list:  5.0e-7
+    phi_std_rad: 1.8138
+    n_mc_samples: 30000
+    mc_seed: 42
+    clip_to_lut_domain: true
+    theta_value_clamp: [0.0, 3.141592653589793]
+
+probes:
+  bank: anchor_46
+
+vi:
+  rel_tol: 1.0e-3
+  patience_steps: 10
+  min_steps: 300
+  max_steps: 3000
+  smoothing: 50
+  lr: 0.005
+  n_mc: 4
+
+seeds:
+  start: 0
+  end: 11
+
+rng:
+  obs_prime: 1000
+  control_prime: 7919
+  vi_prime_offset: 10000000
+  vi_prime_seed: 10000
+  pretrain_prime: 31337
+
+pretrain_output: outputs/task_recovery_fashion_recon_clem/reconstructor.pt
+output_dir: outputs/task_recovery_s23sidecar_fashion_recon/fab

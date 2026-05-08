@@ -1,0 +1,70 @@
+{
+  "by_pool": {
+    "P50": {
+      "P_pool": 50,
+      "n_paired_seeds": 12,
+      "fab_terminal_mean": 0.6902916666666666,
+      "weak_terminal_mean": 0.5801250000000001,
+      "delta_mean": 0.11016666666666668,
+      "delta_std": 0.056757591936447124,
+      "delta_ci95_lo": 0.08232499999999997,
+      "delta_ci95_hi": 0.14171562499999993,
+      "wilcoxon_p_one_sided": 0.000244140625
+    },
+    "P100": {
+      "P_pool": 100,
+      "n_paired_seeds": 12,
+      "fab_terminal_mean": 0.6961666666666666,
+      "weak_terminal_mean": 0.5310416666666666,
+      "delta_mean": 0.165125,
+      "delta_std": 0.0723549096782344,
+      "delta_ci95_lo": 0.12254166666666662,
+      "delta_ci95_hi": 0.2025583333333332,
+      "wilcoxon_p_one_sided": 0.000244140625
+    },
+    "P250": {
+      "P_pool": 250,
+      "n_paired_seeds": 12,
+      "fab_terminal_mean": 0.6914166666666667,
+      "weak_terminal_mean": 0.5430416666666668,
+      "delta_mean": 0.148375,
+      "delta_std": 0.09934355563122627,
+      "delta_ci95_lo": 0.09653437499999998,
+      "delta_ci95_hi": 0.20345937500000005,
+      "wilcoxon_p_one_sided": 0.000244140625
+    },
+    "P500": {
+      "P_pool": 500,
+      "n_paired_seeds": 12,
+      "fab_terminal_mean": 0.6979583333333332,
+      "weak_terminal_mean": 0.5734583333333334,
+      "delta_mean": 0.12450000000000001,
+      "delta_std": 0.11468672745590683,
+      "delta_ci95_lo": 0.07203854166666664,
+      "delta_ci95_hi": 0.19547708333333322,
+      "wilcoxon_p_one_sided": 0.00048828125
+    },
+    "P1000": {
+      "P_pool": 1000,
+      "n_paired_seeds": 12,
+      "fab_terminal_mean": 0.6835416666666667,
+      "weak_terminal_mean": 0.5537083333333334,
+      "delta_mean": 0.12983333333333333,
+      "delta_std": 0.07891172667012557,
+      "delta_ci95_lo": 0.08810520833333334,
+      "delta_ci95_hi": 0.17383541666666663,
+      "wilcoxon_p_one_sided": 0.000244140625
+    }
+  },
+  "band": {
+    "delta_min": 0.11016666666666668,
+    "delta_max": 0.165125,
+    "delta_mean_across_P": 0.1356,
+    "max_wilcoxon_p": 0.00048828125
+  },
+  "paper_claim": {
+    "claim_in_paper": "+0.110 to +0.165 across P; p \u2264 5e-4 every cell",
+    "data_min_max": "+0.110 to +0.165",
+    "data_max_p": "4.88e-04"
+  }
+}

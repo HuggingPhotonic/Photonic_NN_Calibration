@@ -1,0 +1,95 @@
+# C.3 n=10 validation run.
+#
+# Seeds 52-61 (disjoint from pilot5 {41-45} and c2_smoke {50-51}).
+#
+# Purpose per PREREG §11 pre-confirmatory pipeline:
+#   C.2 (n=2 smoke)  → verifies F1 instrumentation fires + coverage tables populate.
+#   C.3 (n=10)       → this file. Validates (a) A1-e convergence behaviour on a
+#                      larger sample, (b) §11.2 NO_PRIOR gate-failure prediction
+#                      (≥3/6 cells) begins to stabilise, (c) Holm-6 power is not
+#                      structurally capped (wilcoxon n=10 two-sided p-floor ≈
+#                      2/(2^10) ≈ 2e-3 → Holm on 6 tests admits α=0.05).
+#   C.4 (n=60)       → confirmatory seeds 100-159.
+#
+# This file differs from config.yaml / config_c2_smoke.yaml in seeds range +
+# output_dir only. Every other value (mesh, drift, control, noise, prior,
+# VI optimizer, transitions, bootstrap, rng) is identical to pilot5 config.yaml,
+# to preserve bit-identical apparatus across the C.x staircase. Per PREREG §9
+# "Append dated entries below only with justification" — no spec change here.
+
+mesh:
+  n_modes: 8
+  input_field_mode: eye
+
+drift:
+  n_windows: 12
+  correlation_length: 2.0
+  theta_std_rad: 0.0953
+  phi_std_rad: 0.2
+
+control:
+  theta_std_rad: 0.005
+  phi_std_rad: 0.05
+
+noise:
+  intensity_sigma: 0.02
+  shot_coeff: 4.0e-3
+  snr_conditions:
+    - name: hi_snr
+      sigma_multiplier: 1.0
+    - name: low_snr
+      sigma_multiplier: 5.0
+
+prior:
+  fabrication:
+    coupler_lut_path: data/lumerical_fdtd/dc_theta_calibration_golden_varfdtd.mat
+    coupler_matrix_key: theta_cpl_matrix
+    nominal_geometry:
+      gap_list: 3.5e-7
+      lc_list:  3.5e-5
+    std_geometry:
+      gap_list: 1.0e-8
+      lc_list:  5.0e-7
+    phi_std_rad: 1.8138
+    n_mc_samples: 30000
+    mc_seed: 42
+    clip_to_lut_domain: true
+    theta_value_clamp: [0.0, 3.141592653589793]
+  synthetic_fab_std_median: 0.15
+  synthetic_fab_std_logspread: 0.5
+
+vi:
+  rel_tol: 1.0e-3
+  patience_steps: 10
+  min_steps: 300
+  max_steps: 3000
+  smoothing: 50
+  lr: 0.005
+  n_mc: 4
+
+seeds:
+  start: 52
+  end: 61                     # inclusive — 10-seed C.3 validation (disjoint from pilot5 {41-45}, c2_smoke {50-51})
+
+prior_modes:
+  - fabrication_scale
+  - weak_gaussian
+  - no_prior
+
+transition_modes:
+  - frozen
+  - posterior_relay
+  - physics_relay
+
+bootstrap:
+  n_replicates: 5000
+  alpha: 0.05
+
+rng:
+  obs_prime: 1000
+  control_prime: 7919
+  vi_prime_offset: 10000000
+  vi_prime_seed: 10000
+  vi_prime_snr: 100
+
+output_dir: outputs/clements_c3_n10

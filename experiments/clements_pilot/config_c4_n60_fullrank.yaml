@@ -1,0 +1,107 @@
+# C.4 n=60 fullrank SUPPLEMENTARY run (PREREG §10.8 + §11 compound).
+#
+# Scope: identical grid to config_c4_n60.yaml, but the VI fit is full-rank
+# (q = N(μ, LL^T)) warm-started from the diagonal optimum. This produces a
+# methodological robustness check: does the PREREG §11 decision (H-I / H-III
+# per §11.2 / §11.3 / §11.4) hold under a richer variational family?
+#
+# Rationale for launching alongside diag C.4 rather than replacing it:
+# - The pre-registered primary analysis is the DIAGONAL C.4 family (run.py).
+#   Per §9 "a review cannot be re-registered retroactively", the primary
+#   Holm-6 decision rules remain tied to diag.
+# - F3 failed the §10.8 gate on NO_PRIOR (ΔH_θ = 1.62 nats > 0.5) but the
+#   effect direction (diag over-estimates θ-entropy) is the sign that
+#   *conservatively* tightens H-I: diag's posterior is wider, so
+#   H(FAB) − H(NO_PRIOR) under diag is an UNDER-estimate of the true gap.
+# - fullrank C.4 provides a supplementary robustness table: re-run the
+#   primary H-I / H-III tests under the full-rank family. If diag and
+#   fullrank agree on Holm-6 outcomes → no methodological confound.
+#
+# Seeds identical to diag C.4 (100-159) so every seed has a matched
+# (diag, fullrank) pair — enables per-seed diag-vs-fullrank paired tests.
+#
+# Timing: diag fit (n_mc=4, ~2400 steps) + fullrank warm-start (n_mc=16,
+# ~550-900 steps from F3 empirics). Expect ~90 s / cell; 12 workers ×
+# 12960 cells ≈ 24-28 h.
+
+mesh:
+  n_modes: 8
+  input_field_mode: eye
+
+drift:
+  n_windows: 12
+  correlation_length: 2.0
+  theta_std_rad: 0.0953
+  phi_std_rad: 0.2
+
+control:
+  theta_std_rad: 0.005
+  phi_std_rad: 0.05
+
+noise:
+  intensity_sigma: 0.02
+  shot_coeff: 4.0e-3
+  snr_conditions:
+    - name: hi_snr
+      sigma_multiplier: 1.0
+    - name: low_snr
+      sigma_multiplier: 5.0
+
+prior:
+  fabrication:
+    coupler_lut_path: data/lumerical_fdtd/dc_theta_calibration_golden_varfdtd.mat
+    coupler_matrix_key: theta_cpl_matrix
+    nominal_geometry:
+      gap_list: 3.5e-7
+      lc_list:  3.5e-5
+    std_geometry:
+      gap_list: 1.0e-8
+      lc_list:  5.0e-7
+    phi_std_rad: 1.8138
+    n_mc_samples: 30000
+    mc_seed: 42
+    clip_to_lut_domain: true
+    theta_value_clamp: [0.0, 3.141592653589793]
+  synthetic_fab_std_median: 0.15
+  synthetic_fab_std_logspread: 0.5
+
+vi:
+  rel_tol: 1.0e-3
+  patience_steps: 10
+  min_steps: 300
+  max_steps: 3000
+  smoothing: 50
+  lr: 0.005
+  n_mc: 4
+  # Full-rank refinement budget (matches config_f3_fullrank.yaml). Warm-start
+  # from the diag optimum typically converges in 550-900 steps per F3; the
+  # 8000 cap is the budget, not the expected runtime.
+  n_mc_full: 16
+  max_steps_full: 8000
+
+seeds:
+  start: 100
+  end: 159                    # matches diag C.4 for paired per-seed analysis
+
+prior_modes:
+  - fabrication_scale
+  - weak_gaussian
+  - no_prior
+
+transition_modes:
+  - frozen
+  - posterior_relay
+  - physics_relay
+
+bootstrap:
+  n_replicates: 5000
+  alpha: 0.05
+
+rng:
+  obs_prime: 1000
+  control_prime: 7919
+  vi_prime_offset: 10000000
+  vi_prime_seed: 10000
+  vi_prime_snr: 100
+
+output_dir: outputs/clements_c4_n60_fullrank

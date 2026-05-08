@@ -18,16 +18,18 @@ yields a marginal posterior $p(z_W \mid y_{0:W})$ with strictly tighter std than
 
 | family | metric | §11.8? | §11.9 test |
 |---|---|---|---|
-| P2 output prediction (primary) | pred_gain | yes | paired lift $\Delta$pred_gain$_{W=5}$ − pred_gain$_{W=1}$ at each ε |
-| **P5 (new) posterior tightening** | $d_{\text{eff}}(W)$ computed from the block-tridiag Fisher at $z_W$ | no | paired lift $\Delta d_{\text{eff}} := d_{\text{eff}}(W=5) - d_{\text{eff}}(W=1)$ |
+| P2 output prediction (primary) | pred_gain evaluated at final window $z_{W-1}$ | yes | paired lift $\Delta$pred_gain$_{W=5}$ − pred_gain$_{W=1}$ at each ε |
+| **P5 (new) posterior tightening** | $d_{\text{eff proxy}}(W) := \sum_i (1 - \sigma_{\text{post},i}^2 / \sigma_{\text{prior},i}^2)$ at window $W-1$ | no | paired lift $\Delta d_{\text{eff proxy}} := d_{\text{eff proxy}}(W=5) - d_{\text{eff proxy}}(W=1)$ |
 
-P5 is a mechanism check: it must be **strictly positive** if H9 is correct, because the trajectory Fisher's $W=5$ marginal contains the $W=1$ Fisher as a sub-block. A null P5 indicates a code bug, not a null hypothesis — so P5 failure is a **stop-the-line** trigger, not a paper outcome.
+P5 is a mechanism check: a positive lift indicates the posterior std at the final window is tighter under multi-window relay than under single-window VI. Under the AR(1) + mean-field Gaussian approximation used here, $d_{\text{eff proxy}}$ is the analogue of $d_{\text{eff}} = \mathrm{tr}(H(I+H)^{-1})$ computed directly from VI posterior stds — no Jacobian re-assembly required. A null P5 indicates a code bug or a saturated-at-ceiling regime.
+
+**Implementation note (honest disclosure).** §11.9 implements the block-tridiag trajectory Fisher via the **per-window mean-field VI + PHYSICS_RELAY Kalman predict** composition (the ρ²-weighted posterior relay with AR(1) drift variance inflation, `src/priors/modes.py::kalman_ar1_predict`). This is the Extended Kalman Smoother's forward pass under a Gaussian-posterior approximation, and is the same recipe MRR Hybrid IEKF used (memory 2026-04-24 MRR winning recipe). It is **not** the full block-tridiag precision solve; doing that on PIN's 11088-dim latent is infeasible (a single diagonal block is 984 MB). The PHYSICS_RELAY recipe is strictly a lower-variance approximation to the full trajectory precision and is what the paper will claim.
 
 ## (c) Factorial design
 
 $W \in \{1, 2, 5\}$ (three arms) × ε ∈ \{5, 20\} (two regimes: skip ε=1 since §11.8 primary already pinned it as null and multi-window Fisher is predicted useless when $P_T$ does not rotate) × seeds \[10835, 10836, 10837, 10838, 10839\] = **30 runs**.
 
-For each window $w = 0, \ldots, W-1$: sample $z_w$ from the AR(1) drift chain (same $\rho_{\text{mzi}} = 0.9917$, $\rho_{\text{nl}} = 0.9048$, $\sigma_{\text{drift}} = 0.05$ per block, scaled by ε as in §11.8). Run §11.8 v2 driver to obtain $J_w$ and $y_w$. Assemble block-tridiag Fisher; compute marginal posterior at $z_{W-1}$; evaluate P2 pred_gain on the held-out probe batch (seed + 9991, as in §11.8).
+For each window $w = 0, \ldots, W-1$: sample $z_w$ from the AR(1) drift chain (same $\rho_{\text{mzi}} = 0.9917$, $\rho_{\text{nl}} = 0.9048$, $\sigma_{\text{drift}} = 0.05$ per block, scaled by ε as in §11.8). Generate observation $y_w = f(x_{\text{probe},w}, z_w) + \sigma_{\text{obs}} \varepsilon$ using §11.8's simulator (fresh probe seed per window: `probe_seed = seed + 1 + w`). At window 0 the prior is `FABRICATION_SCALE`; at window $w \geq 1$ the prior is produced by the AR(1) Kalman predict applied to the window-$(w-1)$ posterior (`src/priors/modes.py::kalman_ar1_predict`, same `(ρ_mzi, ρ_nl, σ_drift)` as §11.8). VI fit per window: 1000 Adam steps, lr = 5e-3, n_mc = 1, ELBO rel_tol = 1e-4 (same as §11.8). Evaluate P2 pred_gain on the held-out probe batch `test_probe_seed = seed + 9991` at window $W-1$ (final window).
 
 Single-window arm ($W = 1$) reuses §11.8 ladder results verbatim — no re-run, no data revision.
 

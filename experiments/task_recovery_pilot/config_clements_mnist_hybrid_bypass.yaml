@@ -1,0 +1,85 @@
+# Diagnostic: bypass posterior to isolate controller / safety-floor.
+# Identical to config_clements_mnist_hybrid_kscan.yaml except K=[1] and
+# separate output_dir. Run with --bypass-posterior CLI flag. Drift /
+# noise / RNG streams match the K-scan seed 0 K=1 trajectory so
+# results are directly comparable (same z_true path, same val noise).
+
+mesh:
+  n_modes: 16
+
+task:
+  dataset: mnist
+  dataset_root: /Users/fans/code/dataset
+  train_n: 10000
+  test_n: 2000
+  val_n: 2500
+  pretrain_epochs: 80
+  pretrain_lr: 3.0e-3
+  pretrain_batch_size: 128
+  n_classes: 10
+  controller: shrinkage
+  gain_grid: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]
+  init_theta_mean: 0.7853981633974483
+  init_phi_mean:   0.0
+  theta_anchor_lambda: 0.0
+  drift_robust_theta_std: 0.02
+  drift_robust_phi_std:   0.20
+  cal_cadence_list: [1]
+
+drift:
+  mode: brownian
+  n_windows: 30
+  theta_step_std_rad: 0.02
+  phi_step_std_rad:   0.10
+  correlation_length: 2.0
+  theta_std_rad: 0.06
+  phi_std_rad:   0.30
+
+control:
+  theta_std_rad: 0.005
+  phi_std_rad: 0.05
+
+noise:
+  intensity_sigma: 0.02
+  shot_coeff: 4.0e-3
+
+prior:
+  mode: fabrication_scale
+  transition: physics_relay
+  fabrication:
+    coupler_lut_path: data/lumerical_fdtd/dc_theta_calibration_golden_varfdtd.mat
+    coupler_matrix_key: theta_cpl_matrix
+    nominal_geometry:
+      gap_list: 3.5e-7
+      lc_list:  3.5e-5
+    std_geometry:
+      gap_list: 1.0e-8
+      lc_list:  5.0e-7
+    phi_std_rad: 1.8138
+    n_mc_samples: 30000
+    mc_seed: 42
+    clip_to_lut_domain: true
+    theta_value_clamp: [0.0, 3.141592653589793]
+
+vi:
+  rel_tol: 1.0e-3
+  patience_steps: 10
+  min_steps: 300
+  max_steps: 3000
+  smoothing: 50
+  lr: 0.005
+  n_mc: 4
+
+seeds:
+  start: 0
+  end: 1
+
+rng:
+  obs_prime: 1000
+  control_prime: 7919
+  vi_prime_offset: 10000000
+  vi_prime_seed: 10000
+  pretrain_prime: 31337
+
+pretrain_output: outputs/task_recovery_hybrid_dr/classifier.pt
+output_dir: outputs/task_recovery_hybrid_bypass

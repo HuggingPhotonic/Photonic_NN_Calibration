@@ -1,3 +1,83 @@
-from .modes import PriorMode, PriorSpec, build_prior_spec
+from .modes import (
+    PriorMode,
+    PriorSpec,
+    TransitionMode,
+    build_prior_spec,
+    kalman_ar1_predict,
+)
+from .fabrication import (
+    LUT2D,
+    FabricationMCResult,
+    fabrication_monte_carlo,
+    load_coupler_lut,
+    sample_geometry,
+)
+from .sensitivity import (
+    SensitivityResult,
+    gradient_fields,
+    grad_interpolators,
+    sensitivity_at_nominal,
+    finite_difference_check,
+)
+from .mrr_resonance import (
+    build_mrr_fabrication_prior,
+    fsr_nm_from_nominal,
+    lambda_residual_mean_nm,
+    lambda_residual_std_nm,
+    load_mrr_prior_samples,
+    theta_prior_mean,
+    theta_prior_std,
+)
+from .pcnn_fabrication import (
+    build_pcnn_fabrication_prior,
+    load_pcnn_prior_samples,
+)
+from .pin_hybrid_scales import (
+    MRR_DETUNE_DRIFT,
+    MZI_PHASE_DRIFT,
+    MZM_PHASE_DRIFT,
+    PIN_TRANSIENT_MRR_DRIFT,
+    PIN_TRANSIENT_PHASE_DRIFT,
+    DriftScale,
+    PINDriftTensors,
+    REF_DT_WINDOW_SECONDS,
+    build_pin_drift_tensors,
+    scales_as_dict,
+)
 
-__all__ = ["PriorMode", "PriorSpec", "build_prior_spec"]
+__all__ = [
+    "PriorMode",
+    "PriorSpec",
+    "TransitionMode",
+    "build_prior_spec",
+    "kalman_ar1_predict",
+    "LUT2D",
+    "FabricationMCResult",
+    "fabrication_monte_carlo",
+    "load_coupler_lut",
+    "sample_geometry",
+    "SensitivityResult",
+    "gradient_fields",
+    "grad_interpolators",
+    "sensitivity_at_nominal",
+    "finite_difference_check",
+    "build_mrr_fabrication_prior",
+    "fsr_nm_from_nominal",
+    "lambda_residual_mean_nm",
+    "lambda_residual_std_nm",
+    "load_mrr_prior_samples",
+    "theta_prior_mean",
+    "theta_prior_std",
+    "build_pcnn_fabrication_prior",
+    "load_pcnn_prior_samples",
+    "DriftScale",
+    "MRR_DETUNE_DRIFT",
+    "MZI_PHASE_DRIFT",
+    "MZM_PHASE_DRIFT",
+    "PIN_TRANSIENT_MRR_DRIFT",
+    "PIN_TRANSIENT_PHASE_DRIFT",
+    "PINDriftTensors",
+    "REF_DT_WINDOW_SECONDS",
+    "build_pin_drift_tensors",
+    "scales_as_dict",
+]

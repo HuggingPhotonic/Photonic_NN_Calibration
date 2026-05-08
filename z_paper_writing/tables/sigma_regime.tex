@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Drift-severity regime sweep on the 16-mode Clements Fashion-MNIST classifier. Probe protocol, observation noise and seed allocation held fixed; only the per-window drift step changes. Cal accuracy at the deepest window $w=49$ for each prior choice ($n=8$ per cell), and the paired-$t$ FAB-versus-MM gap with bootstrap 95\% CI. The shaded row marks the regime with the largest FAB-MM gap (the standard $\sigma_{\theta,\mathrm{step}}=0.020$~rad/window operational sweet spot); below it all priors recover near the trained-state reference, above it the calibrator's per-window correction budget is exceeded.}
+\label{tab:sigma_regime}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$\sigma_{\theta,\mathrm{step}}$ (rad/win) & FAB & MM & NO & FAB-MM $\Delta \pm$CI95 & paired $p$ \\
+\midrule
+$0.005$ & $0.710$ & $0.701$ & $0.703$ & $+0.009 \pm 0.007$ & $0.047$ \\
+$0.010$ & $0.706$ & $0.685$ & $0.604$ & $+0.021 \pm 0.033$ & $0.25$  \\
+\rowcolor{winshade}$0.020$ (standard) & $\mathbf{0.666}$ & $0.401$ & $0.299$ & $\mathbf{+0.265 \pm 0.084}$ & $\mathbf{4.3\times 10^{-4}}$ \\
+$0.040$ & $0.235$ & $0.146$ & $0.139$ & $+0.089 \pm 0.045$ & $6.4\times 10^{-3}$ \\
+$0.080$ & $0.161$ & $0.149$ & $0.117$ & $+0.012 \pm 0.029$ & $0.45$  \\
+\bottomrule
+\end{tabular}
+\end{table}

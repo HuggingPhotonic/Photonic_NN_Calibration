@@ -1,0 +1,1015 @@
+% Beamer presentation for:
+% "A unified physics-informed Bayesian framework for online calibration
+%  of photonic neural networks"
+% Fan Feng et al., Aston Institute of Photonic Technologies
+%
+% Compile with: pdflatex main.tex (twice for ToC)
+% Figures pulled from ../figures/.
+
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---------- Theme & colors ----------
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+\useinnertheme{rectangles}
+\useoutertheme{infolines}
+
+\definecolor{astonblue}{HTML}{0F3D6E}
+\definecolor{astonred}{HTML}{B23A2C}
+\definecolor{astongold}{HTML}{D4A017}
+\definecolor{fabblue}{HTML}{1F77B4}
+\definecolor{mmorange}{HTML}{FF7F0E}
+\definecolor{nored}{HTML}{D62728}
+\definecolor{slategray}{HTML}{4A5568}
+
+\setbeamercolor{structure}{fg=astonblue}
+\setbeamercolor{title}{fg=astonblue}
+\setbeamercolor{frametitle}{fg=white,bg=astonblue}
+\setbeamercolor{section in head/foot}{bg=astonblue,fg=white}
+\setbeamercolor{author in head/foot}{bg=astonblue!80,fg=white}
+\setbeamercolor{title in head/foot}{bg=astonblue!60,fg=white}
+\setbeamercolor{date in head/foot}{bg=astonblue!40,fg=white}
+\setbeamercolor{block title}{bg=astonblue!85,fg=white}
+\setbeamercolor{block body}{bg=astonblue!8,fg=black}
+\setbeamercolor{alerted text}{fg=astonred}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[infolines]
+\setbeamertemplate{itemize item}{\color{astonblue}\textbullet}
+\setbeamertemplate{itemize subitem}{\color{astonblue}\(\triangleright\)}
+
+% ---------- Packages ----------
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{array}
+\usepackage{multicol}
+\usepackage{adjustbox}
+
+\graphicspath{{../figures/}}
+
+% ---------- Macros ----------
+\newcommand{\zref}{z_{\mathrm{ref}}}
+\newcommand{\Sfab}{\Sigma_{\mathrm{FAB}}}
+\newcommand{\Sobs}{\Sigma_{\mathrm{obs}}}
+\newcommand{\Sdrift}{\Sigma_{\mathrm{drift}}}
+\newcommand{\sigtheta}{\sigma_\theta}
+\newcommand{\sigphi}{\sigma_\varphi}
+\newcommand{\fab}{\textcolor{fabblue}{\textbf{FAB}}}
+\newcommand{\mm}{\textcolor{mmorange}{\textbf{MM}}}
+\newcommand{\noo}{\textcolor{nored}{\textbf{NO}}}
+\newcommand{\highlight}[1]{\textcolor{astonred}{\textbf{#1}}}
+\newcommand{\headline}[1]{{\large\bfseries\color{astonblue}#1}\par\vspace{0.4em}}
+
+% Module-level "why" header used at the top of each method/result frame.
+\newcommand{\why}[3]{%
+  \begin{block}{}
+    \scriptsize
+    \textbf{\color{astonblue}Why this:}\, #1\par
+    \textbf{\color{astonblue}Prior work:}\, #2\par
+    \textbf{\color{astonblue}What we add:}\, #3\par
+  \end{block}}
+
+% ---------- Title block ----------
+\title[Photonic Bayesian Calibration]{A Unified Physics-Informed Bayesian Framework \\ for Online Calibration of Photonic Neural Networks}
+\subtitle{Closing the Lab-to-Deployment Gap}
+\author[F. Feng \textit{et al.}]{\textbf{Fan Feng}\inst{1} \and Jaroslaw E. Prilepsky\inst{1} \and Pedro Freire\inst{1} \and Sergei K. Turitsyn\inst{1}}
+\institute[Aston AiPT]{\inst{1}\,Aston Institute of Photonic Technologies (AiPT)\\Aston University, Birmingham, UK}
+\date{\today}
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+% --------- Frame 1: Title ---------
+\begin{frame}[plain]
+  \titlepage
+  \vfill
+  \begin{center}\small
+    \textit{Photonic AI is no longer about whether light can compute --- it is about whether the deployed chip still computes what we trained.}
+  \end{center}
+\end{frame}
+
+% --------- Frame 2: Outline / Reading guide ---------
+\begin{frame}{Outline and reading guide}
+  \tableofcontents
+  \vspace{0.6em}
+  \footnotesize
+  \emph{Reading guide.} Every module follows the same three-step structure:
+  \textbf{(i) the question or context} (with prior work), \textbf{(ii) how others have approached it}, and \textbf{(iii) what our framework adds}.
+\end{frame}
+
+% ============================================================
+\section{Background and motivation}
+% ============================================================
+
+% --------- Frame 3: AI's energy wall ---------
+\begin{frame}{Why photonics for AI? The data-movement wall}
+  \why
+    {Modern AI is bottlenecked by moving data, not arithmetic. Photonics offers \emph{native} matrix-multiply primitives.}
+    {Reviews framing optical compute as the next throughput / energy frontier (Shastri \emph{et al.} \textit{Nat.~Photon.}~2021; Wetzstein \emph{et al.} \textit{Nature}~2020; Bogaerts \emph{et al.} \textit{Nature}~2020).}
+    {We start from the same premise --- and ask the next question: ``\emph{is the deployed chip actually still computing what was trained?}''}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.6\textwidth}
+    \begin{itemize}\footnotesize
+      \item Neural inference is dominated by linear $y = Wx$.
+      \item Optical interference, resonance and WDM are physical primitives for $Wx$.
+      \item Promise: \emph{matrix multiplication at light-speed, fJ/MAC energies}.
+      \item Reality (this talk): the realised computation can drift away from the trained one over hours--days of operation.
+    \end{itemize}
+    \column{0.4\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.85]
+      \node[draw,rounded corners,thick,fill=astonblue!10,minimum width=3.4cm,minimum height=0.9cm] (mem) {\small Memory (DRAM)};
+      \node[draw,rounded corners,thick,fill=astonblue!10,minimum width=3.4cm,minimum height=0.9cm,below=1.4cm of mem] (alu) {\small Compute (GPU/TPU)};
+      \draw[<->,very thick,astonred] (mem.south) -- node[right]{\small\textbf{Bottleneck}} (alu.north);
+      \node[align=center,below=0.4cm of alu,font=\scriptsize] {Bandwidth $\ll$ FLOPS\\Energy dominated by transport};
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% --------- Frame 4: PNN state of the art ---------
+\begin{frame}{Photonic neural networks (PNNs): what others have shown}
+  \why
+    {Hardware demonstrations across all major architectural families exist.}
+    {Coherent nanophotonic circuits (Shen 2017); convolutional accelerators (Xu 2021); photonic tensor cores (Feldmann 2021); on-chip classifiers (Ashtiani 2022).}
+    {We treat ``can light compute?'' as \emph{settled} and pivot to deployment reliability.}
+  \begin{itemize}\small
+    \item \textbf{Shen \emph{et al.} \textit{Nat.~Photon.} 2017.} 56-mode coherent nanophotonic circuit; first deep-learning demonstration.
+    \item \textbf{Xu \emph{et al.} \textit{Nature} 2021.} 11~TOPS optical convolutional accelerator on a microcomb.
+    \item \textbf{Feldmann \emph{et al.} \textit{Nature} 2021.} Photonic tensor core with phase-change in-memory weights.
+    \item \textbf{Ashtiani \emph{et al.} \textit{Nature} 2022.} On-chip silicon-photonic classifier reading out class probabilities directly.
+  \end{itemize}
+  \vfill
+  \begin{alertblock}{}
+    \footnotesize Whether photonics \emph{can} compute is no longer the open question. Whether photonic compute is \highlight{reliable after deployment} is.
+  \end{alertblock}
+\end{frame}
+
+% --------- Frame 5: Three architectures ---------
+\begin{frame}{The three architectural families we test on}
+  \why
+    {Different optical primitives encode parameters differently --- a result that ignores this would not generalise.}
+    {Universal MZI mesh designs (Reck \textit{PRL}~1994; Clements \textit{Optica}~2016); microring weight banks (Tait \textit{IEEE JSTQE}~2016); hybrid photonic-convolutional networks (Yan~2025).}
+    {We deliberately span all three so the framework cannot quietly overfit to one device family.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.33\textwidth}
+    \centering \textbf{MZI mesh} (Clements / Reck)\\[0.3em]
+    \begin{tikzpicture}[scale=0.5]
+      \foreach \i in {0,...,4}{ \draw[thick] (0,\i) -- (5,\i); }
+      \foreach \x in {1,3}{\foreach \y in {0,2}{\fill[astonblue!30](\x,\y)rectangle(\x+1,\y+1);\draw[thick,astonblue](\x,\y)rectangle(\x+1,\y+1);}}
+      \foreach \x in {2,4}{\foreach \y in {1,3}{\fill[astonblue!30](\x-0.5,\y)rectangle(\x+0.5,\y+1);\draw[thick,astonblue](\x-0.5,\y)rectangle(\x+0.5,\y+1);}}
+    \end{tikzpicture}\\[0.2em]
+    \scriptsize Realises any unitary; $N(N{-}1)$ phases.
+
+    \column{0.33\textwidth}
+    \centering \textbf{Microring weight bank} (MRR)\\[0.3em]
+    \begin{tikzpicture}[scale=0.5]
+      \draw[thick] (0,0) -- (6,0); \draw[thick] (0,3) -- (6,3);
+      \foreach \x in {1,3,5}{\draw[thick,astonred] (\x,1.5) circle (0.55);}
+    \end{tikzpicture}\\[0.2em]
+    \scriptsize Each ring tunes one weight via resonance shift.
+
+    \column{0.33\textwidth}
+    \centering \textbf{Hybrid PIN}\\[0.3em]
+    \begin{tikzpicture}[scale=0.5]
+      \foreach \i in {0,...,3}{ \draw[thick] (0,\i) -- (3,\i); }
+      \fill[astonblue!30] (1,1) rectangle (2,2); \draw[thick,astonblue](1,1)rectangle(2,2);
+      \draw[->,thick] (3.2,1.5) -- (4,1.5);
+      \draw[thick,astonred] (4.7,1.5) circle (0.5);
+      \draw[->,thick] (5.4,1.5) -- (6,1.5);
+    \end{tikzpicture}\\[0.2em]
+    \scriptsize Convolution + nonlinearity in one device.
+  \end{columns}
+  \vspace{0.6em}
+  \begin{center}\footnotesize
+    All three encode parameters \emph{differently} but share one constraint:
+    \highlight{the deployed chip must stay close to the trained physical state.}
+  \end{center}
+\end{frame}
+
+% --------- Frame 6: Drift physics ---------
+\begin{frame}{Why deployment is hard: the physics of drift}
+  \why
+    {A trained PNN is not stored as digital numbers --- it is realised as a physical operating point that drifts.}
+    {Fabrication tolerances (Banerjee~2022); thermal cross-talk (Milanizadeh~\textit{JLT}~2019); long-time silicon drift (Cheng~2020); single-chip drift (Bandyopadhyay~\textit{Nat.~Photon.}~2024); readout noise (Mourgias~\textit{Nat.~Commun.}~2022).}
+    {We \emph{quantify} how these well-known device effects manifest as a model-level performance gap and treat them as a single inverse-inference problem.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+    \begin{itemize}\footnotesize
+      \item Successful deployment $=$ writing and \emph{maintaining} the physical state.
+      \item Drift sources operate on different timescales:
+        \begin{itemize}\scriptsize
+          \item Fabrication: static, but per-device.
+          \item Thermal cross-talk: seconds--minutes.
+          \item Slow phase drift: minutes--hours.
+          \item Aging / $1/f$: hours--days.
+        \end{itemize}
+      \item Published cumulative drift over hours: $0.01$--$0.09$~rad on silicon photonics.
+    \end{itemize}
+    \column{0.45\textwidth}
+    \centering
+    \begin{tikzpicture}[node distance=0.55cm, scale=0.85, every node/.style={transform shape}]
+      \node[draw,rounded corners,fill=astongold!25,minimum width=4cm,minimum height=0.7cm] (train) {Trained target $\zref$};
+      \node[draw,rounded corners,fill=astonred!20,minimum width=4cm,minimum height=0.7cm,below=of train] (drift) {Realised state $z_w$ (drifted)};
+      \node[draw,rounded corners,fill=astonblue!20,minimum width=4cm,minimum height=0.7cm,below=of drift] (out) {Output: \emph{wrong computation}};
+      \draw[->,thick,astonred] (train) -- node[right,font=\scriptsize]{\textbf{drift}} (drift);
+      \draw[->,thick] (drift) -- (out);
+    \end{tikzpicture}\par\vspace{0.5em}
+    \alert{The lab-to-deployment gap.}
+  \end{columns}
+\end{frame}
+
+% --------- Frame 7: What drift does to a model ---------
+\begin{frame}{What drift actually does --- a Clements example}
+  \why
+    {Translate device-level drift into a model-level statement that anyone can read.}
+    {Existing drift studies report device transfer-curve shifts (e.g.\ Milanizadeh~2019) but typically stop short of model accuracy.}
+    {We connect the two: same drift, plotted as device curves \emph{and} as classifier confusion matrices on the same axis.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+    \centering
+    \adjustbox{max height=0.55\textheight,max width=\linewidth}{%
+      \includegraphics[trim={3 16 3 16},clip]{mzi_degradation.pdf}}
+    \column{0.45\textwidth}
+    \begin{itemize}\scriptsize
+      \item Per-device transfer curves \highlight{shift} from the zero-drift reference.
+      \item Confusion matrices \highlight{lose their diagonal}.
+      \item Mean uncalibrated accuracy collapses $\sim\!98\%\!\to\!\approx\!34\%$.
+      \item Modest device drift $\to$ severe \emph{model-level} failure.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% --------- Frame 8: Universality ---------
+\begin{frame}{The gap is universal across architectures and tasks}
+  \why
+    {A single architecture / task could be a coincidence. A general framework needs a general phenomenon to address.}
+    {Most photonic-NN drift literature reports one architecture and one task at a time.}
+    {We report the same uncalibrated-vs-oracle gap across $4$ architectures and $3$ task families on the \emph{same} drift kernel and observation noise.}
+  \centering
+  \adjustbox{max height=0.45\textheight,max width=0.8\linewidth}{%
+    \includegraphics{reconstruction_degradation.pdf}}\par\vspace{0.2em}
+  \begin{itemize}\scriptsize
+    \item Reconstruction RMSE: $\times 2.3$ across MRR / Clements / Reck.
+    \item Motion generation: per-frame error $0.006 \to 0.10\!-\!0.12$.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Significance: why a unified Bayesian framework}
+% ============================================================
+
+% --------- Frame 9: Hardware-side calibration ---------
+\begin{frame}{Existing remedies (1/2) --- hardware-side calibration}
+  \why
+    {Hardware-side calibration is the most established approach in photonic deployments.}
+    {Self-configuration (Miller \textit{Photon. Res.}~2013); thermal-decoupling control (Milanizadeh \textit{JLT}~2019); programmable-circuit feedback (P\'erez-L\'opez \textit{Nat.~Commun.}~2020; Bandyopadhyay \textit{Nat.~Photon.}~2024).}
+    {We do not compete with these methods --- they are complementary; we sit at a higher abstraction level (architecture-agnostic state inference).}
+  \begin{itemize}\footnotesize
+    \item These approaches improve stability for \emph{specific} platforms via physical feedback loops.
+    \item They typically rely on dedicated sensing pathways (monitor photodiodes, on-chip phase taps) tied to a particular topology.
+    \item Strengths: real-time, low-overhead on the platform they were designed for.
+    \item \alert{Limitations:} bound to one device family; require platform-specific re-engineering when transferred.
+    \item \emph{No} general inverse-problem layer above them.
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 10: Algorithmic / output-side ---------
+\begin{frame}{Existing remedies (2/2) --- algorithmic / output correction}
+  \why
+    {The other branch makes the model itself more tolerant to hardware mismatch.}
+    {Noise-aware training (Mourgias \textit{Nat.~Commun.}~2022); dual adaptive training (Zheng \textit{Nat.~Mach.~Intell.}~2023); residual / distribution-aligned correction (Xiao~2025; Zhou~2025); fault-tolerant architecture redesign (Hamerly~2022).}
+    {We benchmark against \emph{two} concrete output correctors --- ridge and a residual MLP --- in our results section.}
+  \begin{itemize}\footnotesize
+    \item These approaches reshape the loss / output mapping so deployment errors are absorbed.
+    \item They are architecture-agnostic at the \emph{output} level $\Rightarrow$ portable.
+    \item Strengths: easy to bolt on; needs no extra hardware.
+    \item \alert{Limitations:} do not see the hidden state $z_w$; cannot \emph{revert} drift; provide no calibrated uncertainty for the underlying device.
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 11: The unsolved inverse problem ---------
+\begin{frame}{The unsolved inverse problem in both camps}
+  \why
+    {Both existing camps treat \emph{symptoms}; neither tells you which physical state has actually been realised.}
+    {Inverse-problem framing is standard in geophysics, MRI, and weather data assimilation (Stuart \textit{Acta Numerica}~2010), but new for photonic-NN deployment.}
+    {We import that discipline: every architecture's deployed state is the latent of a Bayesian inverse problem under a physics-derived prior.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.5\textwidth}
+    \begin{itemize}\footnotesize
+      \item Hidden state: thousands of phase shifters $z_w$.
+      \item Observation: $D$-dim probe response $y_w = h(z_w, x_w) + \eta_w$.
+      \item \highlight{Drift acts on $z_w$. Output correctors only see $y_w$.}
+      \item No control authority on $z_w$, no calibrated $\sigma_z$.
+    \end{itemize}
+    \column{0.5\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.8,every node/.style={transform shape}]
+      \node[draw,fill=astonblue!15,rounded corners,minimum width=4cm,minimum height=0.85cm] (z) {Hidden state $z_w$ (drift acts here)};
+      \node[draw,fill=astonblue!8,rounded corners,minimum width=4cm,minimum height=0.85cm,below=0.6cm of z] (h) {Forward map $h(z,x)$};
+      \node[draw,fill=astonblue!15,rounded corners,minimum width=4cm,minimum height=0.85cm,below=0.6cm of h] (y) {Observable output $y_w$};
+      \draw[->,thick] (z)--(h); \draw[->,thick] (h)--(y);
+      \draw[<->,very thick,astongold,dashed] (3.0,-0.4)--node[right,font=\scriptsize,text=astongold,align=left]{\textbf{output}\\\textbf{corrector}}(3.0,-2.8);
+      \draw[<->,very thick,astonred] (-3.0,-0.4)--node[left,font=\scriptsize,text=astonred,align=right]{\textbf{state}\\\textbf{inference}\\\textbf{(this work)}}(-3.0,-2.8);
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% --------- Frame 12: Why Bayesian, why physics-informed ---------
+\begin{frame}{Why Bayesian state inference --- and why physics-informed}
+  \why
+    {Calibration under sparse, noisy observations naturally calls for posterior inference, not point estimates.}
+    {Bayesian deep learning (Neal~2012; Blei~2017); Bayesian PNNs so far focused on \emph{representing} uncertainty (Sarantoglou~2022; Bruckerhoff~2025); physics-informed priors in inverse problems (Stuart~2010; Yang \textit{B-PINNs}~2021; Spitieris~2023).}
+    {We are the first to combine sequential Bayesian state estimation with a physics-derived prior \emph{for the deployed PNN itself} --- so the prior matches the actual fabrication geometry of each device.}
+  \begin{itemize}\footnotesize
+    \item A generic prior + sparse observations $\Rightarrow$ underdetermined posterior with no operational use.
+    \item A \highlight{mechanistic prior derived from the device physics} (varFDTD push-forward of fabrication tolerances) narrows the solution space to physically plausible states.
+    \item Posterior $\sigma$ is \emph{operationally} useful: it drives Fisher-information-based probe selection.
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 13: Our claim ---------
+\begin{frame}{Our claim, in one sentence}
+  \begin{block}{Main thesis}
+    \large
+    Deployment calibration of PNNs becomes \highlight{tractable, hardware-agnostic, and interpretable}
+    when posed as \highlight{sequential Bayesian inference} over the hidden photonic state
+    under a \highlight{fabrication-informed prior}.
+  \end{block}
+  \vspace{0.6em}
+  \textbf{Three concrete deliverables.}
+  \begin{enumerate}\small
+    \item One inference-and-control loop that transfers across MZI mesh, MRR bank, and hybrid PIN \highlight{without re-tuning}.
+    \item A \emph{mechanism} predicting which architectures benefit:
+          rank-restricted task gradients $\times$ block-anisotropic prior.
+    \item Quantitative recovery up to $0.92$--$0.97$ of the deployment-induced loss across $4$ architectures $\times$ $3$ task families.
+  \end{enumerate}
+\end{frame}
+
+% ============================================================
+\section{Methods}
+% ============================================================
+
+% --------- Frame 14: State-space modelling ---------
+\begin{frame}{Method module 1 --- state-space modelling of deployment}
+  \why
+    {Deployment is sequential: drift accumulates, observations arrive online, control must respond per window. A single-shot batch fit is the wrong model.}
+    {State-space modelling has been the standard for control-oriented inference for sixty years (Kalman \textit{J.~Basic Eng.}~1960). Its application to photonic deployment is new.}
+    {We adopt the state-space form so that the same code can either run with a Kalman relay (slow drift) or an iterated-EKF inner loop (large drift).}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+    \footnotesize \textbf{Generative model per window $w$}
+    \begin{align*}
+      z_{w+1} &= z_w + u_w + \xi_w, \;\; \xi_w\!\sim\!\mathcal{N}(0,\Sdrift), \\
+      y_w &= h(z_w, x_w) + \eta_w, \;\; \eta_w\!\sim\!\mathcal{N}(0,\Sobs), \\
+      z_0 &\sim \mathcal{N}(\zref, \Sfab).
+    \end{align*}
+    \footnotesize\textbf{Inference object:} posterior $q(z_w \mid y_{1:w})$.\\
+    \textbf{Output:} control update $u_w$ applied to the mesh.
+    \column{0.45\textwidth}
+    \centering
+    \adjustbox{max height=0.5\textheight,max width=\linewidth}{%
+      \includegraphics[trim={14 48 14 48},clip]{overview.pdf}}
+  \end{columns}
+\end{frame}
+
+% --------- Frame 15: Variational inference ---------
+\begin{frame}{Method module 2 --- variational inference (not MCMC)}
+  \why
+    {The inference inner loop runs once per deployment window, online. MCMC would not finish in time; we need a deterministic optimisation surrogate.}
+    {Variational inference as deterministic surrogate: Blei~\textit{JASA}~2017 (review). Reparameterisation gradients: Kingma \& Welling \textit{ICLR}~2014. Adam optimiser: Kingma \& Ba \textit{ICLR}~2015.}
+    {We use mean-field VI with a closed-form KL term and reparameterised gradients, so each window completes in a fixed step budget.}
+  \[
+    \mathcal{L}(\mu_w,\sigma_w) =
+      \mathbb{E}_{q}[\log p(y_w\mid z, x_w)] - \mathrm{KL}(q\,\|\,\pi_w^{-}),\qquad
+      q(z) = \mathcal{N}(\mu_w, \mathrm{diag}(\sigma_w^2)).
+  \]
+  \begin{itemize}\footnotesize
+    \item Reparameterisation: $z = \mu_w + \sigma_w\!\odot\!\epsilon$, $\epsilon\!\sim\!\mathcal{N}(0,I)$ --- unbiased gradient.
+    \item Convergence: $|\Delta\mathcal{L}| / |\mathcal{L}| < 10^{-3}$ over a 10-step trailing window; min/max $300$/$2000$ steps.
+    \item \emph{Same inner loop} reused across all four architectures --- only $h(\cdot)$ changes.
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 16: Why a physics-informed prior ---------
+\begin{frame}{Method module 3 --- why a physics-informed prior}
+  \why
+    {In sparse-observation Bayesian inverse problems, the prior is the \emph{shape} of the posterior on the unidentified subspace.}
+    {Stuart \textit{Acta Numerica}~2010 (Bayesian inverse-problem theory); Yang \textit{B-PINNs}~2021; Spitieris \textit{Bayesian-PINN}~2023; Linka 2022; Pensoneault 2024 --- physics-informed priors on PDE-constrained inversions.}
+    {In photonic-NN literature, prior choice has been treated as a hyperparameter. We instead derive the prior from the \emph{actual fabrication geometry} of each device class.}
+  \begin{itemize}\small
+    \item A weakly informative prior makes the 56-dim posterior collapse to local optima\\
+          $\Rightarrow$ shown directly in our identifiability experiment (Result 2).
+    \item A moment-matched isotropic prior covers the right ``size'' but the wrong shape.
+    \item A \highlight{block-anisotropic FAB prior} is the geometry the device physics actually imposes.
+    \item Fortuin \textit{ICML}~2022: ``priors in deep learning are central, not optional.''
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 17: How we build FAB ---------
+\begin{frame}{Method module 4 --- constructing the FAB prior}
+  \why
+    {The prior must be derivable from \emph{measured} fabrication tolerances, not assumed.}
+    {Standard Monte-Carlo push-forward through device-level Lumerical varFDTD / MODE eigensolver tables (Marchisio~2025 reviews digital-twin photonic simulators).}
+    {Identical recipe across architectures + a single device-class wrapping rule for circular variables.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.5\textwidth}
+    \footnotesize
+    \textbf{Recipe.}
+    \begin{enumerate}
+      \item LUT of $\theta_{\mathrm{cpl}}(g, L_c)$, $n_{\mathrm{eff}}(w,h)$ from varFDTD/MODE.
+      \item Sample geometric tolerances ($\sigma_w$, $\sigma_h$, $\sigma_{L_c}$) by Monte Carlo.
+      \item Push samples through LUT $\Rightarrow$ control-variable distribution.
+      \item Moment-match a Gaussian; wrap on $[-\pi,\pi]$ where the spread exceeds the natural support.
+    \end{enumerate}
+    \medskip
+    \textbf{Result --- block-structured $\Sfab$:}
+    \[
+      \sigtheta = 0.095\;\mathrm{rad},\quad
+      \sigphi = \pi/\sqrt{3} \approx 1.81\;\mathrm{rad}.
+    \]
+    \column{0.5\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig_c4_prior_derivation.pdf}\par\vspace{0.2em}
+    \tiny Top: MZI splitting / external phase. Bottom: MRR detuning / round-trip phase.
+  \end{columns}
+\end{frame}
+
+% --------- Frame 18: Why anisotropy is load-bearing ---------
+\begin{frame}{Method module 5 --- why anisotropy is the load-bearing piece}
+  \why
+    {Block contrast $\sigtheta \!\ll\! \sigphi$ is the mechanism that distinguishes FAB from any moment-matched isotropic prior. Without anisotropy, FAB's advantage disappears.}
+    {Photonic-NN papers historically used isotropic Gaussian priors (or none) and tuned variance numerically.}
+    {We construct three priors that share scale but differ in shape, so that any FAB advantage can be attributed to the block contrast.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \includegraphics[width=\linewidth]{fig_c4_s22_intuition.pdf}
+    \column{0.54\textwidth}
+    \footnotesize
+    \begin{itemize}
+      \item Splitting angles $\theta$: physically tight, $\sigtheta\!\approx\!0.10$.
+      \item External phases $\varphi$: nearly uniform on $[-\pi,\pi]$, $\sigphi\!\approx\!1.81$.
+      \item \fab\ keeps the contrast; \mm\ and \noo\ erase it:
+        \begin{itemize}\scriptsize
+          \item \mm: isotropic with $\sigma^2 = \mathrm{RMS}(\Sfab)$.
+          \item \noo: isotropic with $4\!\times\!\mathrm{RMS}$.
+        \end{itemize}
+      \item \emph{Every one} of $51$ seeds gives a narrower posterior under \fab\ than under \mm\ or \noo\ (right panel of figure).
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% --------- Frame 19: Posterior-to-control ---------
+\begin{frame}{Method module 6 --- posterior $\to$ control: closed-form shrinkage}
+  \why
+    {The control map must respect prior uncertainty: large variance directions should not be aggressively reverted.}
+    {Conjugate-Gaussian ridge regression for the residual displacement (textbook Bayesian linear regression).}
+    {We make the ridge weight \emph{automatic}: it inherits the FAB block anisotropy, so no per-architecture gain tuning.}
+  \begin{block}{Per-coordinate Bayesian shrinkage toward the design reference}
+    \[
+       u_w^{(j)} = W^{(j)}\bigl(\zref^{(j)} - \mu_w^{(j)}\bigr),\qquad
+       W^{(j)} = \frac{(\sigma_{\mathrm{FAB}}^{(j)})^2}{(\sigma_{\mathrm{FAB}}^{(j)})^2 + \sigma_q^2}.
+    \]
+  \end{block}
+  \begin{itemize}\footnotesize
+    \item Splitting block (tight): $W \!\approx\! 0.997$ (aggressive correction).
+    \item External-phase block (loose): $W \!\approx\! 1.000$ (essentially passed through).
+    \item Gain scheduling \emph{automatic} --- not tuned per architecture.
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 20: Across-window relay ---------
+\begin{frame}{Method module 7 --- across-window relay (Kalman predict)}
+  \why
+    {Sequential drift means the next window's prior is not the same as today's --- it must propagate forward.}
+    {The standard Kalman predict step (Kalman~1960) applied here block-wise.}
+    {Decay coefficients $\rho$ are pulled from \emph{measured} silicon-photonic correlation times, so the relay is data-anchored.}
+  \begin{block}{AR(1) photonic process model}
+    \[
+      \mu_{w+1}^{-} = \rho\,(\mu_w - \zref) + \zref, \qquad
+      \Sigma_{w+1}^{-} = \rho^{2}\Sigma_w + (1-\rho^{2})\Sdrift,
+    \]
+    block-wise: $\rho_{\mathrm{MZI}}=0.992$ (Milanizadeh 2019), $\rho_{\mathrm{NL}}=0.905$ (Cheng 2020).
+  \end{block}
+  \begin{itemize}\footnotesize
+    \item First window receives $\mathcal{N}(\zref, \Sfab)$; later windows receive the relayed predictor.
+    \item Diagonal-Gaussian structure preserved $\Rightarrow$ next-window mean-field VI remains tractable.
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 21: Iterated EKF ---------
+\begin{frame}{Method module 8 --- iterated EKF for the nonlinear regime}
+  \why
+    {Under large drift the photonic state can enter a \highlight{cos/sin-folded regime} where mean-field VI traps in local minima. Linearise once at the prior mean is too crude.}
+    {Iterated extended Kalman smoother as Hessian-free Gauss--Newton (Bell \textit{SIAM J. Optim.}~1994); modern accept/reject and damping rules (Skoglund \emph{et al.} \textit{FUSION}~2015). Cross-domain transfer to photonic deployment is new.}
+    {We replace the VI inner loop with $K_{\mathrm{GN}}$ Gauss--Newton iterations + LM damping, all matrix-free via JVP/VJP autodiff --- no explicit Jacobian assembly.}
+  \[
+    \bigl(J_k^\top \Sobs^{-1} J_k + \Sigma_w^{-,-1} + \mu_{\mathrm{LM}} I\bigr)\,\delta^{(k)}
+       = J_k^\top \Sobs^{-1}(y_w - h(z^{(k)},x_w)) - \Sigma_w^{-,-1}(z^{(k)}-\mu_w^{-}).
+  \]
+  \begin{itemize}\footnotesize
+    \item $C_{\mathrm{CG}}\!=\!15$ conjugate-gradient inner steps per outer iteration.
+    \item LM damping accept/reject: $/3$ on accept, $\times 10$ on reject $\Rightarrow$ provably bounded and monotone-descent on accepts.
+    \item Pre-registered $K_{\mathrm{GN}}\!=\!5$, $\mu_{\mathrm{LM},0}\!=\!10^{-3}$ --- supported by ablation (Result 5).
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 22: Architecture-agnostic loop ---------
+\begin{frame}{Methods summary --- the architecture-agnostic loop}
+  \centering
+  \begin{tikzpicture}[scale=1.0, every node/.style={transform shape},
+        box/.style={draw,rounded corners,minimum width=2.7cm,minimum height=0.9cm,thick},
+        arr/.style={->,thick}]
+    \node[box,fill=astonblue!10] (prior) at (0,3) {\small Physics prior $\Sfab$};
+    \node[box,fill=astonblue!15] (post)  at (4.5,3) {\small Posterior $q(z_w)$};
+    \node[box,fill=astonblue!10] (ctrl)  at (9,3) {\small Control update $u_w$};
+    \node[box,fill=astonred!15] (drift)  at (9,0.5) {\small Hardware drift $\xi_w$};
+    \node[box,fill=astonblue!8]  (relay) at (4.5,0.5){\small Kalman relay $\pi_{w+1}^{-}$};
+    \node[box,fill=astongold!20] (lik)   at (0,0.5){\small Likelihood $h(z,x)$};
+    \draw[arr] (prior) -- (post); \draw[arr] (lik) -- (post);
+    \draw[arr] (post) -- (ctrl); \draw[arr] (ctrl) -- (drift);
+    \draw[arr] (drift) -- (relay); \draw[arr] (relay) -- (prior); \draw[arr] (relay) -- (lik);
+  \end{tikzpicture}
+  \vspace{0.3em}
+  \begin{itemize}\footnotesize
+    \item \textbf{Architecture-specific:} $\dim(z)$ and the forward map $h$ only.
+    \item \textbf{Architecture-agnostic:} prior recipe, ELBO, shrinkage, relay.
+    \item Reference implementation: \texttt{ClementsCalibrator}, \texttt{ReckCalibrator},
+          \texttt{MRRBankCalibrator}, \texttt{PINHybridCalibrator} --- all sharing \texttt{fit\_window}.
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 23: Per-architecture instantiation + protocol ---------
+\begin{frame}{Per-architecture instantiation \& evaluation protocol}
+  \footnotesize
+  \begin{tabular}{p{2.5cm} p{2.5cm} p{3.5cm} p{3.5cm}}
+    \toprule
+    \textbf{Architecture} & \textbf{State $z$} & \textbf{Forward map $h(z,x)$} & \textbf{FAB prior loaded} \\
+    \midrule
+    Clements / Reck mesh ($N$ modes)
+       & $(\theta,\varphi)\!\in\!\mathbb{R}^{2N(N{-}1)}$
+       & $\lvert U_{\text{mesh}}(z)\,x\rvert^2$
+       & $\sigtheta\!=\!0.095$, $\sigphi\!=\!1.81$ \\
+    \addlinespace[0.2em]
+    MRR signed-hybrid bank
+       & per-ring $(\Delta\lambda, \varphi_{\mathrm{rt}})$
+       & cascade transmission (Yan~2025)
+       & $\sigma_{\Delta\lambda}\!=\!1.74$~nm, $\sigma_{\varphi_{\mathrm{rt}}}\!=\!0.18$ \\
+    \addlinespace[0.2em]
+    Hybrid PIN (motion)
+       & 32-mode MZI block + 1\,008-elt MRR
+       & autoregressive Yan-2018 generator with photonic block
+       & both blocks loaded \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.7em}
+  \begin{block}{Pre-registered evaluation (Holm 1979; Wilcoxon 1945; Bonferroni)}
+    \scriptsize
+    Recovery ratio $r=(\mathrm{cal}-\mathrm{drift})/(\mathrm{oracle}-\mathrm{drift})$;
+    PSNR; unitary fidelity $|\langle U_{\mathrm{cal}}, U_{\mathrm{ref}}\rangle|^2/N^2$;
+    MPJPE / FID. Statistics: paired Wilcoxon + Holm step-down $\alpha=0.05$;
+    Cohen's $d$ on paired differences.
+    Pre-registered: 51-seed identifiability run; 16-cell cross-architecture grid;
+    drift-severity / probe-pool / AR(1) sweeps; $W=50$ motion protocol;
+    $K_{\mathrm{GN}}\!\in\!\{3,5,7,10\}$ ablation.
+  \end{block}
+\end{frame}
+
+% ============================================================
+\section{Results}
+% ============================================================
+
+% --------- Frame 24: Result 1 ---------
+\begin{frame}{Result 1 --- is drift architecture-specific?}
+  \why
+    {Frame the deployment gap as a measurable, model-level signature, not anecdotal device wobble.}
+    {Prior drift studies report device-level transfer-curve shifts (Milanizadeh~2019; Cheng~2020) but rarely connect them to full-network task accuracy.}
+    {We report uncalibrated-vs-oracle gaps under the \emph{same} drift kernel and observation noise across all four architectures and three task families.}
+  \centering
+  \adjustbox{max height=0.5\textheight,max width=0.7\linewidth}{%
+    \includegraphics[trim={14 48 14 48},clip]{overview.pdf}}\\[0.2em]
+  \begin{itemize}\scriptsize
+    \item Clements classification: $98\%\!\to\!34\%$. PIN classification: below oracle.
+          Reconstruction RMSE $\times\!2.3$. Motion error $\times\!17$--$21$.
+    \item Same signature \highlight{across architectures, datasets, and tasks}\\
+          $\Rightarrow$ \alert{deployment drift is a systems-level model bottleneck, not a per-device tolerance issue}.
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 25: Result 2 setup ---------
+\begin{frame}{Result 2 --- does the FAB prior actually identify the posterior?}
+  \why
+    {Identifiability is the precondition for any task-recovery claim. We test it \emph{before} we claim performance gains.}
+    {Standard practice in Bayesian inverse problems (Stuart~2010) is to report posterior tightness, not just point-estimate accuracy.}
+    {We pre-registered three identifiability tests on a 51-seed confirmatory run, with Holm-corrected $\alpha=0.05$ across six planned cells.}
+  \begin{block}{Pre-registered tests}
+    \footnotesize
+    \begin{enumerate}
+      \item \textbf{Convergence gate:} $\geq 90\%$ of calibrations reach the VI stopping criterion within budget.
+      \item \textbf{Posterior entropy:} per-dimension entropy on the $\theta$ block ($h_\theta$, in nats).
+      \item \textbf{Posterior mean error:} RMS residual versus the ground-truth phases (in radians).
+    \end{enumerate}
+  \end{block}
+  \begin{itemize}\footnotesize
+    \item $51$ seeds $\times$ $12$ deployment windows $=\!612$ calibrations per cell.
+    \item Six planned comparisons (FAB vs MM, FAB vs NO, $\times$ 2 SNR, $\times$ 2 transition models).
+    \item All cells share probe bank, optimiser budget, seed allocation.
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 26: Result 2 evidence ---------
+\begin{frame}{Result 2 (evidence) --- the posterior really is tighter}
+  \centering
+  \adjustbox{max height=0.62\textheight,max width=0.85\linewidth}{%
+    \includegraphics{fig_c4_s22_identifiability.pdf}}
+  \begin{itemize}\scriptsize
+    \item \fab\ posterior is \highlight{tighter} (a, b) and \highlight{closer to ground truth} (c).
+    \item Convergence (d): \fab\ passes the $\geq\!90\%$ gate in all $6$ cells; \noo\ fails in $4/6$ (collapses to $12$--$15\%$ under the Kalman transition model).
+    \item Without structured prior, the 56-dim posterior often \emph{cannot settle at all}.
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 27: Result 2 effect sizes ---------
+\begin{frame}{Result 2 (cont.) --- effect sizes after Holm correction}
+  \footnotesize
+  \begin{block}{Identifiability headline numbers}
+    \begin{itemize}
+      \item Posterior entropy ($h_\theta$): \fab\ vs \mm\ $\to$ Cohen's $d = -10.1$ (high SNR), $-16.3$ (low SNR), $p<10^{-15}$.
+      \item RMS $\theta$ residual: \fab\ vs \mm\ $\to$ $d = -5.4$ to $-5.9$, $p<10^{-15}$.
+      \item All 6 of 6 planned comparisons rejected in the predicted direction.
+      \item \fab\ uses \highlight{fewer optimiser steps} ($1{,}114$ vs $1{,}324$ for \mm, $2{,}399$ for \noo) $\Rightarrow$ rules out ``extra iteration work'' alternative.
+    \end{itemize}
+  \end{block}
+  \begin{itemize}\footnotesize
+    \item FAB prior coverage on $\theta$ block $= 0.955$ --- inside the
+          pre-registered $[0.90, 0.98]$ admissibility band. \emph{Not} a tight-prior artefact.
+    \item Diagonal vs full-rank robustness reproduces the static-prior advantage and the Kalman accuracy advantage; only the diagonal-VI entropy interaction attenuates.
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 28: Result 3 setup ---------
+\begin{frame}{Result 3 --- does identifiability transfer to task recovery across architectures?}
+  \why
+    {A tight posterior on one mesh is necessary but not sufficient for the central claim of a unified framework.}
+    {Cross-architecture comparisons in PNN-calibration literature are rare --- almost every paper reports one device family.}
+    {We run a 16-cell pre-registered grid (4 architectures $\times$ 2 datasets $\times$ 2 task types) under the same loop, prior recipe and hyperparameters.}
+  \centering
+  \adjustbox{max height=0.45\textheight,max width=0.6\linewidth}{%
+    \includegraphics{section23_unified_recovery_fashion.png}}\\[0.2em]
+  \scriptsize Fashion-MNIST. Rows: Clements / Reck / MRR / PIN. Columns: classification / reconstruction.
+  \begin{itemize}\scriptsize
+    \item Recovery $r$: Clements class.\ $0.92\pm0.07$, Reck class.\ $0.97\pm0.05$, Clements recon.\ $0.95\pm0.03$.
+    \item \fab\ \highlight{beats \noo\ in 9 of 9 non-trivial cells} (Bonferroni $p<1.0\!\times\!10^{-3}$).
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 29: Mechanism ---------
+\begin{frame}{Result 3 (cont.) --- mechanism: rank $\boldsymbol{\times}$ anisotropy}
+  \why
+    {A unified framework needs a \emph{prediction} of where it works, not just where it has worked.}
+    {Cell-level mechanism analyses are not standard in PNN literature; we import the gradient-covariance / unidentified-subspace toolkit from Bayesian inverse-problem theory (Stuart~2010).}
+    {We measure the gradient covariance $G_T$ at $\zref$ for each pretrained classifier and split the cells by FAB block-anisotropy structure.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.5\textwidth}
+    \includegraphics[width=\linewidth]{section23_rank_vs_fabweak_correlation.png}
+    \column{0.5\textwidth}
+    \footnotesize
+    \begin{itemize}
+      \item All four primitives are low-rank
+            ($8/240$ Clements, $7/240$ Reck, $10/1\!,\!664$ MRR, $3/129$ PIN at 90\% energy).
+      \item \alert{Rank alone does not predict the gap.} What separates is the \highlight{block anisotropy}:
+            \begin{itemize}\scriptsize
+              \item Anisotropic-FAB cells (Clements / Reck): $\Delta = +21.6 \pm 6.9$ pp.
+              \item Isotropic-FAB cells (MRR / PIN): $\Delta = -0.7 \pm 1.3$ pp.
+            \end{itemize}
+      \item Welch $t$-test: $p = 0.007$, Cohen's $d = +4.4$.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% --------- Frame 30: Device-state recovery ---------
+\begin{frame}{Result 3 (cont.) --- do we actually recover the deployed device?}
+  \why
+    {Task accuracy could in principle improve without recovering the underlying hardware state. We must check.}
+    {Unitary-fidelity reporting is standard in quantum-information / linear-optical work but absent in PNN-calibration papers.}
+    {We compute $|\langle U_{\mathrm{cal}}, U_{\mathrm{ref}}\rangle|^2 / N^2$ on every architecture and condition.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.5\textwidth}
+    \footnotesize
+    \begin{itemize}
+      \item Random-Haar baseline: $1/N = 0.063$ ($N=16$).
+      \item Uncalibrated drifted: $0.04$ (essentially random).
+      \item Classification-driven calibration: $0.435 \pm 0.092$.
+      \item \highlight{Reconstruction-driven calibration: $0.882 \pm 0.032$.}
+      \item Welch $p = 4 \times 10^{-7}$ (recon vs class on the same FAB cell).
+    \end{itemize}
+    \column{0.5\textwidth}
+    \footnotesize
+    \begin{block}{Why so different?}
+      \begin{itemize}
+        \item Reconstruction probes carry a 784-dim channel.
+        \item Classification probes carry only 10 dims (logits).
+        \item More observable channels $\Rightarrow$ tighter posterior $\Rightarrow$ better state recovery.
+        \item The framework converts likelihood information into state-estimation gain \emph{linearly}.
+      \end{itemize}
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% --------- Frame 31: MAP ablation ---------
+\begin{frame}{Result 3 (cont.) --- the posterior $\sigma$ is load-bearing}
+  \why
+    {Reviewers will ask: ``Is this just the FAB prior + a point estimate?'' We must isolate the role of posterior uncertainty.}
+    {No prior PNN-calibration work has reported a paired Bayesian-vs-MAP ablation under matched probe budget and drift trajectory.}
+    {We keep prior, drift, controller and probe budget identical; replace adaptive (posterior-$\sigma$-driven) probe selection with a fixed pre-registered probe bank.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.5\textwidth}
+    \footnotesize
+    16-mode Clements Fashion-MNIST, $K = 46$, $n = 8$ paired drift seeds.
+    \medskip\\
+    \begin{tabular}{lcc}
+      \toprule
+      Arm & Terminal acc. & Recovery $r$\\
+      \midrule
+      Bayesian (\fab) & $66.6 \pm 6.0\%$ & $0.90$\\
+      MAP-style       & $57.1 \pm 10.9\%$ & $0.64$\\
+      \midrule
+      $\Delta$ & $+9.5\pm5.9$ pp & $+0.26$\\
+      \bottomrule
+    \end{tabular}\par\vspace{0.4em}
+    Wilcoxon $p = 3.9\!\times\!10^{-3}$, Cohen's $d = +1.62$.
+    \column{0.5\textwidth}
+    \begin{alertblock}{Take-away}
+      \footnotesize
+      The Bayesian framework is \emph{not} reducible to ``FAB prior + point estimate''.
+      The posterior \emph{uncertainty} $\sigma_w$ is what drives the per-window
+      Fisher-information probe selection that closes the last quarter of the gap.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% --------- Frame 32: vs software baselines ---------
+\begin{frame}{Result 3 (cont.) --- hidden-state inference vs output-only correctors}
+  \why
+    {Output-only correctors are the natural architecture-agnostic competitor. We must benchmark explicitly.}
+    {Ridge / linear regression over output logits, residual MLP correctors --- the implicit baselines for any ``calibration is just regression'' argument.}
+    {We benchmark FAB against \emph{both} (closed-form ridge and a residual MLP corrector) sharing drift trajectory, probe budget and pool with the FAB arm.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.6\textwidth}
+    \includegraphics[width=\linewidth]{fab_vs_residual_K_sweep.pdf}
+    \column{0.4\textwidth}
+    \footnotesize
+    \begin{block}{Result}
+      At $K\!\le\!10$: \fab\ wins by \highlight{$+17$ to $+86$ pp}\\ ($p\!<\!10^{-3}$, $d\!>\!2.5$).\\
+      Even at saturated $K=46$: $+22$ pp on Reck.
+    \end{block}
+    \tiny FAB's posterior \emph{refrains} from over-correcting on small-denominator cells (Clements MNIST) --- exactly what the rank/anisotropy mechanism predicts.
+  \end{columns}
+\end{frame}
+
+% --------- Frame 33: Drift-severity sweep ---------
+\begin{frame}{Result 4 --- robustness across drift severity}
+  \why
+    {Real deployments live across orders of magnitude in drift rate. A framework that wins only at one $\sigma$ is not useful.}
+    {Most PNN drift studies fix one $\sigma$ value and one observation noise level.}
+    {We sweep $\sigma_{\theta,\mathrm{step}}\!\in\!\{0.005, 0.010, 0.020, 0.040, 0.080\}$ and $P\!\in\!\{50,100,250,500,1000\}$ at fixed $\sigma_{\mathrm{obs}}$, $W=50$.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+    \includegraphics[width=\linewidth]{section23_stability.png}
+    \column{0.45\textwidth}
+    \footnotesize
+    \textbf{Inverted-U in $\sigma_{\theta,\mathrm{step}}$:}
+    \begin{itemize}
+      \item $\le 0.010$ rad/window: drift small, even \noo\ recovers.
+      \item Peak at $0.020$ rad/window: $\Delta = +26.5\pm8.4$ pp ($p\!=\!4.3\!\times\!10^{-4}$).
+      \item $\ge 0.040$ rad/window: drift exceeds the per-window correction budget; all priors collapse to $\approx\!16\%$.
+    \end{itemize}
+    \textbf{Probe-pool $P\!\in\![50,1000]$:}\\
+    Gap stays $+19$ to $+29$ pp; $p<10^{-3}$ everywhere\\
+    --- the FAB advantage is a \highlight{structural} property of the architecture.
+  \end{columns}
+\end{frame}
+
+% --------- Frame 34: Scale-up + AR(1) ---------
+\begin{frame}{Result 4 (cont.) --- robust to scale and to drift kernel}
+  \why
+    {Reviewers worry the result is an $N=16$ artefact, or that Brownian drift is too kind to the framework.}
+    {Industrial PNNs operate at $N\!\gtrsim\!64$; real device drift is autocorrelated, not white.}
+    {We scale to $N=25$ (5$\times$5 DCT-2D Clements) and replace Brownian increments with an AR(1) kernel at matched stationary variance.}
+  \scriptsize
+  \begin{columns}[T,onlytextwidth]
+    \column{0.5\textwidth}
+    \textbf{Scale-up to $N=25$ Clements.}
+    \begin{itemize}
+      \item Rank$_{90\%}=7/600$ --- task subspace anchored at $\sim 10$.
+      \item FAB-MM gap $\Delta = +28.2\pm7.5$ pp at $w=49$ (= $N=16$).
+      \item Late-window plateau: $\Delta=+30.7\pm4.0$ pp, \emph{strictly larger} than $N=16$ ($p=1.1\!\times\!10^{-2}$).
+      \item NO overtakes MM at $N=25$: MM \emph{over-regularises} at large mesh.
+    \end{itemize}
+    \column{0.5\textwidth}
+    \textbf{AR(1) auto-correlated drift.}
+    \begin{itemize}
+      \item Stationary variance matched to Brownian baseline.
+      \item FAB $67.1\pm5.1\%$, MM $24.3\pm11.9\%$, NO $16.1\pm5.2\%$.
+      \item Paired $\Delta_{\mathrm{FAB-MM}} = +42.8\pm7.3$ pp, $d=+3.31$.
+      \item \highlight{Auto-correlated drift \emph{enlarges} the FAB advantage.}
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% --------- Frame 35: Chip-realistic projection ---------
+\begin{frame}{Result 4 (cont.) --- where chip-realistic drift sits}
+  \why
+    {We must show that the framework's headline gap is meaningful relative to drift rates that real silicon-photonic chips actually impose.}
+    {Bandyopadhyay~2024, Milanizadeh~2019, Cheng~2020 publish minute-cadence cumulative drift measurements on silicon-photonic platforms.}
+    {We project our $\sigma$-sweep onto each published rate by log-$\sigma$ interpolation and report cal accuracy at the chip-realistic point.}
+  \scriptsize
+  \begin{tabular}{lcc}
+    \toprule
+    Source & Cumulative drift / 50 windows & Ratio to ours\\
+    \midrule
+    Bandyopadhyay 2024 (single-shot) & $0.010$ rad & $14\!\times$ less aggressive than ours\\
+    Milanizadeh 2019 (thermal-decoupling) & $0.050$ rad & $2.8\!\times$ less\\
+    Cheng 2020 (long-time silicon) & $0.092$ rad (extrap.) & $1.5\!\times$ less\\
+    \alert{Pre-registered (this work)} & $\mathbf{0.140}$ \alert{rad} & $1\times$ (stress test)\\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.4em}
+  \begin{block}{Projected FAB performance at chip-realistic rates}
+    \footnotesize
+    \begin{itemize}
+      \item Cheng rate: $\mathrm{acc}_{\mathrm{cal}} = 0.691$ (within \highlight{2 pp of oracle}); FAB-MM gap shrinks to $+11.4$ pp.
+      \item Milanizadeh rate: $\mathrm{acc}_{\mathrm{cal}} = 0.708$; FAB-MM not significant.
+    \end{itemize}
+  \end{block}
+  \footnotesize \emph{Our reported gap is therefore a stress test beyond what current chips impose.}
+\end{frame}
+
+% --------- Frame 36: Motion W=50 ---------
+\begin{frame}{Result 5 --- does the same framework handle dynamic drift?}
+  \why
+    {Static drift is the easy case. Sequential drift accumulates errors over time, with no chance to revisit earlier observations.}
+    {Sequential photonic-NN inference is normally tested only in static-drift conditions; dynamic motion-generation drift is a new test bed.}
+    {We deploy the framework on Yan-2018 autoregressive pose generation over 3 MSR-Action3D archetypes $\times$ 5 seeds, $W = 50$ deployment windows, with three pre-registered tests.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+    \includegraphics[width=\linewidth]{section25_w50_trajectory.pdf}
+    \column{0.45\textwidth}
+    \footnotesize
+    \begin{itemize}
+      \item Pre-registered tests pass at the pooled level:
+        \begin{itemize}\scriptsize
+          \item Pred-recovery $+0.383$, 95\% CI $[+0.345, +0.422]$ (PASS$_{T1}=0.30$ \checkmark).
+          \item Motion-recovery $+0.548$, CI $[+0.476, +0.625]$.
+          \item Per-action Cohen's $d$ in $[1.0, 3.4]$ --- all conventionally large.
+        \end{itemize}
+      \item \highlight{No late-window collapse}: pooled motion-recovery stays at $+0.53\pm0.03$ for $w\!\in\![5,49]$.
+      \item Cal--oracle MPJPE slope $2.5\!\times$ smaller than uncal--oracle.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% --------- Frame 37: K_GN mechanism ---------
+\begin{frame}{Result 5 (cont.) --- why $K_{\mathrm{GN}}=5$ wins (not $K_{\mathrm{GN}}=10$)}
+  \why
+    {Hyperparameter robustness matters: a recipe that wins only at one specific $K_{\mathrm{GN}}$ is brittle.}
+    {Iterated-EKF papers (Bell~1994; Skoglund~2015) discuss damping-rule choices but not the over-iteration penalty in cos/sin-folded regimes.}
+    {We sweep $K_{\mathrm{GN}}\!\in\!\{3,5,7,10\}$ at fixed $C_{\mathrm{CG}}$ and inspect probe-likelihood vs motion outcome separately.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+    \includegraphics[width=\linewidth]{section25_K_mechanism.pdf}
+    \column{0.45\textwidth}
+    \footnotesize
+    \begin{itemize}
+      \item $\{3,5,7\}$ form a flat plateau in pooled pred-recovery ($+0.39$--$+0.43$); only $K_{\mathrm{GN}}\!=\!10$ drops to $+0.35$ ($p=0.026$ vs $K=7$).
+      \item \alert{Counter-intuitive:} $K_{\mathrm{GN}}\!=\!10$ achieves \emph{better} probe-likelihood fit but \emph{worse} motion outcome.
+      \item Mechanism: in the cos/sin-folded regime ($\rho_{\mathrm{nonlin}}(\varepsilon\!=\!20)\!=\!0.68$), over-iteration trades probe-detected directions against motion-relevant ones.
+      \item LM damping prevents divergence but cannot recover the lost motion subspace.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Discussion and conclusion}
+% ============================================================
+
+% --------- Frame 38: Mechanism summary + ceiling ---------
+\begin{frame}{Discussion --- mechanism summary and information-theoretic ceiling}
+  \why
+    {What separates a paper that ``calibrates'' from one that \emph{explains} when calibration works?}
+    {Information-theoretic limits are the standard frame in inverse problems (Cram\'er--Rao bounds, Stuart 2010), but new for PNN deployment.}
+    {We compress the cross-architecture story into one decision rule and identify the ceiling explicitly.}
+  \begin{block}{When does a physics-informed prior help?}
+    \[
+      \underbrace{\mathrm{rank}_{90\%}(G_T) \ll d}_{\text{rank-restricted task gradient}}
+      \;\;\boldsymbol{\times}\;\;
+      \underbrace{\sigtheta \ll \sigphi}_{\text{block anisotropy of }\Sfab}
+      \;\Longrightarrow\;
+      \text{calibration recovers state}
+    \]
+  \end{block}
+  \begin{itemize}\footnotesize
+    \item Both ingredients required (Welch $t$ on 8 cells: $p\!=\!7\!\times\!10^{-3}$, $d=+4.4$).
+    \item Recovery ceiling is set by the task likelihood's information content, \emph{not} by the optimiser.
+    \item Two open routes beyond the ceiling: \emph{joint multi-task calibration} (more independent likelihoods on the same chip); \emph{Fisher-information probe design} (geometric prior--likelihood alignment).
+  \end{itemize}
+\end{frame}
+
+% --------- Frame 39: Conclusion + boundaries ---------
+\begin{frame}{Conclusion --- and what we explicitly do not yet handle}
+  \begin{block}{Conclusion}
+    \footnotesize
+    \begin{itemize}
+      \item Deployment calibration of PNNs $=$ \highlight{sequential Bayesian state inference} under a fabrication-informed prior.
+      \item One inference-and-control loop transfers across MZI mesh, MRR bank, and hybrid PIN, recovering $0.92$--$0.97$ of the deployment loss on Clements/Reck classification \& reconstruction.
+      \item The Bayesian advantage is structural (mechanism: rank $\times$ anisotropy), not numerical: $+17$ to $+86$ pp over output-only baselines at deployment-realistic budgets.
+    \end{itemize}
+  \end{block}
+  \begin{alertblock}{Boundaries we declare upfront}
+    \scriptsize
+    \begin{enumerate}
+      \item Drift beyond per-window correction budget ($\sigma_{\theta,\mathrm{step}}\!\geq\!0.04$): needs faster cadence / hardware loop.
+      \item Non-stationary aging ($1/f$, env.\ kicks): no minute-cadence measurement infrastructure exists yet.
+      \item Cross-platform transfer (SOI vs InP vs LNOI): math transfers, FAB numerical values must be re-derived.
+      \item Wafer-level closed loop: hardware validation campaign in preparation.
+      \item Scaling to $N\!\gtrsim\!64$: posterior-fidelity is the open question.
+    \end{enumerate}
+    \emph{Scientific frontiers, not pipeline gaps.}
+  \end{alertblock}
+  \scriptsize \textbf{The bigger picture.} Practical photonic AI depends not only on fast optical compute, but on \highlight{principled inference over the physical state} of deployed analogue hardware.
+\end{frame}
+
+% --------- Frame 40: Acknowledgments + key references ---------
+\begin{frame}{Acknowledgments \& key references}
+  \scriptsize
+  \textbf{Acknowledgments.} Aston Institute of Photonic Technologies (AiPT);
+  Aston HPC (Nandi); Ansys/Lumerical academic licence;
+  EU Horizon Europe MSCA DN ``Postdigital Plus''.
+  \medskip
+  \begin{multicols}{2}
+  \textbf{Photonic-AI hardware}\\
+  Shen \emph{et al.} \textit{Nat.~Photon.}~2017;
+  Xu \emph{et al.} \textit{Nature}~2021;
+  Feldmann \emph{et al.} \textit{Nature}~2021;
+  Ashtiani \emph{et al.} \textit{Nature}~2022;
+  Shastri \emph{et al.} \textit{Nat.~Photon.}~2021;
+  Wetzstein \emph{et al.} \textit{Nature}~2020;
+  Bogaerts \emph{et al.} \textit{Nature}~2020.
+  \medskip\\
+  \textbf{Architectures}\\
+  Reck \emph{et al.} \textit{PRL}~1994;
+  Clements \emph{et al.} \textit{Optica}~2016;
+  Tait \emph{et al.} \textit{IEEE JSTQE}~2016;
+  Yan \emph{et al.}~2025.
+  \medskip\\
+  \textbf{Drift / calibration / output correction}\\
+  Bandyopadhyay \emph{et al.} \textit{Nat.~Photon.}~2024;
+  Milanizadeh \emph{et al.} \textit{JLT}~2019;
+  Cheng \emph{et al.}~2020;
+  Banerjee \emph{et al.}~2022;
+  Mourgias \emph{et al.} \textit{Nat.~Commun.}~2022;
+  Miller \textit{Photon.~Res.}~2013;
+  P\'erez-L\'opez \emph{et al.} \textit{Nat.~Commun.}~2020;
+  Hamerly \emph{et al.}~2022;
+  Zheng \emph{et al.} \textit{Nat.~Mach.~Intell.}~2023;
+  Xiao \emph{et al.}~2025.
+
+  \columnbreak
+
+  \textbf{Bayesian framework}\\
+  Stuart \textit{Acta Num.}~2010;
+  Neal \textit{Springer}~2012;
+  Blei \emph{et al.} \textit{JASA}~2017;
+  Kingma \& Welling \textit{ICLR}~2014;
+  Kingma \& Ba \textit{ICLR}~2015;
+  Kalman \textit{J.~Basic Eng.}~1960;
+  Bell \textit{SIAM J. Optim.}~1994;
+  Skoglund \emph{et al.} \textit{FUSION}~2015.
+  \medskip\\
+  \textbf{Physics-informed Bayesian inversion}\\
+  Yang \textit{B-PINNs}~2021;
+  Spitieris~2023;
+  Linka~2022;
+  Pensoneault~2024;
+  Fortuin~\textit{ICML}~2022.
+  \medskip\\
+  \textbf{Statistics / tasks / datasets}\\
+  Holm~1979; Wilcoxon~1945; Heusel \emph{et al.} \textit{NeurIPS}~2017;
+  Yan \emph{et al.} \textit{AAAI}~2018;
+  Li \emph{et al.} \textit{CVPRW}~2010;
+  LeCun \emph{et al.} \textit{Proc.~IEEE}~1998;
+  Xiao \emph{et al.}~2017 (Fashion-MNIST);
+  Marchisio \emph{et al.}~2025 (digital-twin photonic).
+  \end{multicols}
+  \vfill
+  \begin{center}
+    \normalsize\textbf{Thank you. Questions?}\quad
+    \footnotesize\texttt{feng.f1@aston.ac.uk}
+  \end{center}
+\end{frame}
+
+\end{document}

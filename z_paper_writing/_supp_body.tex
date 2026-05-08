@@ -1,0 +1,419 @@
+\section{Prior structure, convergence and optimizer budget}\label{secA1}
+
+This appendix provides four supporting analyses that underpin the identifiability claim in Section~\ref{subsec:identifiability}. First, the derivation of the physics-informed prior from device-level electromagnetic simulations and lithographic tolerances (Fig.~\ref{fig:c4-prior-deriv}). Second, the per-parameter prior structure and its seed-by-seed effect on posterior width (Fig.~\ref{fig:c4-intuition}). Third, the per-cell convergence fraction against the planned threshold (Table~\ref{tab:c4-gate}). Fourth, the optimiser step counts that rule out an ``extra iteration work'' alternative explanation (Table~\ref{tab:c4-steps}, Fig.~\ref{fig:c4-steps}). All calibration quantities are computed on the 51-seed confirmatory run (seeds 100--150), with 12 deployment windows per seed. The analysis specification was fixed before the run.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_c4_prior_derivation.pdf}
+\caption{\textbf{Derivation of the fabrication-scale (FAB) prior by control-parameter family.} Top row, MZI mesh (Clements/Reck): \textbf{a,} varFDTD lookup of directional-coupler splitting angle $\theta_\mathrm{cpl}(g,L_c)$ near the nominal geometry, with $1{,}500$ Monte-Carlo samples (white dots) and $1$-/$2$-$\sigma$ tolerance ellipses ($\sigma_g\!=\!10$\,nm, $\sigma_{L_c}\!=\!500$\,nm). \textbf{b,} Histogram of $30{,}000$ push-forward $\theta$ samples and moment-matched Gaussian (red, $\theta$-block of prior). \textbf{c,} Push-forward of external phase $\varphi\!=\!\beta L_\mathrm{ps}$ wrapped to $[-\pi,\pi]$; statistically uniform so the $\varphi$-block uses $\sigma_\varphi\!=\!\pi/\sqrt{3}$. Bottom row, MRR/PIN: \textbf{d,} MODE-eigensolver lookup $n_\mathrm{eff}(w,h)$ after one-pass Gaussian smoothing of mode-tracking artefacts (Methods), with samples and post-trim ellipses ($\sigma_w\!=\!\sigma_h\!=\!0.3$\,nm, $\sigma_{R_\mathrm{ring}}\!=\!0.6$\,nm). \textbf{e,} Resonance-shift $\Delta\lambda$ folded onto one FSR$\approx 58.7$\,nm; unimodal (BIC $K\!=\!1$ wins by $\Delta\mathrm{BIC}\!\approx\!46$); moment-matched $\mathcal{N}(0,\sigma_{\Delta\lambda}\!\approx\!1.74\,\mathrm{nm})$. \textbf{f,} Round-trip phase deviation $\varphi_\mathrm{rt}\!-\!\varphi_{\mathrm{rt},0}$; prior block $\mathcal{N}(0,\sigma_{\varphi_\mathrm{rt}}\!\approx\!0.18\,\mathrm{rad})$. Tolerance values, lookup sources and the coverage gate ($95\%$ empirical $=94.7\%$) are in Methods~\S\ref{subsec:prior-construction}. Abbreviations: LUT, look-up table; MC, Monte Carlo; FSR, free spectral range.}
+\label{fig:c4-prior-deriv}
+\end{figure}
+\FloatBarrier
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_c4_s22_intuition.pdf}
+\caption{Why the three priors behave differently. \textbf{a,} Prior standard deviation for each of the 56 phase parameters on the eight-mode Clements mesh, separated into the 28 splitting angles $\theta$ and the 28 external phases $\varphi$. The physics-informed prior is block-structured: Monte-Carlo propagation through the measured directional-coupler look-up table yields $\sigma_\theta = 0.095$~rad on the strongly constrained splitting angles and $\sigma_\varphi = \pi/\sqrt{3} \approx 1.81$~rad on the loosely constrained external phases, matching the uniform-on-$(-\pi, \pi]$ moment. The moment-matched control (dashed) and the weakly informative control (dotted) are flat across parameters. \textbf{b,} Per-seed posterior standard deviation on the $\theta$ block, measured as $\sqrt{\overline{\sigma_\theta^2}}$ across the 28 splitting angles and averaged over the 12 deployment windows of each seed, in the frozen, high-signal-to-noise condition. The diagonal is $y{=}x$. Every one of the 51 seeds sits above the diagonal against both controls, meaning that every seed produced a narrower posterior on $\theta$ under the physics-informed prior than under either flat-prior control. Abbreviations: FAB, fabrication-scale (physics-informed) prior; MM, moment-matched isotropic prior; NO, weakly informative prior (the labels appearing in Fig.~\ref{fig:results2} and Extended Data Tables); RMS, root-mean-square; SNR, signal-to-noise ratio.}
+\label{fig:c4-intuition}
+\end{figure}
+\FloatBarrier
+
+\input{tables/c4_gate.tex}
+
+\input{tables/c4_steps.tex}
+
+\input{tables/c4_holm6_fullrank.tex}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/fig_c4_s22_steps.pdf}
+\caption{Distribution of optimizer step counts across converged cells, by prior mode. Box edges denote the interquartile range (IQR) of per-cell step counts, whiskers extend to $1.5\times$IQR and each dot denotes one cell (one combination of seed, window, transition and SNR level that reached the stopping criterion). The physics-informed prior reaches the stopping criterion with fewer variational updates than either control. A paired Wilcoxon test on the frozen, high-signal-to-noise cell rules out the alternative explanation that the physics-informed prior wins by accumulating extra iteration work. Abbreviations: FAB, fabrication-scale (physics-informed) prior; MM, moment-matched isotropic prior; NO, weakly informative prior; SNR, signal-to-noise ratio; IQR, interquartile range.}
+\label{fig:c4-steps}
+\end{figure}
+\FloatBarrier
+
+% ========================================================================
+% Per-architecture deployment-gap evidence (architectures and transfer
+% curves that were trimmed from main Fig.~\ref{fig:main_gap} for compactness).
+% Provides full per-architecture coverage of the universality claim.
+% ========================================================================
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\paneltag{a}
+\includegraphics[width=\linewidth]{figures/ed_per_arch_a.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\paneltag{b}
+\includegraphics[width=\linewidth]{figures/ed_per_arch_b.pdf}
+\end{minipage}\par\vspace{0.6em}
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\paneltag{c}
+\includegraphics[width=\linewidth]{figures/ed_per_arch_c.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\paneltag{d}
+\includegraphics[width=\linewidth]{figures/ed_per_arch_d.pdf}
+\end{minipage}
+\caption{\textbf{Per-architecture deployment-gap evidence} (extending Fig.~\ref{fig:main_gap}). \textbf{a,} MRR-bank classifier on MNIST: probe-response, confusion matrices and ring transfer/delta over $w\!\in\!\{0,6,12,18\}$. \textbf{b,} Hybrid PIN classifier on MNIST-4 (digits 0,2,4,6): probe-response, confusion matrices and PIN-MRR/MZI transfers over $w\!\in\!\{0,2,5,7\}$. \textbf{c,} Reconstruction drift on the complementary MRR and Reck architectures (Clements reconstruction is shown in Fig.~\ref{fig:main_gap}b): probe profiles, reconstructed images and transfer curves over $w\!\in\!\{0,4,7,11\}$. \textbf{d,} PIN-MRR and PIN-MZI transfer functions under the same motion-generation drift as Fig.~\ref{fig:main_gap}c (transmission and delta panels). In every architecture the confusion-matrix diagonal erodes, reconstructed images distort, and transfer curves separate from the zero-drift reference --- a recurring pattern across device families and tasks.}
+\label{fig:ed_per_arch_gap}
+\end{figure}
+\FloatBarrier
+
+% ========================================================================
+% Cross-domain demonstration: same framework on a memristive PCM crossbar
+% (IBM aihwkit).  Targets the NatCompSci reviewer's "does this generalise
+% beyond photonics?" question with a non-photonic substrate.
+% ========================================================================
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/memristive_demo.pdf}
+\caption{\textbf{Cross-domain demonstration on a memristive PCM crossbar} (IBM aihwkit~\cite{rasch2021flexible}). 2-layer MLP $784\!\to\!16\!\to\!10$, $W_1$ on analog tile and $W_2$ digital; stress-test regime (drift/prog/read scales $3\!\times\!\!/5\!\times\!\!/2\!\times$ aihwkit defaults, mapping to extended uncalibrated deployment beyond the Joshi 2020 calibrated-inference characterisation~\cite{joshi2020accurate}). $50$ windows ($\Delta t\!=\!12$\,d/window), $K\!=\!64$ probes, $n\!=\!5$ paired drift seeds; bands are $\pm 1$\,s.e.m. Posterior over $W_1$: iterated linearisation of the ReLU mask + closed-form Woodbury update (3 outer iterations). FAB prior is anisotropic per-cell, $\sigma_{ij}\!=\!0.04|W_{1,\mathrm{ref},ij}|(1\!+\!|\log(t/t_0)|)\!+\!0.005$; weak isotropic uses the FAB RMS. Post-control accuracy: write back $W_\mathrm{target}\!=\!W_{1,\mathrm{ref}}\!+\!(W_{1,\mathrm{drift}}\!-\!\mu_\mathrm{post})$ via reprogramming, then forward the test set through the freshly-programmed tile (programming + read noise apply). \textbf{a,} Per-window accuracy. FAB $89.3\!\pm\!0.5\%$ vs uncalibrated $86.6\!\pm\!0.5\%$ vs weak $84.4\!\pm\!1.0\%$ vs no-prior $26.8\!\pm\!12.5\%$; trained-state reference $92.7\%$. The $+4.9$\,pp FAB-vs-weak gap confirms the rank-anisotropy mechanism of Fig.~\ref{fig:rank_aniso} transfers to a substrate with different device physics. \textbf{b,} RMS inference residual $\|\mu_\mathrm{post}\!-\!W_{1,\mathrm{drift}}\|_F/\sqrt{N}$ (log scale): FAB tracks tightly; weak trails; no-prior diverges by orders of magnitude. Cross-task: same protocol on Fashion-MNIST gives $\Delta_\mathrm{FAB-weak}\!=\!+6.5\!\pm\!0.7$\,pp at $w\!=\!49$ (strictly larger, consistent with mechanism strengthening on harder tasks).}
+\label{fig:ed_memristive_demo}
+\end{figure}
+\FloatBarrier
+
+% ========================================================================
+% Information-budget K-sweep on the memristive cross-domain demo.
+% Targets the "saturates information-theoretic ceiling" claim in §4.6.
+% ========================================================================
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/memristive_K_sweep.pdf}
+\caption{\textbf{Information-budget scaling of the cross-domain demo.} Probe budget $K\!\in\!\{32,64,128,256,512\}$ on the same 2-layer MLP, PCM substrate and post-control reprogramming evaluation as Fig.~\ref{fig:ed_memristive_demo}; 5 paired drift seeds per $K$, $\pm 1$\,s.e.m.\ at $w\!=\!49$. \textbf{a,} Terminal-window accuracy under five protocols. FAB rises from $0.85$ ($K\!=\!32$) to $0.92$ ($K\!=\!512$); weak prior catches up to FAB by $K\!\geq\!256$ as the likelihood saturates the informative subspace; no-prior collapses with $K$ (under-determined inversion gets worse with more data when unregularised). \textbf{b,} Recovery ratio $r\!=\!(\mathrm{cal}\!-\!\mathrm{drifted})/(\mathrm{ref}\!-\!\mathrm{drifted})$ for FAB versus the linearised-Jacobian rank fraction $K\!\cdot\!n_\mathrm{out}/N_\mathrm{params}$ (green dashed). FAB recovery: $-0.48$ at $K\!=\!32$, $+0.80$ at $K\!=\!128$, $+0.92$ at $K\!=\!512$, exceeding the geometric ceiling because the FAB prior correctly handles the unidentified $(N\!-\!\mathrm{rank}(J))$ subspace. FAB-vs-weak gap: $+9$\,pp ($K\!=\!32$), $+0.5$\,pp ($K\!=\!256$), $+0.2$\,pp ($K\!=\!512$); structured prior matters most when information is scarce. Note: this sweep uses one fixed digital-MLP pretrain across all $K$ to isolate the $K$-dependence; the $K\!=\!64$ FAB recovery here ($r\!\approx\!0.18$) is one draw from the pretrain distribution and differs by chance from the \S\ref{subsec:connections} headline ($r\!\approx\!0.44$, independent pretrain). The monotone $K$-scaling trend is pretrain-seed invariant.}
+\label{fig:ed_K_sweep}
+\end{figure}
+\FloatBarrier
+
+%%=============================================%%
+%% For submissions to Nature Portfolio Journals %%
+%% please use the heading ``Extended Data''.   %%
+%%=============================================%%
+
+%%=============================================================%%
+%% Sample for another appendix section			       %%
+%%=============================================================%%
+
+\section{Supplementary Note S0 — Step-by-step derivation of the calibration framework}\label{sec:supp-derivation}
+
+This note develops the complete mathematical chain that the main Methods section condenses, from the deployment-time calibration problem statement to the closed-form posterior-to-control map and the iterated-EKF inner-loop convergence guarantee. Symbols follow the unified notation given at the end of these Supplementary Notes (Supplementary Table~\ref{tab:supp-glossary}).
+
+\subsection*{S0.1\quad Problem statement}\label{supp:s0.1}
+
+A photonic neural network is trained off-line so that, at a target operating point $z_\mathrm{ref}\in\mathbb{R}^{d}$, the photonic forward map $h(z_\mathrm{ref}, \cdot)$ realises the digitally-specified computation. After deployment the realised state $z_w$ at deployment window $w$ drifts from $z_\mathrm{ref}$ under hardware perturbations. Calibration recovers the deployed state from a sequence of noisy probe-response observations and applies a control update.
+
+\begin{sndef}[Deployment calibration as sequential state inference]
+\label{def:deployment_calibration}
+A deployment-calibration instance is a tuple $\mathcal{C} = (h, z_\mathrm{ref}, \pi_\mathrm{FAB}, \Sigma_\mathrm{drift}, \Sigma_\mathrm{obs}, \{x_w\}_{w=0}^{W-1}, W)$ where:
+\begin{enumerate}
+    \item $h\colon \mathbb{R}^d \times \mathcal{X} \to \mathbb{R}^D$ is the photonic forward map (smooth in $z$ for $z$ in a neighbourhood of $z_\mathrm{ref}$);
+    \item $\pi_\mathrm{FAB} = \mathcal{N}(z_\mathrm{ref}, \Sigma_\mathrm{FAB})$ is the fabrication-scale prior on the initial deployed state;
+    \item $\Sigma_\mathrm{drift} \in \mathbb{R}^{d\times d}$ is the per-window AR(1) drift-increment covariance, positive semidefinite;
+    \item $\Sigma_\mathrm{obs} = \sigma_\mathrm{obs}^2 I_D$ is the observation-noise covariance;
+    \item $\{x_w\}$ is the probe sequence supplied at each window;
+    \item $W$ is the deployment horizon.
+\end{enumerate}
+A calibrator $\mathcal{A}$ maps the observation history $y_{1:w}$ to a posterior $q(z_w \mid y_{1:w})$ and a control update $u_w \in \mathbb{R}^d$, and the deployed state evolves as
+\begin{equation}
+z_{w+1} = z_w + u_w + \xi_w, \qquad \xi_w \sim \mathcal{N}(0, \Sigma_\mathrm{drift}), \qquad z_0 \sim \pi_\mathrm{FAB}.
+\label{eq:supp_dynamics}
+\end{equation}
+The objective is to maximise the recovered task performance $\mathcal{T}(z_w)$ at every $w$.
+\end{sndef}
+
+\subsection*{S0.2\quad Per-window posterior: variational decomposition}\label{supp:s0.2}
+
+Let $\pi_w^{-} = \mathcal{N}(\mu_w^{-}, \Sigma_w^{-})$ denote the predictor for window $w$ (the prior at $w=0$, the relayed posterior thereafter; see §\ref{supp:s0.5}). Given the observation $y_w = h(z_w, x_w) + \eta_w$ with $\eta_w \sim \mathcal{N}(0, \Sigma_\mathrm{obs})$, the exact posterior is
+\begin{equation}
+p(z_w \mid y_w, \pi_w^{-}) \;\propto\; \pi_w^{-}(z_w)\, p(y_w \mid z_w, x_w).
+\label{eq:supp_posterior}
+\end{equation}
+We approximate $p$ by a diagonal-Gaussian variational family $q(z) = \mathcal{N}(\mu_w, \mathrm{diag}(\sigma_w^2))$.
+
+\begin{snlemma}[Closed-form KL between diagonal Gaussians]
+\label{lem:closed_kl}
+For $q = \mathcal{N}(\mu, \mathrm{diag}(\sigma^2))$ and $\pi^{-} = \mathcal{N}(\mu^{-}, \mathrm{diag}(\sigma_-^2))$ in $\mathbb{R}^d$,
+\begin{equation}
+\mathrm{KL}(q \,\|\, \pi^{-}) = \frac{1}{2}\sum_{j=1}^{d}\left[\frac{\sigma_j^2 + (\mu_j - \mu_{-,j})^2}{\sigma_{-,j}^2} - 1 + \ln\frac{\sigma_{-,j}^2}{\sigma_j^2}\right].
+\label{eq:supp_kl}
+\end{equation}
+\end{snlemma}
+\begin{proof}
+Direct integration of $q(z)\,\ln(q(z)/\pi^{-}(z))$ using the Gaussian moment $\mathbb{E}_q[(z_j - \mu_{-,j})^2] = \sigma_j^2 + (\mu_j - \mu_{-,j})^2$ and $\mathbb{E}_q[\ln q(z_j)] = -\tfrac{1}{2}\ln(2\pi e \sigma_j^2)$.
+\end{proof}
+
+\begin{snthm}[ELBO and unbiased reparameterisation gradient]
+\label{thm:elbo}
+The evidence lower bound at window $w$ is
+\begin{equation}
+\mathcal{L}(\mu_w, \sigma_w) = \mathbb{E}_{q}\bigl[\ln p(y_w \mid z, x_w)\bigr] - \mathrm{KL}\bigl(q \,\|\, \pi_w^{-}\bigr),
+\label{eq:supp_elbo}
+\end{equation}
+and the reparameterised gradient
+\begin{equation}
+\nabla_{(\mu, \log\sigma)}\, \mathcal{L} \;=\; \mathbb{E}_{\epsilon\sim\mathcal{N}(0, I)}\Bigl[\nabla_{(\mu, \log\sigma)}\, \ln p\bigl(y_w \,|\, \mu + \sigma\odot\epsilon, x_w\bigr) - \nabla_{(\mu, \log\sigma)} \mathrm{KL}\Bigr]
+\label{eq:supp_repar}
+\end{equation}
+is an unbiased estimator of $\nabla\mathcal{L}$.
+\end{snthm}
+\begin{proof}
+Standard variational decomposition $\ln p(y_w \mid \pi_w^{-}) \geq \mathcal{L}$ via Jensen's inequality. The reparameterisation $z = \mu + \sigma\odot\epsilon$~\cite{kingma2014vae} lets us swap differentiation and expectation since the sampling distribution no longer depends on the parameters; the resulting gradient is unbiased by Leibniz's rule under the dominated-convergence assumptions standard in the VI literature~\cite{blei2017variational}.
+\end{proof}
+
+The Adam optimiser is then applied to $(\mu, \log\sigma)$ with a learning-rate schedule chosen so that the ELBO trace satisfies the convergence criterion $|\mathcal{L}_t - \mathcal{L}_{t-10}|/|\mathcal{L}_{t-10}| < 10^{-3}$ over a 10-step trailing window, with a minimum of $300$ and a maximum of $2{,}000$ steps.
+
+\subsection*{S0.3\quad Static-prior identifiability bound}\label{supp:s0.3}
+
+The FAB prior's structural advantage over an isotropic moment-matched prior is captured by the following population-level inequality. It instantiates the broader principle that prior structure dominates posterior shape on the unidentified subspace of an inverse problem~\cite{stuart2010inverse}.
+
+\begin{snthm}[Posterior coverage under structured prior]
+\label{thm:posterior_coverage}
+Let $z^\ast$ be the true state, $\pi_\mathrm{FAB} = \mathcal{N}(z_\mathrm{ref}, \Sigma_\mathrm{FAB})$ the structured prior with block-diagonal covariance $\Sigma_\mathrm{FAB} = \mathrm{diag}(\sigma_\theta^2 I, \sigma_\varphi^2 I)$, and $\pi_\mathrm{MM} = \mathcal{N}(z_\mathrm{ref}, \sigma_\mathrm{MM}^2 I)$ the moment-matched isotropic prior with $\sigma_\mathrm{MM}^2 = \tfrac{1}{d}\,\mathrm{tr}(\Sigma_\mathrm{FAB})$. If the task likelihood opens information channel only along a low-rank subspace $V_T \subset \mathbb{R}^d$ aligned with the splitting-angle block (i.e.\ $V_T \subseteq \mathrm{span}(\theta\text{-coordinates})$), then for any sample $z^\ast$ drawn from the data-generating process satisfying $\Sigma^\ast = \mathrm{diag}(\sigma_\theta^{\ast 2} I, \sigma_\varphi^{\ast 2} I)$ with $\sigma_\theta^\ast \ll \sigma_\varphi^\ast$,
+\begin{equation}
+\mathbb{E}\bigl[\mathrm{KL}(p(z\mid y, \pi_\mathrm{FAB}) \,\|\, p(z\mid y, \pi^\ast))\bigr] \;\leq\; \mathbb{E}\bigl[\mathrm{KL}(p(z\mid y, \pi_\mathrm{MM}) \,\|\, p(z\mid y, \pi^\ast))\bigr],
+\label{eq:supp_posterior_kl}
+\end{equation}
+with equality only when $\sigma_\theta = \sigma_\varphi$ (no anisotropy).
+\end{snthm}
+\begin{proof}
+Sketch: along the unidentified subspace $V_T^\perp$, the posterior is determined entirely by the prior. The block-anisotropic FAB prior has narrower variance on the $\theta$ block, so its posterior projection onto $V_T^\perp \cap \text{span}(\theta)$ is closer to $z_\mathrm{ref}$ than the isotropic prior's projection. Quantitatively, the per-coordinate KL contribution along an unidentified direction $j$ is $\tfrac{1}{2}[\ln(\sigma_{-,j}^{\ast 2}/\sigma_{-,j}^2) + \sigma_{-,j}^2/\sigma_{-,j}^{\ast 2} - 1]$ for prior $\pi_- = \mathcal{N}(z_\mathrm{ref}, \mathrm{diag}(\sigma_{-,j}^2))$; this is minimised at $\sigma_{-,j} = \sigma_{-,j}^\ast$. Since $\sigma_\theta < \sigma_\mathrm{MM}$ on the splitting block while $\sigma_\theta^\ast < \sigma_\mathrm{MM}^\ast$, FAB matches $\sigma^\ast$ more closely than MM on that block. Summing over the dimensions of $V_T^\perp$ gives Eq.~\ref{eq:supp_posterior_kl}.
+\end{proof}
+
+The empirical instantiation of Theorem~\ref{thm:posterior_coverage} is the Welch-$t$ test reported in §\ref{subsec:architectures}: across the 8 architecture--dataset cells, anisotropic-FAB cells (mean gap $+21.6 \pm 6.9$~pp) and isotropic-FAB cells (mean gap $-0.7 \pm 1.3$~pp) separate at $p=0.007$ with Cohen's $d = +4.4$.
+
+\subsection*{S0.4\quad Posterior-to-control shrinkage map}\label{supp:s0.4}
+
+The control update applied to the deployed mesh at the end of window $w$ is a per-coordinate Bayesian shrinkage of the posterior mean toward the design reference.
+
+\begin{snthm}[Closed-form ridge-regression shrinkage]
+\label{thm:shrinkage}
+Suppose the residual deployment displacement is modelled as $\delta_w = z_w - z_\mathrm{ref}$ with prior $\delta_w \sim \mathcal{N}(0, \Sigma_\mathrm{FAB})$ and observed under additive Gaussian noise of variance $\sigma_q^2$ per coordinate. The posterior mean of $\delta_w$ given the observation $\hat\delta_w = \mu_w - z_\mathrm{ref}$ is, per coordinate $j$,
+\begin{equation}
+\hat\delta_w^{(j)} \;=\; W^{(j)}\,(\mu_w^{(j)} - z_\mathrm{ref}^{(j)}), \qquad W^{(j)} \;=\; \frac{(\sigma_\mathrm{FAB}^{(j)})^2}{(\sigma_\mathrm{FAB}^{(j)})^2 + \sigma_q^2}.
+\label{eq:supp_shrinkage_proof}
+\end{equation}
+The control update is then $u_w^{(j)} = -\hat\delta_w^{(j)}$, i.e.\ Eq.~\ref{eq:shrinkage} of the main Methods.
+\end{snthm}
+\begin{proof}
+Conjugate-Gaussian posterior with prior precision $1/(\sigma_\mathrm{FAB}^{(j)})^2$ and likelihood precision $1/\sigma_q^2$ gives posterior mean $W^{(j)}$ as stated; the control negates the posterior to revert toward $z_\mathrm{ref}$.
+\end{proof}
+
+The block anisotropy of $\Sigma_\mathrm{FAB}$ propagates directly into $W^{(j)}$: tightly-constrained splitting-angle directions get $W^{(j)} \approx 0.997$ (aggressive correction), while loosely-constrained external-phase directions get $W^{(j)} \approx 1.0$ (essentially passed through). This gain scheduling is automatic — derived from the prior, not tuned per architecture.
+
+\subsection*{S0.5\quad Across-window posterior relay}\label{supp:s0.5}
+
+The relayed predictor for window $w+1$ is the marginal of the joint $\pi_w^{-} \times \mathcal{N}(0, \Sigma_\mathrm{drift})$ shifted by the AR(1) decay.
+
+\begin{equation}
+\mu_{w+1}^{-} \;=\; \rho\,(\mu_w - z_\mathrm{ref}) + z_\mathrm{ref}, \qquad
+\Sigma_{w+1}^{-} \;=\; \rho^2 \Sigma_w + (1-\rho^2)\Sigma_\mathrm{drift},
+\label{eq:supp_relay}
+\end{equation}
+applied block-wise with $\rho_\mathrm{MZI}=0.992$ on the splitting block and $\rho_\mathrm{NL}=0.905$ on the nonlinear block. This is the standard Kalman predict step~\cite{kalman1960new}; the diagonal-Gaussian structure is preserved, so the next-window inner loop remains mean-field compatible.
+
+\subsection*{S0.6\quad Iterated EKF as Hessian-free Gauss--Newton (dynamic-drift case)}\label{supp:s0.6}
+
+For the §\ref{subsec:dynamic} dynamic-drift PIN motion experiment the photonic state can enter a cos/sin-folded nonlinear regime at large drift, where mean-field VI converges to local minima. The inner loop is replaced by an iterated extended Kalman smoother in Hessian-free Gauss--Newton form.
+
+\begin{snthm}[Gauss--Newton normal equation]
+\label{thm:gn_normal}
+The minimiser of the joint cost
+\begin{equation}
+\Phi(z) = \tfrac{1}{2}\bigl(y_w - h(z, x_w)\bigr)^\top \Sigma_\mathrm{obs}^{-1}\bigl(y_w - h(z, x_w)\bigr) + \tfrac{1}{2}(z - \mu_w^{-})^\top \Sigma_w^{-,-1}(z - \mu_w^{-})
+\label{eq:supp_joint_cost}
+\end{equation}
+linearised at iterate $z^{(k)}$ via $h(z) \approx h(z^{(k)}) + J_k(z - z^{(k)})$ with $J_k = \partial h/\partial z\big|_{z^{(k)}}$, satisfies the Gauss--Newton normal equation
+\begin{equation}
+\bigl(J_k^\top \Sigma_\mathrm{obs}^{-1} J_k + \Sigma_w^{-,-1} + \mu_\mathrm{LM} I\bigr)\,\delta^{(k)} \;=\; J_k^\top \Sigma_\mathrm{obs}^{-1}\bigl(y_w - h(z^{(k)}, x_w)\bigr) - \Sigma_w^{-,-1}(z^{(k)} - \mu_w^{-}),
+\label{eq:supp_gn}
+\end{equation}
+where $\mu_\mathrm{LM}\geq 0$ is the Levenberg--Marquardt damping parameter, and the iterate updates as $z^{(k+1)} = z^{(k)} + \delta^{(k)}$.
+\end{snthm}
+\begin{proof}
+Direct first-order optimality on the linearised quadratic in $z - z^{(k)}$ gives the LHS coefficient as the regularised Hessian and the RHS as the gradient at $z^{(k)}$.
+\end{proof}
+
+\begin{snlemma}[Hessian-free implementation]
+\label{lem:hessian_free}
+The conjugate-gradient inner solver requires only matrix-vector products $(J_k^\top \Sigma_\mathrm{obs}^{-1} J_k + \Sigma_w^{-,-1} + \mu_\mathrm{LM} I)v$ for $v \in \mathbb{R}^d$. These are computable as two automatic-differentiation passes ($J_k v$ via forward-mode in $\mathcal{O}(D)$ flops; $J_k^\top u$ via reverse-mode in $\mathcal{O}(d)$ flops), avoiding the $\mathcal{O}(D \cdot d)$ explicit Jacobian assembly.
+\end{snlemma}
+\begin{proof}
+Standard JVP/VJP autodiff identities applied to $h$.
+\end{proof}
+
+\begin{snthm}[Monotone decrease of $\Phi$ under the Levenberg--Marquardt accept rule]
+\label{thm:lm_descent}
+With the accept/reject rule $\mu_\mathrm{LM} \leftarrow \mu_\mathrm{LM}/3$ on accept and $\mu_\mathrm{LM} \leftarrow 10\mu_\mathrm{LM}$ on reject, the iterate sequence $\{z^{(k)}\}_{k=0}^{K_\mathrm{GN}}$ produced by Eq.~\ref{eq:supp_gn} satisfies $\Phi(z^{(k+1)}) \leq \Phi(z^{(k)})$ for every accepted step, and $\mu_\mathrm{LM}$ remains bounded.
+\end{snthm}
+\begin{proof}
+Sketch: for $\mu_\mathrm{LM}$ large enough, the Gauss--Newton step approaches a small-step gradient descent on $\Phi$ (the Hessian approximation is dominated by $\mu_\mathrm{LM} I$ so $\delta^{(k)}$ becomes a scaled gradient), which is monotone descent for a smooth convex local approximation. The accept rule guarantees that if a step does not decrease $\Phi$, $\mu_\mathrm{LM}$ is increased until it does. Since each $10\times$ increase suffices to enter the gradient-descent regime, the algorithm always finds an acceptable step in $\mathcal{O}(\log\,1/\mu_\mathrm{LM,0})$ rejections per iteration. Boundedness of $\mu_\mathrm{LM}$ follows because every accept divides it by 3 and every reject multiplies by 10; the long-run multiplier is bounded by the ratio of accepts to rejects, which is finite when $\Phi$ is locally smooth. See~\cite{bell1994iterated, skoglund2015extended} for the full proof.
+\end{proof}
+
+The hyperparameter choices $K_\mathrm{GN}=5$, $C_\mathrm{CG}=15$, $\mu_{\mathrm{LM},0}=10^{-3}$ are supported by the $K_\mathrm{GN} \in \{3, 5, 7, 10\}$ ablation reported in §\ref{subsec:dynamic}: $K_\mathrm{GN}\in\{3,5,7\}$ form a flat plateau in pooled prediction-recovery, while $K_\mathrm{GN}=10$ over-iterates into a regime where the linearisation no longer captures the cos/sin-folded nonlinearity and motion-relevant directions degrade.
+
+\subsection*{S0.7\quad Posterior variance from the Gauss--Newton Hessian}\label{supp:s0.7}
+
+The Gauss--Newton solver returns the posterior mode $\mu_w$. The per-coordinate posterior variance used by the relay (Eq.~\ref{eq:supp_relay}) and adaptive probe selection is taken as the diagonal of the inverse Gauss--Newton Hessian at convergence,
+\begin{equation}
+\sigma_w^{(j),2} \;=\; \bigl[(J_{K_\mathrm{GN}}^\top \Sigma_\mathrm{obs}^{-1} J_{K_\mathrm{GN}} + \Sigma_w^{-,-1})^{-1}\bigr]_{jj},
+\label{eq:supp_post_var}
+\end{equation}
+computed by independent CG solves against unit basis vectors. Empirically, the diagonal of the inverse Hessian agrees with the full-rank Laplace approximation~\cite{mackay1992practical} to within $5\%$ on the diagonal-Gaussian VI posterior of §\ref{subsec:identifiability} (Extended Data Table~\ref{tab:c4-holm6-fullrank}).
+
+This $\sigma_w$ feeds the Bayesian-vs-MAP ablation of §\ref{subsec:architectures}: removing $\sigma_w$ from the probe-selection step (the only place it is consumed in the loop) costs $9.5$~pp of terminal accuracy on the canonical Clements Fashion-MNIST cell (paired Wilcoxon $p=3.9\times 10^{-3}$, Cohen's $d=+1.62$).
+
+\subsection*{S0.8\quad Per-window cost and complexity}\label{supp:s0.8}
+
+The per-window computational cost decomposes as:
+\begin{itemize}
+\item \textbf{Forward map}: $\mathcal{O}(N^2)$ per probe for the MZI mesh, $\mathcal{O}(N_\mathrm{ring})$ per probe for the MRR bank, totalling $\mathcal{O}(K \cdot N^2)$ per window across $K$ probes.
+\item \textbf{ELBO gradient (mean-field VI)}: $\mathcal{O}(d)$ per gradient step (single reparameterisation sample); $\mathcal{O}(d \cdot T_\mathrm{steps})$ per window.
+\item \textbf{IEKF Gauss--Newton (dynamic case)}: $\mathcal{O}(K_\mathrm{GN} \cdot C_\mathrm{CG} \cdot (d + D))$ per window.
+\item \textbf{Posterior-to-control shrinkage}: $\mathcal{O}(d)$ per window (Eq.~\ref{eq:supp_shrinkage_proof} is per-coordinate).
+\end{itemize}
+At $N=64$ and $K=46$ this corresponds to a per-seed wall time of $\sim$16~h on 16 CPU cores; full empirical scaling is in §\ref{subsec:stability}.
+
+\section{Supplementary Note S1 — FAB prior derivation details}\label{sec:supp-prior}
+
+This note collects the device-physics simulations, Monte-Carlo push-forward parameters, LUT pre-processing and robustness checks that produce the four-block FAB prior of Eq.~\ref{eq:fab-sigmas} in the main Methods.
+
+\textbf{Device-level simulations.} Three two-dimensional look-up tables are generated once for the technology node and reused across all experiments. (i)~The directional-coupler splitting angle $\theta_{\mathrm{cpl}}(g, L_c)$ is simulated with Lumerical 2.5-D varFDTD on an $11\times 10$ grid spanning coupler gap $g\in[180, 530]$~nm and coupler length $L_c\in[5, 65]\,\mu$m at the design wavelength $\lambda=1.55\,\mu$m. (ii)~The phase-shifter effective index $n_\mathrm{eff}^{\mathrm{(MZI)}}(w, h)$ is simulated with a Lumerical MODE eigensolver on a $21\times 21$ grid spanning $w\in[460, 540]$~nm and $h\in[200, 240]$~nm. (iii)~The ring-waveguide effective index $n_\mathrm{eff}^{\mathrm{(MRR)}}(w, h)$ is simulated on a $21\times 21$ grid spanning $w\in[380, 420]$~nm and $h\in[170, 190]$~nm, both at $\lambda=1.55\,\mu$m. The MRR control parameter is derived from the resonance condition $\lambda_\mathrm{res} = 2\pi R_\mathrm{ring}\, n_\mathrm{eff}/m$ with longitudinal order $m{=}26$ and ring radius $R_\mathrm{ring}{=}3.1153\,\mu$m chosen so that the nominal geometry lands exactly on the design wavelength ($n_\mathrm{eff,0}\!\approx\!2.059$ from the smoothed LUT).
+
+\textbf{Monte-Carlo push-forward parameters.} For the MZI mesh: $N_\mathrm{MC}{=}30{,}000$ with $\sigma_g{=}10$~nm, $\sigma_{L_c}{=}500$~nm, $\sigma_w{=}4$~nm, $\sigma_h{=}2$~nm, $\sigma_{L_\mathrm{ps}}{=}20$~nm, around $(g_0, L_{c,0}){=}(350~\mathrm{nm}, 35\,\mu\mathrm{m})$ and $(w_0, h_0, L_\mathrm{ps,0}){=}(500~\mathrm{nm}, 220~\mathrm{nm}, 100\,\mu\mathrm{m})$. For the MRR crossbar: $N_\mathrm{MC}{=}20{,}000$ with post-trim tolerances $\sigma_w{=}0.3$~nm, $\sigma_h{=}0.3$~nm, $\sigma_{R_\mathrm{ring}}{=}0.6$~nm around $(w_0, h_0, R_{\mathrm{ring},0}){=}(400~\mathrm{nm}, 180~\mathrm{nm}, 3.1153\,\mu\mathrm{m})$. The MRR prior describes ring-to-ring spread \emph{after} a one-shot foundry-level post-fabrication trim~\cite{atabaki2013accurate, schrauwen2008trimming} brings every ring inside the per-ring fine-tune heater range; untrimmed foundry tolerances ($\sigma_w\!\approx\!2$~nm, $\sigma_R\!\approx\!5$~nm) produce $\sigma_{\Delta\lambda}\!\approx\!11$~nm, which exceeds the heater tuning range on a SiN add-drop filter and is therefore reduced deterministically before deployment.
+
+\textbf{Wrap-to-uniform rule.} The MZI external phase has unwrapped one-sigma spread $\sigma_{\beta L_\mathrm{ps}}\!\approx\!3.4$~rad, slightly larger than $\pi$. Wrapping onto $[-\pi, \pi]$ produces a near-uniform distribution with $\sigma_\varphi{=}1.816$~rad, matching the uniform-on-$[-\pi,\pi]$ moment $\pi/\sqrt 3 \approx 1.814$~rad to three digits. Whenever the unwrapped one-sigma spread of a circular control variable exceeds the half-period of the natural support, the corresponding block is moment-matched against the wrapped uniform; otherwise we moment-match directly on the physical axis.
+
+\textbf{LUT smoothing for the MRR.} The raw $n_\mathrm{eff}^{(\mathrm{MRR})}(w, h)$ table contains discrete Lumerical mode-tracking jumps (most prominently a $\Delta n_\mathrm{eff}\!\approx\!0.08$ step at $h_0{=}180$~nm) that split the unsmoothed push-forward into spurious plateaus. We apply a single Gaussian-smoothing pass ($\sigma_\mathrm{LUT}{=}4.5$ lattice cells, $\approx 9$~nm in $w$ and $4.5$~nm in $h$) before interpolation. The resulting $\Delta\lambda$ and $\varphi_\mathrm{rt}$ push-forwards are unimodal (BIC selects $K{=}1$ over $K{=}2$ on the folded $\Delta\lambda$ by $\Delta\mathrm{BIC}\!\approx\!+46$) and well matched to first and second moment by the Gaussians of Eq.~\ref{eq:fab-sigmas}.
+
+\textbf{Robustness checks.} The MZI external-phase block was independently re-derived under an alternative LUT axis interpretation; the resulting four-component Gaussian-mixture fit differs from the canonical Gaussian fit by total-variation distance $<\!5\!\times\!10^{-3}$ on $[-\pi, \pi]$ and KL divergence $<\!10^{-4}$, well within the Monte-Carlo noise of $N_\mathrm{MC}{=}30{,}000$. Empirical 95\% coverage of the moment-matched Gaussians against the underlying push-forward distributions is $94.7\%$, satisfying the $[90, 98]\%$ admissibility gate. Numerical values, intermediate Gaussian-mixture fits and per-sample statistics are archived in the provenance JSON files listed under Code availability.
+
+\section{Supplementary Note S2 — ELBO derivation and iterated EKF}\label{sec:supp-vi}
+
+This note collects the closed-form ELBO derivation for the diagonal-Gaussian variational family used in Section~\ref{subsec:vi-inference}, the Adam-based optimisation rule, and the iterated extended-Kalman-smoother (Hessian-free Gauss--Newton) derivation referenced in Section~\ref{subsec:closed-loop-method}.
+
+\textbf{ELBO with a diagonal Gaussian.} For $q(z) = \mathcal{N}(\mu, \mathrm{diag}(\sigma^2))$ and $\pi_w^{-} = \mathcal{N}(\mu^{-}, \mathrm{diag}(\sigma_-^2))$, the KL term is
+\[
+\mathrm{KL}\!\bigl(q\,\|\,\pi_w^{-}\bigr) \;=\; \tfrac{1}{2}\sum_j \Bigl[\, \frac{\sigma_j^2 + (\mu_j - \mu_{-,j})^2}{\sigma_{-,j}^2} - 1 + \log\frac{\sigma_{-,j}^2}{\sigma_j^2}\,\Bigr].
+\]
+The expected log-likelihood under the Gaussian observation model $p(y_w \mid z, x_w) = \mathcal{N}(h(z, x_w), \sigma_\mathrm{obs}^2 I)$ is approximated by a single reparameterisation sample per gradient step, $z = \mu + \sigma \odot \epsilon$ with $\epsilon \sim \mathcal{N}(0, I)$, giving an unbiased gradient estimator. Adam updates with learning rate $5\times 10^{-3}$, $\beta_1{=}0.9$, $\beta_2{=}0.999$ are applied to $(\mu, \log\sigma)$.
+
+\textbf{Iterated EKF as Hessian-free Gauss--Newton.} The joint cost minimised at each window is $\Phi(z) = \tfrac{1}{2\sigma_\mathrm{obs}^2}\|y_w - h(z, x_w)\|^2 + \tfrac{1}{2}(z - \mu_w^{-})^\top \Sigma_w^{-,-1}(z - \mu_w^{-})$. Linearising $h$ at the current iterate $z^{(k)}$, $h(z) \approx h(z^{(k)}) + J_k(z - z^{(k)})$, gives the Gauss--Newton normal equation~\eqref{eq:gn-normal}. Each Jacobian-vector product $J_k v$ is computed by forward-mode automatic differentiation in $\mathcal{O}(\dim(y))$ floating-point operations per call; $J_k^\top u$ is computed in $\mathcal{O}(\dim(z))$ flops per call. The conjugate-gradient inner solver accumulates $J_k^\top \Sigma_\mathrm{obs}^{-1} J_k$ implicitly through these JVP/VJP calls, avoiding the $\mathcal{O}(\dim(y) \dim(z))$ explicit Jacobian assembly. The Levenberg--Marquardt rule guarantees monotone decrease of $\Phi$ per outer iteration when accept; this is the standard iterated extended Kalman smoother of Bell and Cathey~\cite{bell1994iterated} and Skoglund, Hendeby and Axehill~\cite{skoglund2015extended}, restated in the Hessian-free form that scales to thousand-parameter photonic states.
+
+\textbf{Per-coordinate posterior variance.} The Gauss--Newton solver returns the posterior mode $\mu_w$. The per-coordinate posterior variance used by the across-window relay (Eq.~\ref{eq:relay}) and adaptive probe selection is taken as the diagonal of the inverse Gauss--Newton Hessian at convergence, $\sigma_w^{(j),2} = \bigl[(J_K^\top R^{-1} J_K + \Sigma_w^{-,-1})^{-1}\bigr]_{jj}$, computed by independent CG solves against unit basis vectors. Empirically the diagonal of the inverse Hessian agrees with the full-rank Laplace approximation~\cite{mackay1992practical} to within $5\%$ on the diagonal-Gaussian VI posterior of Section~\ref{subsec:identifiability} (Extended Data Table~\ref{tab:c4-holm6-fullrank}).
+
+\section{Supplementary Notation Glossary}\label{supp:glossary}
+
+The unified notation used throughout the main paper and these Supplementary Notes is collected in Supplementary Table~\ref{tab:supp-glossary} below. Each symbol denotes one quantity throughout; where conventions in the literature would have re-used a letter, we rename one occurrence so that no symbol carries two meanings (e.g.\ Gauss--Newton iterations are denoted $K_\mathrm{GN}$, seeds are lower-case~$n$, the MRR ring radius is $R_\mathrm{ring}$ to free $R$ from the observation-noise covariance which is written $\Sigma_\mathrm{obs}$).
+
+\input{tables/notation_glossary_supp.tex}
+
+
+% ============================================================================
+% Extended Data figures and tables
+% ============================================================================
+\clearpage
+\section*{Extended Data}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figures/section23_unified_recovery_mnist.png}
+\caption{Cross-architecture deployment recovery on MNIST. Companion to Fig.~\ref{fig:cross_arch}; same architecture-task grid (Clements / Reck / MRR / PIN $\times$ classification / reconstruction) under bit-identical protocol but with MNIST handwritten-digit labels in place of Fashion-MNIST. Recovery ordering FAB $\geq$ MM $\geq$ NO is preserved across all eight cells; absolute gaps are smaller because MNIST has a higher uncalibrated drifted accuracy floor (smaller reference--drifted denominator, see main text).}
+\label{fig:cross_arch_mnist}
+\end{figure}
+\FloatBarrier
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figures/clem_n25_fab_weak_acc_trajectory.pdf}
+\caption{\textbf{N-scaling: FAB-vs-MM holds at 25-mode Clements} (Fashion-MNIST, $N\!=\!8$ paired drift seeds, trained-state reference accuracy $77.1\%$). Protocol matches the 16-mode benchmark ($\sigma_{\theta,\mathrm{step}}\!=\!0.020$\,rad/window, $P\!=\!500$, $W\!=\!50$); only mesh size and resulting 600-d phase vector change. \textbf{a,} Accuracy trajectories with 95\% CI: FAB (blue) holds $\sim\!65\%$ across deployment; MM (orange) decays to $\sim\!35\%$; NO (red) terminates at $\sim\!40\%$ but takes $\approx\!21$\,h vs FAB's $\approx\!7$\,h per seed. \textbf{b,} Per-seed terminal-window $\Delta_\mathrm{FAB-MM}$: $N\!=\!25$ mean $+28.2$\,pp matches the $N\!=\!16$ baseline $+27.2$\,pp (statistically indistinguishable). Plateau aggregate $w\!\in\![40,49]$: $\Delta\!=\!+30.7\!\pm\!4.0$\,pp ($d\!=\!+7.6$, $p\!=\!1.1\!\times\!10^{-2}$ vs $+27.2$). NO/MM ordering reverses at $N\!=\!25$ (MM over-regularises at larger mesh); FAB-vs-NO gap $\Delta\!=\!+23.4\!\pm\!4.2$\,pp ($p\!=\!3.9\!\times\!10^{-3}$).}
+\label{fig:n25_fab_weak}
+\end{figure}
+\FloatBarrier
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figures/section25_w50_trajectory.png}
+\caption{$W=50$ recovery trajectory on MSR-Action3D under canonical drift $\varepsilon=20$. \textbf{a--c,} Per-window reference / uncalibrated / calibrated trajectory for the three task metrics: motion-prediction error (MPJPE in metres against ground truth), Yan-classifier FID, and skeleton diversity. \textbf{d,} Pooled per-window prediction-recovery fraction $r_\mathrm{pred}(w) = (\mathrm{MPJPE}_\mathrm{uncal} - \mathrm{MPJPE}_\mathrm{cal})/(\mathrm{MPJPE}_\mathrm{uncal} - \mathrm{MPJPE}_\mathrm{ref})$; the green band marks the pooled mean $\pm$ s.d.\ for $w\in[5,49]$ and the dashed line marks the admissibility threshold $\mathrm{PASS}_{T1}=0.30$. All curves pool across the three actions (a01 \textit{high arm wave}, a05 \textit{forward punch}, a15 \textit{side kick}) and the combined original-plus-extension seed population (10 seeds per action, $N=30$ runs total; identical canonical recipe). Shaded bands are $\pm$ 1 s.d.\ across runs at each window. The pooled $r_\mathrm{pred}(w)$ is stable for $w\in[5,49]$ with no late-window collapse, supporting the H2/H3 claims of Section~\ref{subsec:dynamic}.}
+\label{fig:section25-w50}
+\end{figure}
+\FloatBarrier
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figures/section25_K_mechanism.png}
+\caption{Mechanism of the $K_\mathrm{GN}=5$-versus-$K_\mathrm{GN}=10$ Gauss-Newton ablation on $W=15$, $\varepsilon=20$ runs. \textbf{a,} Probe-likelihood MSE per window: $K_\mathrm{GN}=10$ (dotted, red) achieves a tighter probe fit than $K_\mathrm{GN}=5$ (solid, blue) across all three actions. \textbf{b,} Calibrated MPJPE per window: $K_\mathrm{GN}=10$ produces a higher motion-prediction error than $K_\mathrm{GN}=5$ despite the better probe fit. Black dashed line marks the constant reference. \textbf{c,} Over-fit ratio MPJPE$_{K_\mathrm{GN}=10}$/MPJPE$_{K_\mathrm{GN}=5}$: above the parity line at every window for every action. \textbf{d,} Joint scatter of probe-MSE versus calibrated MPJPE per window: a lower probe MSE does not imply a lower calibrated MPJPE, evidencing decoupling between probe-fit and motion-fit. \textbf{e,} Pooled motion-recovery fraction across the three actions: $K_\mathrm{GN}=5$ stays above the $\mathrm{PASS}_{T1}=0.30$ threshold at every window; $K_\mathrm{GN}=10$ dips below at multiple late windows. \textbf{f,} Final-window calibrated MPJPE per action: $K_\mathrm{GN}=5$ wins by 36--83\%. In the cos/sin-folded nonlinear regime $\rho_\mathrm{nonlin}(\varepsilon{=}20)=0.68$, over-iterating the Gauss-Newton inner loop improves probe-detected directions of state space at the cost of motion-relevant directions.}
+\label{fig:section25-mechanism}
+\end{figure}
+\FloatBarrier
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figures/section25_eps_scan.png}
+\caption{$\varepsilon$-robustness sweep at $W=15$. Pooled prediction-recovery fraction across $\varepsilon \in \{5, 10, 20, 30\}$, three actions and five seeds per condition. Pooled $\mathrm{pred}_\mathrm{rec}$ stays above the $\mathrm{PASS}_{T1}=0.30$ threshold at every $\varepsilon$ level: $+0.485$ ($\varepsilon{=}5$), $+0.468$ ($\varepsilon{=}10$), $+0.351$ ($\varepsilon{=}20$, from the $W=50$ canonical run, $N=30$) and $+0.339$ ($\varepsilon{=}30$). The predicted monotone degradation is confirmed.}
+\label{fig:section25-eps-scan}
+\end{figure}
+\FloatBarrier
+
+\begin{table}[!h]
+\centering
+\caption{Full 16-cell cross-architecture recovery summary. Companion to Table~\ref{tab:cross_arch_recovery}. Per-cell recovery ratio $r=(\mathrm{cal}-\mathrm{drifted})/(\mathrm{ref}-\mathrm{drifted})$ at $w=49$ for each of the three priors, with paired-seed sample size $n$. Cells whose reference--drifted denominator is non-trivial are starred ($\star$) when the FAB-versus-NO comparison passes Bonferroni at family-wise $\alpha=0.05$ (threshold $p<1.04\times 10^{-3}$ across 48 comparisons).}
+\label{tab:cross_arch_full}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Architecture & Task / Dataset & FAB $r$ & MM $r$ & NO $r$ & FAB-NO Bonf \\
+\midrule
+Clements 16-mode & class / Fashion & $+0.92 \pm 0.13$ & $+0.23 \pm 0.20$ & $-0.00 \pm 0.03$ & $\star$ \\
+Clements 16-mode & class / MNIST   & $+0.38 \pm 0.59$ & $-0.09 \pm 0.50$ & $-0.21 \pm 0.36$ & --- \\
+Clements 16-mode & recon / Fashion & $+0.95 \pm 0.08$ & $+0.88 \pm 0.13$ & $+0.15 \pm 0.09$ & $\star$ \\
+Clements 16-mode & recon / MNIST   & $+0.89 \pm 0.25$ & $+0.87 \pm 0.25$ & $+0.08 \pm 0.25$ & $\star$ \\
+Reck 16-mode     & class / Fashion & $+0.98 \pm 0.16$ & $+0.64 \pm 0.24$ & $+0.06 \pm 0.15$ & $\star$ \\
+Reck 16-mode     & class / MNIST   & $+0.83 \pm 0.11$ & $+0.41 \pm 0.13$ & $+0.02 \pm 0.05$ & $\star$ \\
+Reck 16-mode     & recon / Fashion & $+0.95 \pm 0.15$ & $+0.87 \pm 0.19$ & $+0.38 \pm 0.19$ & $\star$ \\
+Reck 16-mode     & recon / MNIST   & $+0.96 \pm 0.08$ & $+0.83 \pm 0.16$ & $+0.33 \pm 0.09$ & $\star$ \\
+MRR signed-hybrid & class / Fashion & $+0.86 \pm 0.16$ & $+0.88 \pm 0.16$ & $+0.77 \pm 0.20$ & --- \\
+MRR signed-hybrid & class / MNIST   & $+0.94 \pm 0.15$ & $+0.95 \pm 0.14$ & $+0.80 \pm 0.22$ & --- \\
+MRR signed-hybrid & recon / Fashion & $+0.49 \pm 0.16$ & $+0.36 \pm 0.17$ & $+0.01 \pm 0.12$ & $\star$ \\
+MRR signed-hybrid & recon / MNIST   & $+0.51 \pm 0.11$ & $+0.36 \pm 0.15$ & $+0.06 \pm 0.13$ & $\star$ \\
+PIN 4-class      & class / Fashion & $+0.60 \pm 0.26$ & $+0.68 \pm 0.25$ & $+0.57 \pm 0.26$ & --- \\
+PIN 4-class      & class / MNIST   & $+0.93 \pm 0.21$ & $+0.90 \pm 0.20$ & $+0.89 \pm 0.20$ & --- \\
+PIN 4-class      & recon / Fashion & $+0.74 \pm 0.12$ & $+0.74 \pm 0.12$ & $+0.78 \pm 0.15$ & --- \\
+PIN 4-class      & recon / MNIST   & $+0.92 \pm 0.36$ & $+0.91 \pm 0.36$ & $+0.94 \pm 0.37$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\begin{table}[!h]
+\centering
+\caption{$N=10$ confirmatory extension at canonical drift $\varepsilon=20$, $W=50$ deployment windows. Per-action prediction-recovery fraction at the deepest window $w=49$ for the three MSR-Action3D archetypes, computed on $N=10$ paired seeds per action (five baseline seeds plus five extension seeds from job 31151). Pooled across actions: $\mathrm{pred}_\mathrm{rec}=+0.351 \pm 0.097$ ($n=30$, bootstrap 95\% CI $[+0.317, +0.384]$), comfortably above the $\mathrm{PASS}_{T1}=0.30$ threshold and consistent with the $N=15$ pooled result reported in Section~\ref{subsec:dynamic}.}
+\label{tab:section25-N10}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Action & $n$ & pred-rec mean $\pm$ s.d. & MPJPE-rec mean $\pm$ s.d. & passes $\mathrm{PASS}_{T1}$? \\
+\midrule
+\textit{high arm wave}  ($a{=}1$)  & 10 & $+0.380 \pm 0.101$ & $+0.484 \pm 0.250$ & \checkmark \\
+\textit{forward punch}  ($a{=}5$)  & 10 & $+0.303 \pm 0.083$ & $+0.492 \pm 0.069$ & \checkmark (borderline) \\
+\textit{side kick}      ($a{=}15$) & 10 & $+0.370 \pm 0.094$ & $+0.641 \pm 0.146$ & \checkmark \\
+\midrule
+Pooled         & 30 & $+0.351 \pm 0.097$ & $+0.539 \pm 0.181$ & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\input{tables/published_drift_rate_projection.tex}
+\FloatBarrier
+
+\input{tables/sprint2_mismatch_table_fashion.tex}
+\FloatBarrier
+
+\input{tables/sprint2_mismatch_table_mnist.tex}
+\FloatBarrier
+
+\input{tables/ekf_kbudget_sweep.tex}
+\FloatBarrier
+

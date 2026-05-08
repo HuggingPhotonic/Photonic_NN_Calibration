@@ -1,0 +1,40 @@
+{
+  "mat_path": "/Users/fans/code/physics_informed_digital_twin_PNN/physical_prior/simulation_data/neff_width_height_map.mat",
+  "lambda_L_m": 1.55e-06,
+  "nominal_geometry": {
+    "w0_m": 4e-07,
+    "h0_m": 1.8e-07,
+    "L1_0_m": 0.0001,
+    "L2_0_m": 0.0001
+  },
+  "std_geometry": {
+    "sigma_w1_m": 2e-09,
+    "sigma_h1_m": 2e-09,
+    "sigma_L1_m": 1e-08,
+    "sigma_w2_m": 2e-09,
+    "sigma_h2_m": 2e-09,
+    "sigma_L2_m": 1e-08
+  },
+  "sampling": {
+    "n_samples": 30000,
+    "seed": 42
+  },
+  "best_gmm": {
+    "n_components": 3,
+    "weights": [
+      0.22745676026960668,
+      0.23913938993496148,
+      0.5334038497954318
+    ],
+    "means": [
+      -25.736086463358966,
+      25.49881655960686,
+      -0.027659278023352874
+    ],
+    "stds": [
+      9.028390548714139,
+      9.013926463736563,
+      7.757271525290486
+    ]
+  }
+}

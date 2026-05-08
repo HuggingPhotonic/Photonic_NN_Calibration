@@ -1,0 +1,75 @@
+# F4 (PREREG §10.8) — n_mc ablation, variant n_mc=64.
+#
+# See config_f4_nmc04.yaml header. Only vi.n_mc and output_dir differ
+# across the three variants {4, 16, 64}.
+
+mesh:
+  n_modes: 8
+  input_field_mode: eye
+
+drift:
+  n_windows: 12
+  correlation_length: 2.0
+  theta_std_rad: 0.0953
+  phi_std_rad: 0.2
+
+control:
+  theta_std_rad: 0.005
+  phi_std_rad: 0.05
+
+noise:
+  intensity_sigma: 0.02
+  shot_coeff: 4.0e-3
+  snr_conditions:
+    - name: hi_snr
+      sigma_multiplier: 1.0
+
+prior:
+  fabrication:
+    coupler_lut_path: data/lumerical_fdtd/dc_theta_calibration_golden_varfdtd.mat
+    coupler_matrix_key: theta_cpl_matrix
+    nominal_geometry:
+      gap_list: 3.5e-7
+      lc_list:  3.5e-5
+    std_geometry:
+      gap_list: 1.0e-8
+      lc_list:  5.0e-7
+    phi_std_rad: 1.8138
+    n_mc_samples: 30000
+    mc_seed: 42
+    clip_to_lut_domain: true
+    theta_value_clamp: [0.0, 3.141592653589793]
+  synthetic_fab_std_median: 0.15
+  synthetic_fab_std_logspread: 0.5
+
+vi:
+  rel_tol: 1.0e-3
+  patience_steps: 10
+  min_steps: 300
+  max_steps: 3000
+  smoothing: 50
+  lr: 0.005
+  n_mc: 64
+
+seeds:
+  start: 200
+  end: 200
+
+prior_modes:
+  - fabrication_scale
+
+transition_modes:
+  - frozen
+
+bootstrap:
+  n_replicates: 1000
+  alpha: 0.05
+
+rng:
+  obs_prime: 1000
+  control_prime: 7919
+  vi_prime_offset: 10000000
+  vi_prime_seed: 10000
+  vi_prime_snr: 100
+
+output_dir: outputs/clements_f4_nmc64

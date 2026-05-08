@@ -1,0 +1,80 @@
+# Smoke-test config for the 2×2 factorial + paired-eps plumbing.
+# NOT pre-registered — adjust freely. Used only to verify that:
+#   (a) TransitionMode loop wires through run_single_cell,
+#   (b) vi_generator gives paired eps across (prior × transition) cells,
+#   (c) observed-plug-in shot noise does not ELBO-cheat.
+
+mesh:
+  n_modes: 8
+  input_field_mode: eye
+
+drift:
+  n_windows: 4
+  correlation_length: 2.0
+  theta_std_rad: 0.0953
+  phi_std_rad: 0.2
+
+control:
+  theta_std_rad: 0.005
+  phi_std_rad: 0.05
+
+noise:
+  intensity_sigma: 0.02
+  shot_coeff: 4.0e-3
+  snr_conditions:
+    - name: hi_snr
+      sigma_multiplier: 1.0
+
+prior:
+  fabrication:
+    coupler_lut_path: data/lumerical_fdtd/dc_theta_calibration_golden_varfdtd.mat
+    coupler_matrix_key: theta_cpl_matrix
+    nominal_geometry:
+      gap_list: 3.5e-7
+      lc_list:  3.5e-5
+    std_geometry:
+      gap_list: 1.0e-8
+      lc_list:  5.0e-7
+    phi_std_rad: 1.8138
+    n_mc_samples: 30000
+    mc_seed: 42
+    clip_to_lut_domain: true
+    theta_value_clamp: [0.0, 3.141592653589793]
+  synthetic_fab_std_median: 0.15
+  synthetic_fab_std_logspread: 0.5
+
+vi:
+  rel_tol: 0.05
+  patience_steps: 5
+  min_steps: 200
+  max_steps: 600          # smoke: capped for speed
+  smoothing: 50
+  lr: 0.005
+  n_mc: 4
+
+seeds:
+  start: 41
+  end: 42                  # 2 seeds
+
+prior_modes:
+  - fabrication_scale
+  - weak_gaussian
+  - no_prior
+
+transition_modes:
+  - frozen
+  - posterior_relay
+  - physics_relay
+
+bootstrap:
+  n_replicates: 5000
+  alpha: 0.05
+
+rng:
+  obs_prime: 1000
+  control_prime: 7919
+  vi_prime_offset: 10000000
+  vi_prime_seed: 10000
+  vi_prime_snr: 100
+
+output_dir: outputs/clements_pilot_smoke_transition

@@ -1,0 +1,16 @@
+\begin{table}[!htbp]
+\centering
+\caption{Framework recovery projected onto published silicon-photonic drift rates. Per-window drift step $\sigma_\theta^\mathrm{step}$ for each reference is derived from the reported cumulative $|\Delta\theta|$ over a 50-window deployment horizon under matched Brownian scaling ($\sigma^\mathrm{step}_\theta = |\Delta\theta|_\mathrm{cumul} / \sqrt{W}$). Terminal-window cal accuracy at $w=49$ is interpolated (log-$\sigma$) from the 5-point drift-severity sweep on the 16-mode Clements Fashion-MNIST classifier (Table~\ref{tab:sigma_regime}, $n=8$ paired drift seeds per $\sigma$). The shaded row marks the standard drift regime used in this work, which is $1.5$--$14\times$ more aggressive than any of the three reference rates; the FAB-MM gap reported in the main text is therefore a stress test beyond what current silicon-photonic chips would impose.}
+\label{tab:published_drift_projection}
+\begin{tabular}{@{}l r r r r r r@{}}
+\toprule
+Reference & $|\Delta\theta|_\mathrm{cumul}$ & $\sigma^\mathrm{step}_\theta$ & FAB & MM & NO & stress \\
+ & (rad) & (rad/window) & cal acc & cal acc & cal acc & vs std \\
+\midrule
+Bandyopadhyay 2024~\cite{bandyopadhyay2024single}      & $0.010$ & $0.0014$ & $0.710$ & $0.701$ & $0.703$ & $14.1\times$ \\
+Milanizadeh 2019~\cite{milanizadeh2019canceling}    & $0.050$ & $0.0071$ & $0.708$ & $0.693$ & $0.653$ & $2.83\times$ \\
+Cheng 2020~\cite{cheng2020long}          & $0.092$ & $0.0130$ & $0.691$ & $0.577$ & $0.488$ & $1.54\times$ \\
+\rowcolor{winshade}\textbf{This work} & $\mathbf{0.141}$ & $\mathbf{0.0200}$ & $0.666$ & $0.401$ & $0.299$ & $\mathbf{1.00\times}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

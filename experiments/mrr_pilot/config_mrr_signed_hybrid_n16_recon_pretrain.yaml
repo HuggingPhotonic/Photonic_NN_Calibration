@@ -1,0 +1,62 @@
+# §2.3 regression analogue — SIGNED HYBRID MRR RECONSTRUCTOR pretrain.
+#
+# Architecture: HybridSignedMRRReconstructor  (fc1-only + Linear decoder)
+#   - Encoder:  DCT-8² (fixed) → Linear(64,16) + softplus + normalise
+#                                                               (1040 electronic)
+#   - Layer A:  signed dual-bank MRR (16→32)  → 2·(16·32) = 1024 photonic θ
+#   - ReLU + bias_a                                             (32 electronic)
+#   - Head:     Linear(32, 784) + reshape(B,1,28,28)           (25872 electronic)
+#
+# The 1024-θ calibration target is BIT-IDENTICAL to the classification
+# ablation at outputs/mrr_pilot_signed_hybrid/classifier.pt — fc1 signed
+# dual-bank, same (rows_a, cols_a)=(32, 16). This makes §2.3 deployment
+# consume a Reconstructor ckpt with the SAME SignedMRRBankCalibrator +
+# IEKF + composite-labels + θ_offset=0.15 winning recipe; only the metric
+# (RMSE/PSNR/SSIM) and the pretrain loss (MSE on pixels) change.
+#
+# Dataset: Fashion-MNIST (matches task_recovery_pilot/Clements-Reck
+# reconstruction baseline so results are directly comparable).
+#
+# Convergence gate: pretrain_signed_hybrid_recon.py asserts post-train
+# val_rmse < task.target_rmse (default 0.20 ≈ 13.9 dB PSNR on the
+# 16-mode bottleneck — same ceiling as Clements 16-mode recon).
+
+mrr:
+  rows_a: 32
+  cols_a: 16
+  physics:
+    detuning_scale_nm: 3.0     # matches prior pushforward (src/calibrator/mrr_bank.py)
+    fsr_nm: 58.7               # R=3.1153 µm, n_g=2.1  (fabricated_prior/n_eff.py)
+    center_wavelength_nm: 1550.0
+    channel_span_nm: 0.8       # 16 channels across 0.8 nm ≈ 53 pm spacing
+    q_factor: 9000.0
+
+task:
+  dataset: fashion_mnist
+  dataset_root: /Users/fans/code/dataset
+  image_size: 28
+  train_n: 10000
+  test_n: 2000
+  val_n: 2500
+  # 16-mode DCT bottleneck: physical ceiling ~13 dB PSNR (0.22 RMSE) on
+  # Fashion-MNIST, so 0.20 is just below the ideal-DCT-16 ceiling.
+  target_rmse: 0.20
+  pretrain_epochs: 400
+  pretrain_lr: 3.0e-3          # matches classifier pretrain (init_std=0.3 regime)
+  pretrain_batch_size: 128
+  pretrain_stopping:
+    min_epochs: 120
+    convergence_window: 60
+    convergence_rel_threshold: 0.0005     # 10× tighter than v1 (0.005); now on val_rmse, not train loss
+    convergence_patience: 2
+    log_every: 10                         # finer val sampling for best-state tracking
+  mrr_in_dim: 16
+  dct_k_side: 8
+  power_floor: 0.01
+  init_theta_mean: 0.0
+  init_std: 0.3                # matches classifier — smoke-validated escape from plateau
+
+rng:
+  pretrain_prime: 31337
+
+pretrain_output: outputs/mrr_pilot_signed_hybrid_recon/reconstructor.pt
