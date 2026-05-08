@@ -10,11 +10,11 @@ $r\!=\!(\mathrm{cal}\!-\!\mathrm{drifted})/(\mathrm{ref}\!-\!\mathrm{drifted})$ 
 $n\!=\!5$ paired drift seeds. The FAB-versus-no-prior posterior means are bit-identical at
 every $K$ (per-seed $\|\mu_\mathrm{FAB}-\mathrm{\mu_{no}}\|_\infty\!=\!0$): for the
 closed-form Kalman gain on this forward map, the prior's integration role is operationally
-interchangeable at all measured probe budgets, generalising beyond the $K\!=\!46$
+interchangeable at all measured probe budgets, generalizing beyond the $K\!=\!46$
 saturation finding. The mechanism is structural: when $\sigma_\mathrm{prior}\!\gg\!\sigma_\mathrm{obs}$
 (holds for both arms here), the gain $K\!=\!P J^\top(JPJ^\top+R)^{-1}$ converges to the
 unweighted least-squares Tikhonov solution irrespective of $P$ scale. This contrasts with
-VI, where the iterative ELBO optimiser's gradient dynamics make the prior's anchoring role
+VI, where the iterative ELBO optimizer's gradient dynamics make the prior's anchoring role
 load-bearing (main text \S4.2). EKF accuracy itself drops sharply at small
 $K$ ($r\!=\!0.39$ at $K\!=\!5$ vs $r\!=\!0.86$ at $K\!=\!46$), consistent with the
 under-determined inverse problem.}

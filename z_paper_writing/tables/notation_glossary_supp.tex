@@ -71,15 +71,15 @@ $W^{(j)}$ & Per-coordinate posterior-to-control shrinkage weight (Eq.~\ref{eq:sh
 $\sigma_q$ & Fixed shrinkage scale used in $W^{(j)}$ (set to $0.005$) & §\ref{subsec:closed-loop-method} \\
 $J_k$ & Jacobian $\partial h / \partial z$ at the $k$-th GN iterate & §\ref{subsec:closed-loop-method} \\
 $\delta^{(k)}$ & Gauss--Newton step at iteration $k$ & §\ref{subsec:closed-loop-method} \\
-$\mu_\mathrm{LM}$ & Levenberg--Marquardt damping coefficient (initialised at $10^{-3}$) & §\ref{subsec:closed-loop-method} \\
-$\Phi(z)$ & Joint log-cost minimised by the IEKF inner loop & §\ref{subsec:closed-loop-method} \\
+$\mu_\mathrm{LM}$ & Levenberg--Marquardt damping coefficient (initialized at $10^{-3}$) & §\ref{subsec:closed-loop-method} \\
+$\Phi(z)$ & Joint log-cost minimized by the IEKF inner loop & §\ref{subsec:closed-loop-method} \\
 \midrule
 \multicolumn{3}{l}{\emph{Metrics, statistical quantities and recovery}} \\
 $\mathrm{acc}_\mathrm{cal}, \mathrm{acc}_\mathrm{drifted}, \mathrm{acc}_\mathrm{ref}$ & Calibrated, drifted and trained-state reference test accuracies & §\ref{subsec:section25-protocol} \\
 $r$ & Recovery ratio $(\mathrm{acc}_\mathrm{cal} - \mathrm{acc}_\mathrm{drifted}) / (\mathrm{acc}_\mathrm{ref} - \mathrm{acc}_\mathrm{drifted})$ & §\ref{subsec:section25-protocol} \\
 $\Delta$ & Paired difference (typically a between-prior or between-arm gap, in pp) & §\ref{subsec:identifiability} \\
 $\mathrm{fid}(U_\mathrm{cal}, U_\mathrm{ref})$ & Squared Hilbert--Schmidt unitary fidelity, $|\langle U_\mathrm{cal}, U_\mathrm{ref}\rangle|^2/N^2$ & §\ref{subsec:architectures} \\
-$\mathrm{MPJPE}$ & Mean per-joint position error in metres (motion-generation experiments) & §\ref{subsec:dynamic} \\
+$\mathrm{MPJPE}$ & Mean per-joint position error in meters (motion-generation experiments) & §\ref{subsec:dynamic} \\
 $\mathrm{FID}$ & Yan-classifier Fr\'echet Inception Distance & §\ref{subsec:dynamic} \\
 $r_\mathrm{pred}, r_\mathrm{motion}$ & Prediction-recovery and motion-recovery fractions for §\ref{subsec:dynamic} & §\ref{subsec:section25-protocol} \\
 $d$ (Cohen's) & Cohen's $d$, paired-difference mean divided by its standard deviation & §\ref{subsec:identifiability} \\
