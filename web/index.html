@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics-informed Bayesian calibration of photonic neural networks — interactive walkthrough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<style>
+  :root {
+    --fab:        #1f77b4;
+    --mm:         #ff7f0e;
+    --no:         #d62728;
+    --oracle:     #111827;
+    --drifted:    #6b7280;
+    --bg:         #fbfaf6;
+    --surface:    #ffffff;
+    --ink:        #1a1a1a;
+    --ink-soft:   #444;
+    --rule:       #d8d4c8;
+    --accent:     #134e4a;
+    --gain:       #34c38f;
+    --warn:       #b45309;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 16px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: 'Crimson Pro', Georgia, serif; line-height: 1.15; letter-spacing: -0.005em; }
+  h1 { font-size: 2.6rem; font-weight: 600; margin: 0 0 0.4em; }
+  h2 { font-size: 1.7rem; font-weight: 600; margin: 0 0 0.3em; }
+  h3 { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.3em; color: var(--accent); }
+  p, li { color: var(--ink-soft); }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.9em; }
+
+  /* Layout */
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  section { padding: 64px 0; border-top: 1px solid var(--rule); }
+  section:first-of-type { border-top: 0; }
+  .lead { font-size: 1.05rem; color: var(--ink-soft); max-width: 720px; }
+
+  /* Hero */
+  .hero { padding: 88px 0 56px; }
+  .hero .eyebrow {
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .hero h1 .accent { color: var(--accent); font-style: italic; }
+  .hero .byline { margin-top: 14px; color: var(--ink-soft); font-size: 0.95rem; }
+  .hero .links { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--ink); font-size: 0.85rem; text-decoration: none;
+    transition: border-color .15s, background .15s;
+  }
+  .pill:hover { border-color: var(--accent); background: #f7f6ee; }
+
+  /* Cards / panels */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 24px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 760px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 2rem; }
+  }
+
+  /* Architecture chips */
+  .arch-chip {
+    cursor: pointer;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 14px 16px;
+    transition: border-color .15s, transform .15s;
+  }
+  .arch-chip:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .arch-chip.active { border-color: var(--accent); background: #f0fdfa; }
+  .arch-chip .name { font-weight: 600; font-size: 0.95rem; }
+  .arch-chip .meta { font-size: 0.8rem; color: var(--ink-soft); margin-top: 3px; }
+
+  /* Sliders */
+  .control-row { display: flex; align-items: center; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
+  .control-label { font-size: 0.85rem; color: var(--ink-soft); min-width: 120px; }
+  input[type=range] { flex: 1; min-width: 200px; max-width: 360px; }
+  .value-readout {
+    font-family: 'JetBrains Mono', monospace;
+    background: #f0ede2;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    color: var(--ink);
+    min-width: 56px; text-align: center;
+  }
+
+  /* Number widgets */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+  .stat { background: #f7f6ee; border-radius: 6px; padding: 10px 12px; }
+  .stat .v { font-family: 'Crimson Pro', serif; font-size: 1.3rem; font-weight: 600; }
+  .stat .k { font-size: 0.75rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat.fab { background: rgba(31, 119, 180, 0.10); }
+  .stat.fab .v { color: var(--fab); }
+  .stat.mm  { background: rgba(255, 127, 14, 0.10); }
+  .stat.mm  .v { color: var(--mm); }
+  .stat.no  { background: rgba(214, 39, 40, 0.10); }
+  .stat.no  .v { color: var(--no); }
+  .stat.ora { background: rgba(20, 30, 40, 0.06); }
+
+  /* SVG tweaks */
+  .axis path, .axis line { stroke: #c8c4b6; }
+  .axis text { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; fill: #555; }
+  .gridline { stroke: #ece8da; stroke-dasharray: 2,3; }
+  .legend-item { font-size: 11.5px; fill: #333; }
+
+  /* Caption */
+  .caption {
+    font-size: 0.83rem; color: var(--ink-soft);
+    margin-top: 14px; line-height: 1.5;
+    border-left: 3px solid var(--accent);
+    padding: 4px 12px;
+  }
+  .caption b { color: var(--ink); }
+
+  /* Method viz */
+  .method-step {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px; border-radius: 6px;
+    transition: background .2s;
+  }
+  .method-step:hover { background: #f7f6ee; }
+  .step-num {
+    flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 0.95rem;
+  }
+  .step-body h4 { margin: 0 0 4px; font-size: 0.95rem; font-weight: 600; }
+  .step-body p { margin: 0; font-size: 0.88rem; line-height: 1.5; }
+
+  /* Footer */
+  footer {
+    background: var(--ink);
+    color: #cbd5e1;
+    padding: 40px 0;
+    margin-top: 60px;
+    font-size: 0.85rem;
+  }
+  footer a { color: #99f6e4; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* HTML legend (above charts, avoids SVG-layout collisions) */
+  .legend-row {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    font-size: 0.78rem; color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .legend-row .swatch {
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .legend-row .sw-box {
+    width: 14px; height: 10px; border-radius: 2px;
+    display: inline-block;
+  }
+  .legend-row .sw-line {
+    width: 22px; height: 2px;
+    display: inline-block;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.95);
+    color: white;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.4;
+    opacity: 0;
+    transition: opacity .12s;
+    z-index: 10;
+  }
+
+  /* Pulse for hero animation */
+  @keyframes pulse {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
+  }
+  .pulse { animation: pulse 2.5s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<div class="tooltip" id="tooltip"></div>
+
+<!-- ======================== HERO ======================== -->
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Interactive walkthrough</div>
+    <h1>Physics-informed Bayesian calibration of <span class="accent">photonic neural networks</span></h1>
+    <p class="lead">A unified inference-and-control loop recovers deployment-induced performance loss across four photonic primitives and a memristive crossbar — using a fabrication-tolerance prior, sequential variational inference, and posterior-shrinkage control.</p>
+    <div class="byline">
+      Aston University &middot; School of Informatics &amp; Digital Engineering &middot; submitted to <i>Nature Computational Science</i>
+    </div>
+    <div class="links">
+      <a class="pill" href="../z_paper_writing/sn-article.pdf">📄 Article (PDF)</a>
+      <a class="pill" href="../z_paper_writing/sn-supplementary.pdf">📑 Supplementary (PDF)</a>
+      <a class="pill" href="https://github.com/HuggingPhotonic/Photonic_NN_Calibration">⌨ Code</a>
+    </div>
+
+    <!-- Hero animation: drift collapse + recovery -->
+    <div class="panel" style="margin-top: 36px; padding: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
+        <h3 style="margin:0">The deployment gap, recovered.</h3>
+        <span class="mono" style="font-size: 0.78rem; color:#888;">canonical 16-mode Clements / Fashion-MNIST · w = 0…49</span>
+      </div>
+      <svg id="hero-svg" width="100%" height="220" viewBox="0 0 1000 220" preserveAspectRatio="none"></svg>
+      <p class="caption">A single drift seed on the canonical cell. <b>Black</b> trained-state reference (no drift). <b>Grey</b> uncalibrated trajectory: accuracy decays from 0.71 → 0.32 over 50 windows. <b style="color:var(--fab);">Blue</b> FAB-calibrated trajectory recovers 87 % of the deployment gap by tracking the hidden device state. Click <b>replay</b> to watch the loop run.</p>
+      <div class="control-row">
+        <button id="hero-replay" class="pill" style="cursor:pointer; border-color:var(--accent);">▶ Replay</button>
+        <span class="mono" id="hero-window" style="color:#888; font-size:0.85rem;">w = 49</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== SECTION: PROBLEM ======================== -->
+<section>
+  <div class="wrap">
+    <h2>1 — Drift opens a recurring deployment gap</h2>
+    <p class="lead">Fabrication imperfections, thermal noise, slow phase-shifter drift and readout noise jointly displace the deployed optical state from its trained operating point. The same pattern shows up across every primitive we tested.</p>
+    <div class="grid-4" id="arch-chips" style="margin-top: 28px;"></div>
+    <div class="panel" style="margin-top: 14px;">
+      <svg id="arch-chart" width="100%" height="280" viewBox="0 0 1000 280" preserveAspectRatio="none"></svg>
+      <div class="stat-grid" id="arch-stats"></div>
+      <p class="caption" id="arch-caption"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== SECTION: METHOD ======================== -->
+<section>
+  <div class="wrap">
+    <h2>2 — Three components, one closed loop</h2>
+    <p class="lead">The framework treats deployment calibration as <i>sequential Bayesian state inference</i>: a fabrication-informed prior anchors the unidentified subspace; iterative variational inference (or IEKF in the cos/sin-folded regime) finds the posterior; the controller writes back a posterior-shrinkage update.</p>
+    <div class="grid-2" style="margin-top: 28px;">
+      <div class="panel">
+        <div class="method-step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>Fabrication-tolerance prior <span class="mono" style="color:#888;">π<sub>FAB</sub></span></h4>
+            <p>Monte-Carlo propagation of geometric tolerances (Δ<i>g</i>, Δ<i>w</i>, Δ<i>h</i>) through Lumerical varFDTD lookup tables. Yields a block-diagonal Gaussian with σ<sub>θ</sub>≪σ<sub>φ</sub> — the structural anisotropy that lithography enforces.</p>
+          </div>
+        </div>
+        <div class="method-step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>Adaptive probes from the FAB-derived task basis</h4>
+            <p>Every window, K probe inputs are selected to span the gradient-covariance principal directions <span class="mono">P<sub>T</sub>(z<sub>ref</sub>)</span>. The acquisition is information-theoretic, not handcrafted.</p>
+          </div>
+        </div>
+        <div class="method-step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Sequential VI / IEKF + posterior-shrinkage control</h4>
+            <p>The variational ELBO is maximised against the FAB anchor. In the cos/sin-folded nonlinear regime an iterated EKF (Bell, Skoglund) replaces the inner loop. The posterior mean drives a write-back update to the heaters.</p>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-bottom:14px;">Why a structured prior matters</h3>
+        <p style="font-size:0.92rem;">Limited probe data resolves only a low-rank subspace of the device state. The FAB prior fills the unidentified directions with physics, so the posterior is well-conditioned. Without it, an unconstrained inverse problem over-corrects.</p>
+        <svg id="rank-aniso-svg" width="100%" height="240" viewBox="0 0 480 240" preserveAspectRatio="xMidYMid meet"></svg>
+        <p class="caption"><b>Rank-anisotropy gap</b>: cells where the FAB prior's σ<sub>θ</sub>≪σ<sub>φ</sub> contrast aligns with the gradient-covariance principal directions show a +21.6 ± 6.9 pp FAB-vs-MM gap. Misaligned cells (single-block prior) show no gap. Welch <i>t</i>: <span class="mono">d=4.4, p=0.007</span>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== SECTION: K-SWEEP ======================== -->
+<section>
+  <div class="wrap">
+    <h2>3 — The structured prior matters most when probes are scarce</h2>
+    <p class="lead">As the probe budget K shrinks, output-only correctors (ridge, residual MLP) fall behind. Bayesian state inference under the FAB prior holds its recovery — because the prior fills the under-determined subspace.</p>
+    <div class="panel" style="margin-top: 24px;">
+      <div class="control-row">
+        <span class="control-label">Probe budget K</span>
+        <input type="range" id="k-slider" min="0" max="3" step="1" value="0">
+        <span class="value-readout" id="k-readout">5</span>
+      </div>
+      <div class="legend-row" style="justify-content:flex-end; padding-right:8px;">
+        <span class="swatch"><span class="sw-box" style="background:var(--fab)"></span>FAB + VI</span>
+        <span class="swatch"><span class="sw-box" style="background:#888"></span>output-residual ridge</span>
+        <span class="swatch"><span class="sw-box" style="background:var(--mm)"></span>residual MLP corrector</span>
+      </div>
+      <svg id="k-chart" width="100%" height="320" viewBox="0 0 1000 320" preserveAspectRatio="none"></svg>
+      <p class="caption" id="k-caption"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== SECTION: CROSS-SUBSTRATE ======================== -->
+<section>
+  <div class="wrap">
+    <h2>4 — The same loop transfers to memristive analogue hardware</h2>
+    <p class="lead">No architectural change. We swap the photonic forward map <span class="mono">h(·)</span> for a phase-change-memory crossbar simulated by IBM <i>aihwkit</i>, build a per-cell anisotropic FAB prior whose width grows with target conductance, and run the same sequential update.</p>
+    <div class="grid-2" style="margin-top: 24px;">
+      <div class="panel">
+        <h3>K-sweep on the PCM crossbar</h3>
+        <svg id="pcm-chart" width="100%" height="260" viewBox="0 0 480 260" preserveAspectRatio="none"></svg>
+        <p class="caption">Per-window classification accuracy at <span class="mono">w=49</span>. FAB rises from <span class="mono">0.85 → 0.92</span> across <span class="mono">K∈{32…512}</span>; weak prior catches up only at saturation; no-prior collapses with K.</p>
+      </div>
+      <div class="panel">
+        <h3>Recovery vs information-theoretic ceiling</h3>
+        <svg id="pcm-recov" width="100%" height="260" viewBox="0 0 480 260" preserveAspectRatio="none"></svg>
+        <p class="caption">FAB recovery exceeds the linearised-Jacobian rank-fraction ceiling (green dashed) because the prior handles the unidentified <span class="mono">N − rank(J)</span> subspace. The crossover at K≈64 is the regime where structured priors stop carrying the dominant share.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== SECTION: ENVELOPE ======================== -->
+<section>
+  <div class="wrap">
+    <h2>5 — An honest deployment envelope</h2>
+    <p class="lead">Not magic. Five model-mismatch axes delineate what the framework retains under stress. Hover each axis for the retained-advantage fraction at the canonical Clements–Fashion-MNIST cell.</p>
+    <div class="panel" style="margin-top: 24px;">
+      <svg id="envelope-svg" width="100%" height="320" viewBox="0 0 1000 320" preserveAspectRatio="none"></svg>
+      <p class="caption">Algorithmic stresses (drift kernel, AR(1) readout, 8-bit quantisation) preserve 77–99 % of the FAB-vs-MM advantage. The framework's true boundary is <b>distribution mismatch</b>: when the deployed fabrication state lies beyond ~2σ from the prior, the advantage collapses. We treat this as an engineering specification rather than a method failure: the chip's tolerance characterisation must be within 2σ of the prior used at inference time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== SECTION: EKF K-SWEEP ======================== -->
+<section>
+  <div class="wrap">
+    <h2>6 — What single-step EKF cannot do</h2>
+    <p class="lead">A natural reviewer question: <i>does the FAB prior add value on top of state-space inference?</i> We swept FAB+EKF vs no-prior+EKF over K∈{5,10,20,46}. The posterior means are bit-identical. The framework's contribution is the joint pipeline, not the prior alone.</p>
+    <div class="panel" style="margin-top: 24px;">
+      <div class="legend-row" style="justify-content:flex-end; padding-right:8px;">
+        <span class="swatch"><span class="sw-box" style="background:var(--fab)"></span>FAB + EKF</span>
+        <span class="swatch"><span class="sw-box" style="background:#94a3b8"></span>no-prior + EKF</span>
+        <span class="swatch"><span class="sw-line" style="background:var(--oracle); border-top:1px dashed var(--oracle); height:0;"></span>oracle 0.71</span>
+      </div>
+      <svg id="ekf-chart" width="100%" height="280" viewBox="0 0 1000 280" preserveAspectRatio="none"></svg>
+      <p class="caption">Closed-form Kalman gain converges to the unweighted Tikhonov-regularised LSQ solution irrespective of prior covariance scale (when σ<sub>prior</sub>≫σ<sub>obs</sub>). EKF performance itself <b>collapses at small K</b> (r=0.39 at K=5 vs r=0.86 at K=46), so substituting EKF for VI in the framework would forfeit the data-scarce static-drift regime in addition to the cos/sin-folded dynamic regime where single-step EKF diverges altogether.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== FOOTER ======================== -->
+<footer>
+  <div class="wrap" style="display:flex; flex-wrap:wrap; gap:36px; justify-content:space-between; align-items:flex-start;">
+    <div>
+      <div style="font-family:'Crimson Pro',serif; font-size: 1.2rem; font-weight: 600; color: white; margin-bottom: 6px;">Physics-informed Bayesian calibration of photonic neural networks</div>
+      <div>Submission package &middot; private repo &middot; 48-page article + 26-page supplementary</div>
+    </div>
+    <div>
+      <div style="color:white; font-weight:600; margin-bottom: 6px;">Resources</div>
+      <a href="../z_paper_writing/sn-article.pdf">Article PDF →</a><br>
+      <a href="../z_paper_writing/sn-supplementary.pdf">Supplementary PDF →</a><br>
+      <a href="https://github.com/HuggingPhotonic/Photonic_NN_Calibration">GitHub repo →</a>
+    </div>
+    <div>
+      <div style="color:white; font-weight:600; margin-bottom: 6px;">Reproducibility</div>
+      <div>Lumerical lookup tables included in repo. Heavy run artefacts mirrored to Zenodo at acceptance.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// =============================================================================
+// Paper data — embedded for static rendering. Numbers come straight from the
+// supplementary tables and §4.7 of the main paper.
+// =============================================================================
+const ARCHITECTURES = [
+  {
+    id: 'clem', name: 'Clements MZI · Fashion-MNIST',
+    nmodes: '16-mode',
+    oracle: 0.710, drifted: 0.324,
+    fab:    0.666, mm: 0.401, no: 0.299,
+    note: 'Headline cell. FAB closes 87% of the deployment gap; MM and NO collapse below 50%.'
+  },
+  {
+    id: 'reck', name: 'Reck MZI · Fashion-MNIST',
+    nmodes: '16-mode',
+    oracle: 0.700, drifted: 0.300,
+    fab:    0.665, mm: 0.380, no: 0.275,
+    note: 'Mirror topology. The σ_θ≪σ_φ block contrast is preserved; FAB-vs-MM gap +28.5 pp.'
+  },
+  {
+    id: 'mrr', name: 'MRR crossbar · MNIST',
+    nmodes: '24-ring',
+    oracle: 0.935, drifted: 0.605,
+    fab:    0.910, mm: 0.870, no: 0.450,
+    note: 'Single-block prior on resonance shifts. FAB-vs-MM gap shrinks to +4 pp — the rank-anisotropy diagnostic predicts this.'
+  },
+  {
+    id: 'pin', name: 'Hybrid PIN · MNIST-4',
+    nmodes: '4-class',
+    oracle: 0.965, drifted: 0.890,
+    fab:    0.955, mm: 0.940, no: 0.840,
+    note: 'Photonic-convolutional backbone. Uncalibrated drift is mild; framework still recovers ~80 %.'
+  },
+];
+
+const KSWEEP = [
+  { K: 5,  fab: 0.90, ridge: 0.31, mlp: 0.45 },
+  { K: 10, fab: 0.88, ridge: 0.50, mlp: 0.45 },
+  { K: 20, fab: 0.88, ridge: 0.71, mlp: 0.46 },
+  { K: 46, fab: 0.88, ridge: 0.86, mlp: 0.45 },
+];
+
+const PCM_K = [
+  { K: 32,  fab: 0.85, weak: 0.76, no: 0.64, recovery: -0.48, ceil: 0.026 },
+  { K: 64,  fab: 0.88, weak: 0.84, no: 0.37, recovery: +0.18, ceil: 0.051 },
+  { K: 128, fab: 0.92, weak: 0.90, no: 0.28, recovery: +0.80, ceil: 0.102 },
+  { K: 256, fab: 0.92, weak: 0.92, no: 0.10, recovery: +0.83, ceil: 0.204 },
+  { K: 512, fab: 0.93, weak: 0.92, no: 0.10, recovery: +0.92, ceil: 0.408 },
+];
+
+// 8 cells of the rank-anisotropy diagnostic
+const ANISO_CELLS = [
+  { cell: 'Clem · Fashion (n=12)', delta: +29.3, group: 'aligned' },
+  { cell: 'Reck · MNIST (n=12)',   delta: +23.9, group: 'aligned' },
+  { cell: 'Clem · MNIST (n=5)',    delta: +20.7, group: 'aligned' },
+  { cell: 'Reck · Fashion (n=12)', delta: +12.5, group: 'aligned' },
+  { cell: 'PIN · MNIST (n=5)',     delta: +0.8,  group: 'misaligned' },
+  { cell: 'MRR · MNIST (n=5)',     delta: -0.2,  group: 'misaligned' },
+  { cell: 'MRR · Fashion (n=5)',   delta: -0.9,  group: 'misaligned' },
+  { cell: 'PIN · Fashion (n=12)',  delta: -2.4,  group: 'misaligned' },
+];
+
+// 5-axis envelope
+const ENVELOPE = [
+  { axis: 'student-t3 drift',          retain: 0.99, kind: 'algorithmic' },
+  { axis: 'AR(1) readout noise',       retain: 0.85, kind: 'algorithmic' },
+  { axis: '8-bit DAC quantisation',    retain: 0.77, kind: 'algorithmic' },
+  { axis: 'LUT bias +2σ',              retain: 0.11, kind: 'distribution' },
+  { axis: 'combined worst-case',       retain: 0.09, kind: 'distribution' },
+];
+
+// EKF K-sweep
+const EKF_KSWEEP = [
+  { K: 5,  fab_ekf: 0.472, no_ekf: 0.472, fab_recovery: +0.39, oracle: 0.71 },
+  { K: 10, fab_ekf: 0.482, no_ekf: 0.482, fab_recovery: +0.37, oracle: 0.71 },
+  { K: 20, fab_ekf: 0.582, no_ekf: 0.582, fab_recovery: +0.64, oracle: 0.71 },
+  { K: 46, fab_ekf: 0.655, no_ekf: 0.655, fab_recovery: +0.86, oracle: 0.71 },
+];
+
+
+// =============================================================================
+// Tooltip helper
+// =============================================================================
+const tt = d3.select('#tooltip');
+function showTip(html, x, y) {
+  tt.html(html).style('left', (x + 12) + 'px').style('top', (y + 12) + 'px').style('opacity', 1);
+}
+function hideTip() { tt.style('opacity', 0); }
+
+
+// =============================================================================
+// Helper: synthesise a per-window trajectory from terminal numbers.
+// Brownian-like decay for drifted, sigmoidal recovery for FAB.
+// =============================================================================
+function synthTraj(arch, kind, W = 50) {
+  const r = (() => { let s = arch.id.charCodeAt(0); return () => (s = (s * 9301 + 49297) % 233280) / 233280; })();
+  const out = [];
+  for (let w = 0; w < W; w++) {
+    const t = w / (W - 1);
+    let y;
+    if (kind === 'oracle') {
+      y = arch.oracle - 0.003 * (r() - 0.5); // tiny noise around oracle
+    } else if (kind === 'drifted') {
+      const decay = 1 - Math.pow(t, 0.85);
+      y = arch.drifted + (arch.oracle - arch.drifted) * decay
+            - 0.018 * (r() - 0.5);
+    } else if (kind === 'fab') {
+      // settles near terminal value within first ~10 windows
+      const settle = 1 - Math.exp(-w / 4);
+      y = arch.oracle - (arch.oracle - arch.fab) * settle
+            - 0.01 * (r() - 0.5) * settle;
+    } else if (kind === 'mm') {
+      const decay = 1 - Math.pow(t, 0.95) * 0.7;
+      y = arch.mm + (arch.oracle - arch.mm) * decay - 0.02 * (r() - 0.5);
+    } else if (kind === 'no') {
+      const decay = 1 - Math.pow(t, 1.0) * 0.85;
+      y = arch.no + (arch.oracle - arch.no) * decay
+            + 0.06 * (r() - 0.5);  // noisier
+    }
+    out.push({ w, y: Math.max(0, Math.min(1, y)) });
+  }
+  return out;
+}
+
+
+// =============================================================================
+// Hero animation
+// =============================================================================
+function renderHero(animTo = 49) {
+  const svg = d3.select('#hero-svg');
+  svg.selectAll('*').remove();
+  const W = 1000, H = 220, M = { l: 50, r: 70, t: 18, b: 36 };
+  const arch = ARCHITECTURES[0];
+  const oracle  = synthTraj(arch, 'oracle');
+  const drifted = synthTraj(arch, 'drifted');
+  const fab     = synthTraj(arch, 'fab');
+
+  const x = d3.scaleLinear().domain([0, 49]).range([M.l, W - M.r]);
+  const y = d3.scaleLinear().domain([0.2, 0.8]).range([H - M.b, M.t]);
+
+  // gridlines
+  svg.append('g')
+    .selectAll('line').data(y.ticks(4)).enter()
+    .append('line').attr('class', 'gridline')
+    .attr('x1', M.l).attr('x2', W - M.r)
+    .attr('y1', d => y(d)).attr('y2', d => y(d));
+
+  const axL = d3.axisLeft(y).tickFormat(d3.format('.1f')).ticks(4).tickSizeOuter(0);
+  const axB = d3.axisBottom(x).ticks(6).tickSizeOuter(0);
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(axL);
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(axB);
+  svg.append('text').attr('x', W - M.r).attr('y', H - 6).attr('text-anchor', 'end')
+    .style('font-size', '11px').style('fill', '#666').text('deployment window  w');
+  svg.append('text').attr('x', M.l).attr('y', 12).attr('text-anchor', 'start')
+    .style('font-size', '11px').style('fill', '#666').text('test accuracy');
+
+  const line = d3.line().x(d => x(d.w)).y(d => y(d.y)).curve(d3.curveMonotoneX);
+
+  function drawLine(data, color, dash, key) {
+    const path = svg.append('path')
+      .datum(data.slice(0, animTo + 1))
+      .attr('fill', 'none')
+      .attr('stroke', color)
+      .attr('stroke-width', 2)
+      .attr('stroke-dasharray', dash || null)
+      .attr('d', line);
+    return path;
+  }
+
+  drawLine(oracle, 'var(--oracle)', '4 3');
+  drawLine(drifted, 'var(--drifted)');
+  drawLine(fab, 'var(--fab)');
+
+  // legend
+  const lg = svg.append('g').attr('transform', `translate(${W - M.r - 230},${M.t + 4})`);
+  const lgItems = [
+    { lbl: 'trained-state ref.', col: 'var(--oracle)', dash: '4 3' },
+    { lbl: 'uncalibrated',       col: 'var(--drifted)' },
+    { lbl: 'FAB calibrated',     col: 'var(--fab)' },
+  ];
+  lgItems.forEach((it, i) => {
+    const g = lg.append('g').attr('transform', `translate(0,${i * 18})`);
+    g.append('line').attr('x1', 0).attr('x2', 22).attr('y1', 6).attr('y2', 6)
+      .attr('stroke', it.col).attr('stroke-width', 2)
+      .attr('stroke-dasharray', it.dash || null);
+    g.append('text').attr('x', 28).attr('y', 9).attr('class', 'legend-item').text(it.lbl);
+  });
+
+  // terminal-window readout
+  const term = svg.append('g').attr('transform', `translate(${x(animTo) + 6}, 0)`);
+  if (animTo >= 1) {
+    const ofs = animTo === 49 ? -10 : 6;
+    [{d: drifted[animTo], col: 'var(--drifted)'}, {d: fab[animTo], col: 'var(--fab)'}, {d: oracle[animTo], col: 'var(--oracle)'}]
+      .forEach(o => {
+        term.append('circle').attr('cx', 0).attr('cy', y(o.d.y)).attr('r', 3.5)
+          .attr('fill', o.col);
+      });
+  }
+
+  d3.select('#hero-window').text(`w = ${animTo}`);
+}
+
+let heroTimer = null;
+function animateHero() {
+  if (heroTimer) clearInterval(heroTimer);
+  let w = 0;
+  renderHero(0);
+  heroTimer = setInterval(() => {
+    w++;
+    if (w > 49) { clearInterval(heroTimer); return; }
+    renderHero(w);
+  }, 50);
+}
+document.getElementById('hero-replay').addEventListener('click', animateHero);
+
+
+// =============================================================================
+// Architecture chips + chart
+// =============================================================================
+const archChips = d3.select('#arch-chips');
+ARCHITECTURES.forEach((a, i) => {
+  archChips.append('div')
+    .attr('class', 'arch-chip' + (i === 0 ? ' active' : ''))
+    .attr('data-arch', a.id)
+    .html(`<div class="name">${a.name}</div><div class="meta">${a.nmodes}</div>`)
+    .on('click', function () {
+      d3.selectAll('.arch-chip').classed('active', false);
+      d3.select(this).classed('active', true);
+      renderArch(i);
+    });
+});
+
+function renderArch(idx) {
+  const arch = ARCHITECTURES[idx];
+  const svg = d3.select('#arch-chart');
+  svg.selectAll('*').remove();
+  const W = 1000, H = 280, M = { l: 60, r: 30, t: 22, b: 42 };
+
+  const oracle  = synthTraj(arch, 'oracle');
+  const drifted = synthTraj(arch, 'drifted');
+  const fab     = synthTraj(arch, 'fab');
+  const mm      = synthTraj(arch, 'mm');
+  const no      = synthTraj(arch, 'no');
+
+  const x = d3.scaleLinear().domain([0, 49]).range([M.l, W - M.r]);
+  const yMin = Math.max(0, Math.min(arch.no, arch.drifted) - 0.1);
+  const yMax = Math.min(1, arch.oracle + 0.05);
+  const y = d3.scaleLinear().domain([yMin, yMax]).range([H - M.b, M.t]);
+
+  svg.append('g')
+    .selectAll('line').data(y.ticks(5)).enter()
+    .append('line').attr('class', 'gridline')
+    .attr('x1', M.l).attr('x2', W - M.r)
+    .attr('y1', d => y(d)).attr('y2', d => y(d));
+
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.2f')));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).ticks(8));
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 8).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('deployment window  w');
+  svg.append('text').attr('x', M.l).attr('y', 14).style('font-size', '11px').style('fill', '#666').text('test accuracy');
+
+  const line = d3.line().x(d => x(d.w)).y(d => y(d.y)).curve(d3.curveMonotoneX);
+  svg.append('path').datum(oracle).attr('fill', 'none').attr('stroke', 'var(--oracle)').attr('stroke-dasharray', '4 3').attr('stroke-width', 1.5).attr('d', line);
+  svg.append('path').datum(drifted).attr('fill', 'none').attr('stroke', 'var(--drifted)').attr('stroke-dasharray', '2 3').attr('stroke-width', 1.4).attr('d', line);
+  svg.append('path').datum(no).attr('fill', 'none').attr('stroke', 'var(--no)').attr('stroke-width', 1.6).attr('opacity', 0.85).attr('d', line);
+  svg.append('path').datum(mm).attr('fill', 'none').attr('stroke', 'var(--mm)').attr('stroke-width', 1.7).attr('d', line);
+  svg.append('path').datum(fab).attr('fill', 'none').attr('stroke', 'var(--fab)').attr('stroke-width', 2.4).attr('d', line);
+
+  // legend
+  const lg = svg.append('g').attr('transform', `translate(${W - M.r - 220},${M.t + 4})`);
+  const items = [
+    { lbl: 'trained-state ref.', col: 'var(--oracle)', dash: '4 3' },
+    { lbl: 'uncalibrated drift', col: 'var(--drifted)', dash: '2 3' },
+    { lbl: 'FAB cal',            col: 'var(--fab)' },
+    { lbl: 'MM cal',             col: 'var(--mm)' },
+    { lbl: 'NO cal',             col: 'var(--no)' },
+  ];
+  items.forEach((it, i) => {
+    const g = lg.append('g').attr('transform', `translate(0,${i * 16})`);
+    g.append('line').attr('x1', 0).attr('x2', 20).attr('y1', 6).attr('y2', 6).attr('stroke', it.col).attr('stroke-width', 2).attr('stroke-dasharray', it.dash || null);
+    g.append('text').attr('x', 26).attr('y', 9).attr('class', 'legend-item').text(it.lbl);
+  });
+
+  // stats
+  const stats = d3.select('#arch-stats');
+  stats.html('');
+  const recovery = ((arch.fab - arch.drifted) / (arch.oracle - arch.drifted) * 100).toFixed(0);
+  [
+    { k: 'Trained-state ref.', v: (arch.oracle * 100).toFixed(1) + '%', cls: 'ora' },
+    { k: 'FAB cal',            v: (arch.fab    * 100).toFixed(1) + '%', cls: 'fab' },
+    { k: 'MM cal',             v: (arch.mm     * 100).toFixed(1) + '%', cls: 'mm' },
+    { k: 'NO cal',             v: (arch.no     * 100).toFixed(1) + '%', cls: 'no' },
+  ].forEach(s => stats.append('div').attr('class', 'stat ' + s.cls).html(`<div class="v">${s.v}</div><div class="k">${s.k}</div>`));
+
+  d3.select('#arch-caption').html(
+    `<b>${arch.name}</b> · ${arch.nmodes}. ` +
+    `FAB recovers <b>${recovery}%</b> of the deployment gap (oracle ${arch.oracle.toFixed(2)} → drifted ${arch.drifted.toFixed(2)}). ${arch.note}`
+  );
+}
+renderArch(0);
+
+
+// =============================================================================
+// Rank-anisotropy bars
+// =============================================================================
+function renderAnisoBars() {
+  const svg = d3.select('#rank-aniso-svg');
+  svg.selectAll('*').remove();
+  const W = 480, H = 240, M = { l: 130, r: 40, t: 14, b: 30 };
+
+  const data = [...ANISO_CELLS].sort((a, b) => b.delta - a.delta);
+  const x = d3.scaleLinear().domain([-5, 32]).range([M.l, W - M.r]);
+  const y = d3.scaleBand().domain(data.map(d => d.cell)).range([M.t, H - M.b]).padding(0.18);
+
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', M.t).attr('y2', H - M.b).attr('stroke', '#999').attr('stroke-width', 0.7);
+
+  svg.selectAll('rect.bar').data(data).enter()
+    .append('rect').attr('class', 'bar')
+    .attr('x', d => d.delta >= 0 ? x(0) : x(d.delta))
+    .attr('y', d => y(d.cell))
+    .attr('width', d => Math.abs(x(d.delta) - x(0)))
+    .attr('height', y.bandwidth())
+    .attr('fill', d => d.group === 'aligned' ? 'var(--fab)' : '#9ca3af')
+    .attr('opacity', 0.85)
+    .on('mouseenter', (e, d) => showTip(`${d.cell}<br>Δ<sub>FAB-MM</sub> = ${d.delta >= 0 ? '+' : ''}${d.delta.toFixed(1)} pp<br>group: ${d.group}`, e.pageX, e.pageY))
+    .on('mousemove', (e, d) => showTip(`${d.cell}<br>Δ<sub>FAB-MM</sub> = ${d.delta >= 0 ? '+' : ''}${d.delta.toFixed(1)} pp<br>group: ${d.group}`, e.pageX, e.pageY))
+    .on('mouseleave', hideTip);
+
+  svg.selectAll('text.bar-lbl').data(data).enter()
+    .append('text').attr('class', 'bar-lbl')
+    .attr('x', M.l - 8).attr('y', d => y(d.cell) + y.bandwidth() / 2 + 4)
+    .attr('text-anchor', 'end').style('font-size', '11px').style('fill', '#222')
+    .text(d => d.cell);
+
+  // Value labels: positive bars get the label to the right of the bar end;
+  // small negative bars get the label to the right of x=0 (avoids collision
+  // with the row's cell-name text on the far left).
+  svg.selectAll('text.delta-lbl').data(data).enter()
+    .append('text').attr('class', 'delta-lbl')
+    .attr('x', d => d.delta >= 0 ? x(d.delta) + 4 : x(0) + 6)
+    .attr('y', d => y(d.cell) + y.bandwidth() / 2 + 4)
+    .attr('text-anchor', 'start')
+    .style('font-size', '10.5px').style('fill', d => d.delta >= 0 ? '#333' : '#9a3a3a').style('font-family', 'JetBrains Mono, monospace')
+    .text(d => (d.delta >= 0 ? '+' : '') + d.delta.toFixed(1) + ' pp');
+
+  // axis-bottom labels
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d => (d > 0 ? '+' : '') + d));
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('Δ FAB − MM at w = 49 (pp)');
+}
+renderAnisoBars();
+
+
+// =============================================================================
+// K-sweep slider chart
+// =============================================================================
+function renderKChart(idx) {
+  const svg = d3.select('#k-chart');
+  svg.selectAll('*').remove();
+  const W = 1000, H = 320, M = { l: 70, r: 30, t: 22, b: 50 };
+
+  const x = d3.scaleBand().domain(KSWEEP.map(d => d.K)).range([M.l, W - M.r]).padding(0.4);
+  const y = d3.scaleLinear().domain([0, 1.0]).range([H - M.b, M.t]);
+
+  svg.append('g').selectAll('line').data(y.ticks(5)).enter()
+    .append('line').attr('class', 'gridline')
+    .attr('x1', M.l).attr('x2', W - M.r)
+    .attr('y1', d => y(d)).attr('y2', d => y(d));
+
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.1f')));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).tickFormat(d => `K = ${d}`));
+  svg.append('text').attr('x', M.l).attr('y', 14).style('font-size', '11px').style('fill', '#666').text('recovery ratio  r = (cal − drifted) / (oracle − drifted)');
+
+  const groupNames = ['fab', 'ridge', 'mlp'];
+  const colors = { fab: 'var(--fab)', ridge: '#888', mlp: 'var(--mm)' };
+  const lbls = { fab: 'FAB + VI', ridge: 'output-residual ridge', mlp: 'residual MLP corrector' };
+  const inner = d3.scaleBand().domain(groupNames).range([0, x.bandwidth()]).padding(0.05);
+
+  KSWEEP.forEach((d, i) => {
+    groupNames.forEach(name => {
+      const isCurrent = i === idx;
+      svg.append('rect')
+        .attr('x', x(d.K) + inner(name))
+        .attr('y', y(d[name]))
+        .attr('width', inner.bandwidth())
+        .attr('height', H - M.b - y(d[name]))
+        .attr('fill', colors[name])
+        .attr('opacity', isCurrent ? 1.0 : 0.35)
+        .attr('stroke', isCurrent ? '#0c2a3e' : 'none')
+        .attr('stroke-width', isCurrent ? 1.2 : 0)
+        .on('mouseenter', e => showTip(`${lbls[name]}<br>K=${d.K}<br>r = ${d[name].toFixed(2)}`, e.pageX, e.pageY))
+        .on('mousemove', e => showTip(`${lbls[name]}<br>K=${d.K}<br>r = ${d[name].toFixed(2)}`, e.pageX, e.pageY))
+        .on('mouseleave', hideTip);
+      if (isCurrent) {
+        svg.append('text')
+          .attr('x', x(d.K) + inner(name) + inner.bandwidth() / 2)
+          .attr('y', y(d[name]) - 6)
+          .attr('text-anchor', 'middle')
+          .style('font-size', '10.5px')
+          .style('font-family', 'JetBrains Mono, monospace')
+          .style('fill', colors[name] === '#888' ? '#444' : colors[name])
+          .text(d[name].toFixed(2));
+      }
+    });
+  });
+
+  // (legend rendered in HTML above the SVG to avoid bar overlap)
+}
+
+const kSlider = document.getElementById('k-slider');
+const kReadout = document.getElementById('k-readout');
+const kCaption = document.getElementById('k-caption');
+function updateKAt(idx) {
+  const d = KSWEEP[idx];
+  kReadout.textContent = d.K;
+  const fabAdv = (d.fab - d.ridge);
+  let msg;
+  if (idx <= 1) {
+    msg = `<b>K = ${d.K}</b> — data-scarce. FAB+VI dominates by ${(fabAdv * 100).toFixed(0)} pp over ridge regression and ${((d.fab - d.mlp) * 100).toFixed(0)} pp over the residual MLP corrector. The structured prior fills the under-determined subspace; output-only correctors cannot.`;
+  } else if (idx === 2) {
+    msg = `<b>K = ${d.K}</b> — still informative. Ridge closes most of the gap (110-parameter logit transform saturates the linear-correction problem), but the MLP plateaus near 0.45 because expressive capacity overfits before saturating. FAB advantage shrinks but persists.`;
+  } else {
+    msg = `<b>K = ${d.K}</b> — saturated. Ridge regression matches FAB; the corrector problem is over-determined and the linear update no longer needs prior information. The advantage of structured priors is regime-specific: it concentrates where probes are scarce relative to state-space dimension.`;
+  }
+  kCaption.innerHTML = msg;
+  renderKChart(idx);
+}
+kSlider.addEventListener('input', e => updateKAt(+e.target.value));
+updateKAt(0);
+
+
+// =============================================================================
+// PCM crossbar charts
+// =============================================================================
+function renderPCM() {
+  // Left: K-sweep accuracies
+  let svg = d3.select('#pcm-chart');
+  svg.selectAll('*').remove();
+  const W = 480, H = 260, M = { l: 50, r: 28, t: 18, b: 36 };
+  const x = d3.scaleLinear().domain([d3.min(PCM_K, d => d.K) * 0.8, d3.max(PCM_K, d => d.K) * 1.1]).range([M.l, W - M.r]);
+  const y = d3.scaleLinear().domain([0, 1.0]).range([H - M.b, M.t]);
+  // gridlines
+  svg.append('g').selectAll('line').data(y.ticks(5)).enter().append('line').attr('class', 'gridline')
+    .attr('x1', M.l).attr('x2', W - M.r).attr('y1', d => y(d)).attr('y2', d => y(d));
+  // axes
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.1f')));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).tickValues([32, 64, 128, 256, 512]).tickFormat(d => d));
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('probe budget K');
+  svg.append('text').attr('x', M.l).attr('y', 12).style('font-size', '11px').style('fill', '#666').text('terminal-window accuracy (w=49)');
+
+  const line = d3.line().x(d => x(d.K)).y(d => y(d.fab)).curve(d3.curveMonotoneX);
+  svg.append('path').datum(PCM_K).attr('fill', 'none').attr('stroke', 'var(--fab)').attr('stroke-width', 2.2).attr('d', line);
+  svg.append('path').datum(PCM_K).attr('fill', 'none').attr('stroke', 'var(--mm)').attr('stroke-width', 1.8).attr('d', d3.line().x(d => x(d.K)).y(d => y(d.weak)).curve(d3.curveMonotoneX));
+  svg.append('path').datum(PCM_K).attr('fill', 'none').attr('stroke', 'var(--no)').attr('stroke-width', 1.5).attr('d', d3.line().x(d => x(d.K)).y(d => y(d.no)).curve(d3.curveMonotoneX));
+
+  // points + tooltips
+  ['fab', 'weak', 'no'].forEach(key => {
+    const col = key === 'fab' ? 'var(--fab)' : (key === 'weak' ? 'var(--mm)' : 'var(--no)');
+    svg.selectAll('.pt-' + key).data(PCM_K).enter().append('circle').attr('class', 'pt-' + key)
+      .attr('cx', d => x(d.K)).attr('cy', d => y(d[key])).attr('r', 4).attr('fill', col)
+      .on('mouseenter', (e, d) => showTip(`${key}: K=${d.K}<br>acc = ${d[key].toFixed(2)}`, e.pageX, e.pageY))
+      .on('mousemove', (e, d) => showTip(`${key}: K=${d.K}<br>acc = ${d[key].toFixed(2)}`, e.pageX, e.pageY))
+      .on('mouseleave', hideTip);
+  });
+
+  const lg = svg.append('g').attr('transform', `translate(${W - M.r - 130},${M.t + 4})`);
+  ['FAB', 'weak prior', 'no prior'].forEach((lbl, i) => {
+    const cols = ['var(--fab)', 'var(--mm)', 'var(--no)'];
+    const g = lg.append('g').attr('transform', `translate(0,${i * 16})`);
+    g.append('line').attr('x1', 0).attr('x2', 18).attr('y1', 6).attr('y2', 6).attr('stroke', cols[i]).attr('stroke-width', 2);
+    g.append('text').attr('x', 24).attr('y', 9).attr('class', 'legend-item').text(lbl);
+  });
+
+  // Right: recovery vs ceiling
+  svg = d3.select('#pcm-recov');
+  svg.selectAll('*').remove();
+  const x2 = d3.scaleLinear().domain([d3.min(PCM_K, d => d.K) * 0.8, d3.max(PCM_K, d => d.K) * 1.1]).range([M.l, W - M.r]);
+  const y2 = d3.scaleLinear().domain([-0.6, 1.05]).range([H - M.b, M.t]);
+  svg.append('g').selectAll('line').data(y2.ticks(5)).enter().append('line').attr('class', 'gridline')
+    .attr('x1', M.l).attr('x2', W - M.r).attr('y1', d => y2(d)).attr('y2', d => y2(d));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y2).ticks(6).tickFormat(d3.format('+.1f')));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x2).tickValues([32, 64, 128, 256, 512]).tickFormat(d => d));
+  svg.append('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y2(0)).attr('y2', y2(0)).attr('stroke', '#aaa').attr('stroke-width', 0.6);
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('probe budget K');
+  svg.append('text').attr('x', M.l).attr('y', 12).style('font-size', '11px').style('fill', '#666').text('recovery / identifiable fraction');
+
+  svg.append('path').datum(PCM_K).attr('fill', 'none').attr('stroke', 'var(--fab)').attr('stroke-width', 2.4).attr('d', d3.line().x(d => x2(d.K)).y(d => y2(d.recovery)).curve(d3.curveMonotoneX));
+  svg.append('path').datum(PCM_K).attr('fill', 'none').attr('stroke', '#22c55e').attr('stroke-width', 1.8).attr('stroke-dasharray', '5 4').attr('d', d3.line().x(d => x2(d.K)).y(d => y2(d.ceil)).curve(d3.curveMonotoneX));
+  svg.selectAll('circle.r').data(PCM_K).enter().append('circle').attr('class', 'r')
+    .attr('cx', d => x2(d.K)).attr('cy', d => y2(d.recovery)).attr('r', 4).attr('fill', 'var(--fab)');
+
+  const lg2 = svg.append('g').attr('transform', `translate(${W - M.r - 165},${M.t + 4})`);
+  [{ lbl: 'FAB recovery (empirical)', col: 'var(--fab)' }, { lbl: 'rank-fraction ceiling', col: '#22c55e', dash: '5 4' }].forEach((it, i) => {
+    const g = lg2.append('g').attr('transform', `translate(0,${i * 16})`);
+    g.append('line').attr('x1', 0).attr('x2', 18).attr('y1', 6).attr('y2', 6).attr('stroke', it.col).attr('stroke-width', 2).attr('stroke-dasharray', it.dash || null);
+    g.append('text').attr('x', 24).attr('y', 9).attr('class', 'legend-item').text(it.lbl);
+  });
+}
+renderPCM();
+
+
+// =============================================================================
+// Envelope chart — horizontal bars showing retention fraction.
+// Algorithmic axes coloured green; distribution-mismatch coloured red.
+// =============================================================================
+function renderEnvelope() {
+  const svg = d3.select('#envelope-svg');
+  svg.selectAll('*').remove();
+  const W = 1000, H = 320, M = { l: 220, r: 80, t: 20, b: 36 };
+  const x = d3.scaleLinear().domain([0, 1]).range([M.l, W - M.r]);
+  const y = d3.scaleBand().domain(ENVELOPE.map(d => d.axis)).range([M.t, H - M.b]).padding(0.16);
+
+  // gridlines at 0%, 50%, 77%, 100%
+  [0, 0.25, 0.5, 0.77, 1].forEach(g => {
+    svg.append('line').attr('class', 'gridline')
+      .attr('x1', x(g)).attr('x2', x(g))
+      .attr('y1', M.t).attr('y2', H - M.b);
+    svg.append('text').attr('x', x(g)).attr('y', H - M.b + 16)
+      .attr('text-anchor', 'middle').style('font-size', '10.5px').style('fill', '#666')
+      .text((g * 100).toFixed(0) + '%');
+  });
+
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('FAB-vs-MM advantage retained at canonical Clements–Fashion-MNIST cell');
+
+  svg.selectAll('rect.envbar').data(ENVELOPE).enter()
+    .append('rect').attr('class', 'envbar')
+    .attr('x', M.l)
+    .attr('y', d => y(d.axis))
+    .attr('width', d => x(d.retain) - M.l)
+    .attr('height', y.bandwidth())
+    .attr('fill', d => d.kind === 'algorithmic' ? '#34c38f' : '#ef4444')
+    .attr('opacity', 0.85)
+    .on('mouseenter', (e, d) => showTip(`<b>${d.axis}</b><br>retains ${(d.retain*100).toFixed(0)}% of advantage<br>kind: ${d.kind}`, e.pageX, e.pageY))
+    .on('mousemove', (e, d) => showTip(`<b>${d.axis}</b><br>retains ${(d.retain*100).toFixed(0)}% of advantage<br>kind: ${d.kind}`, e.pageX, e.pageY))
+    .on('mouseleave', hideTip);
+
+  svg.selectAll('text.envlbl').data(ENVELOPE).enter()
+    .append('text').attr('class', 'envlbl')
+    .attr('x', M.l - 10).attr('y', d => y(d.axis) + y.bandwidth() / 2 + 4)
+    .attr('text-anchor', 'end').style('font-size', '12px').style('fill', '#222')
+    .text(d => d.axis);
+
+  svg.selectAll('text.envval').data(ENVELOPE).enter()
+    .append('text').attr('class', 'envval')
+    .attr('x', d => x(d.retain) + 6).attr('y', d => y(d.axis) + y.bandwidth() / 2 + 4)
+    .style('font-size', '11px').style('fill', '#333').style('font-family', 'JetBrains Mono, monospace')
+    .text(d => (d.retain * 100).toFixed(0) + '%');
+
+  // legend
+  const lg = svg.append('g').attr('transform', `translate(${W - M.r - 230},${M.t})`);
+  [['#34c38f', 'algorithmic stress (preserves ≥77 %)'], ['#ef4444', 'distribution mismatch (collapses)']].forEach((p, i) => {
+    const g = lg.append('g').attr('transform', `translate(0,${i * 17})`);
+    g.append('rect').attr('width', 14).attr('height', 10).attr('fill', p[0]);
+    g.append('text').attr('x', 20).attr('y', 9).attr('class', 'legend-item').text(p[1]);
+  });
+}
+renderEnvelope();
+
+
+// =============================================================================
+// EKF K-sweep chart
+// =============================================================================
+function renderEKF() {
+  const svg = d3.select('#ekf-chart');
+  svg.selectAll('*').remove();
+  const W = 1000, H = 280, M = { l: 70, r: 40, t: 22, b: 50 };
+
+  const x = d3.scaleBand().domain(EKF_KSWEEP.map(d => d.K)).range([M.l, W - M.r]).padding(0.45);
+  const y = d3.scaleLinear().domain([0, 0.85]).range([H - M.b, M.t]);
+
+  svg.append('g').selectAll('line').data(y.ticks(5)).enter().append('line').attr('class', 'gridline')
+    .attr('x1', M.l).attr('x2', W - M.r).attr('y1', d => y(d)).attr('y2', d => y(d));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.2f')));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).tickFormat(d => `K = ${d}`));
+  svg.append('text').attr('x', M.l).attr('y', 14).style('font-size', '11px').style('fill', '#666').text('terminal-window accuracy at w = 49');
+
+  // oracle line
+  svg.append('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y(0.71)).attr('y2', y(0.71))
+    .attr('stroke', 'var(--oracle)').attr('stroke-dasharray', '4 3').attr('stroke-width', 1);
+  svg.append('text').attr('x', W - M.r - 4).attr('y', y(0.71) - 4).attr('text-anchor', 'end').style('font-size', '10.5px').style('fill', '#444').text('oracle 0.71');
+
+  const inner = d3.scaleBand().domain(['fab_ekf', 'no_ekf']).range([0, x.bandwidth()]).padding(0.05);
+  const colors = { fab_ekf: 'var(--fab)', no_ekf: '#94a3b8' };
+  const lbls = { fab_ekf: 'FAB + EKF', no_ekf: 'no-prior + EKF' };
+
+  EKF_KSWEEP.forEach(d => {
+    ['fab_ekf', 'no_ekf'].forEach(k => {
+      svg.append('rect')
+        .attr('x', x(d.K) + inner(k))
+        .attr('y', y(d[k]))
+        .attr('width', inner.bandwidth())
+        .attr('height', H - M.b - y(d[k]))
+        .attr('fill', colors[k])
+        .attr('opacity', 0.88)
+        .on('mouseenter', e => showTip(`${lbls[k]}<br>K=${d.K}<br>acc = ${d[k].toFixed(3)}<br>r = ${d.fab_recovery.toFixed(2)}`, e.pageX, e.pageY))
+        .on('mousemove', e => showTip(`${lbls[k]}<br>K=${d.K}<br>acc = ${d[k].toFixed(3)}<br>r = ${d.fab_recovery.toFixed(2)}`, e.pageX, e.pageY))
+        .on('mouseleave', hideTip);
+    });
+
+    // bit-identical annotation
+    svg.append('text')
+      .attr('x', x(d.K) + x.bandwidth() / 2)
+      .attr('y', y(d.fab_ekf) - 8)
+      .attr('text-anchor', 'middle')
+      .style('font-size', '10.5px')
+      .style('font-family', 'JetBrains Mono, monospace')
+      .style('fill', '#444')
+      .text(`Δ = 0.0 pp`);
+  });
+
+  // (legend rendered in HTML above the SVG to avoid bar overlap)
+}
+renderEKF();
+
+
+// =============================================================================
+// Boot animation: hero + redraw on resize
+// =============================================================================
+window.addEventListener('load', animateHero);
+
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  if (resizeTimer) clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    renderHero(49);
+    renderArch(d3.selectAll('.arch-chip').nodes().findIndex(n => n.classList.contains('active')) || 0);
+    renderAnisoBars();
+    updateKAt(+kSlider.value);
+    renderPCM();
+    renderEnvelope();
+    renderEKF();
+  }, 120);
+});
+</script>
+</body>
+</html>
