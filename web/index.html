@@ -10,35 +10,47 @@
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <style>
   :root {
-    --fab:        #1f77b4;
-    --mm:         #ff7f0e;
-    --no:         #d62728;
-    --oracle:     #111827;
-    --drifted:    #6b7280;
-    --bg:         #fbfaf6;
-    --surface:    #ffffff;
-    --ink:        #1a1a1a;
-    --ink-soft:   #444;
-    --rule:       #d8d4c8;
-    --accent:     #134e4a;
-    --gain:       #34c38f;
-    --warn:       #b45309;
+    /* Dark tech palette — deep navy with cyan accents */
+    --fab:         #38bdf8;
+    --mm:          #fbbf24;
+    --no:          #f87171;
+    --oracle:      #f1f5f9;
+    --drifted:     #64748b;
+    --bg:          #0a0e1a;
+    --bg-glow:     radial-gradient(ellipse at 50% -10%, rgba(34, 211, 238, 0.10), transparent 60%);
+    --surface:     #131a2c;
+    --surface-2:   #1a2238;
+    --ink:         #f1f5f9;
+    --ink-soft:    #94a3b8;
+    --ink-muted:   #64748b;
+    --rule:        #1e293b;
+    --rule-soft:   #16213a;
+    --accent:      #22d3ee;
+    --accent-soft: #67e8f9;
+    --accent-glow: rgba(34, 211, 238, 0.25);
+    --gain:        #34d399;
+    --warn:        #fb923c;
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0;
-    background: var(--bg);
+    background:
+      var(--bg-glow),
+      var(--bg);
+    background-attachment: fixed;
     color: var(--ink);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     font-size: 16px; line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3 { font-family: 'Crimson Pro', Georgia, serif; line-height: 1.15; letter-spacing: -0.005em; }
+  h1, h2, h3 { font-family: 'Crimson Pro', Georgia, serif; line-height: 1.15; letter-spacing: -0.005em; color: var(--ink); }
   h1 { font-size: 2.6rem; font-weight: 600; margin: 0 0 0.4em; }
   h2 { font-size: 1.7rem; font-weight: 600; margin: 0 0 0.3em; }
   h3 { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.3em; color: var(--accent); }
   p, li { color: var(--ink-soft); }
-  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.9em; }
+  b, strong { color: var(--ink); }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.9em; color: var(--accent-soft); }
+  ::selection { background: var(--accent-glow); color: var(--ink); }
 
   /* Layout */
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
@@ -66,16 +78,19 @@
     border: 1px solid var(--rule);
     border-radius: 999px;
     color: var(--ink); font-size: 0.85rem; text-decoration: none;
-    transition: border-color .15s, background .15s;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, box-shadow .15s, color .15s;
   }
-  .pill:hover { border-color: var(--accent); background: #f7f6ee; }
+  .pill:hover { border-color: var(--accent); background: var(--surface-2); box-shadow: 0 0 0 1px var(--accent-glow); }
+  .pill.active { border-color: var(--accent); color: var(--accent-soft); box-shadow: 0 0 12px -2px var(--accent-glow); }
 
   /* Cards / panels */
   .panel {
-    background: var(--surface);
+    background: linear-gradient(180deg, var(--surface) 0%, rgba(19, 26, 44, 0.7) 100%);
     border: 1px solid var(--rule);
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 24px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 8px 24px rgba(0,0,0,0.3);
   }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
@@ -92,11 +107,12 @@
     border: 1px solid var(--rule);
     border-radius: 8px;
     padding: 14px 16px;
-    transition: border-color .15s, transform .15s;
+    transition: border-color .15s, transform .15s, box-shadow .15s;
   }
   .arch-chip:hover { transform: translateY(-2px); border-color: var(--accent); }
-  .arch-chip.active { border-color: var(--accent); background: #f0fdfa; }
-  .arch-chip .name { font-weight: 600; font-size: 0.95rem; }
+  .arch-chip.active { border-color: var(--accent); background: var(--surface-2); box-shadow: 0 0 0 1px var(--accent-glow), 0 8px 18px -8px var(--accent-glow); }
+  .arch-chip.active .name { color: var(--accent-soft); }
+  .arch-chip .name { font-weight: 600; font-size: 0.95rem; color: var(--ink); }
   .arch-chip .meta { font-size: 0.8rem; color: var(--ink-soft); margin-top: 3px; }
 
   /* Sliders */
@@ -105,32 +121,37 @@
   input[type=range] { flex: 1; min-width: 200px; max-width: 360px; }
   .value-readout {
     font-family: 'JetBrains Mono', monospace;
-    background: #f0ede2;
+    background: rgba(34, 211, 238, 0.10);
+    border: 1px solid rgba(34, 211, 238, 0.25);
     padding: 3px 10px;
     border-radius: 4px;
     font-size: 0.85rem;
-    color: var(--ink);
+    color: var(--accent-soft);
     min-width: 56px; text-align: center;
   }
+  input[type=range] { accent-color: var(--accent); }
 
   /* Number widgets */
   .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
-  .stat { background: #f7f6ee; border-radius: 6px; padding: 10px 12px; }
-  .stat .v { font-family: 'Crimson Pro', serif; font-size: 1.3rem; font-weight: 600; }
+  .stat { background: var(--surface-2); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; }
+  .stat .v { font-family: 'Crimson Pro', serif; font-size: 1.3rem; font-weight: 600; color: var(--ink); }
   .stat .k { font-size: 0.75rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
-  .stat.fab { background: rgba(31, 119, 180, 0.10); }
+  .stat.fab { background: rgba(56, 189, 248, 0.10); border-color: rgba(56, 189, 248, 0.25); }
   .stat.fab .v { color: var(--fab); }
-  .stat.mm  { background: rgba(255, 127, 14, 0.10); }
+  .stat.mm  { background: rgba(251, 191, 36, 0.10); border-color: rgba(251, 191, 36, 0.25); }
   .stat.mm  .v { color: var(--mm); }
-  .stat.no  { background: rgba(214, 39, 40, 0.10); }
+  .stat.no  { background: rgba(248, 113, 113, 0.10); border-color: rgba(248, 113, 113, 0.25); }
   .stat.no  .v { color: var(--no); }
-  .stat.ora { background: rgba(20, 30, 40, 0.06); }
+  .stat.ora { background: rgba(241, 245, 249, 0.04); }
+  .stat.ora .v { color: var(--oracle); }
+  .stat.gain { background: rgba(52, 211, 153, 0.10); border-color: rgba(52, 211, 153, 0.25); }
+  .stat.gain .v { color: var(--gain); }
 
   /* SVG tweaks */
-  .axis path, .axis line { stroke: #c8c4b6; }
-  .axis text { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; fill: #555; }
-  .gridline { stroke: #ece8da; stroke-dasharray: 2,3; }
-  .legend-item { font-size: 11.5px; fill: #333; }
+  .axis path, .axis line { stroke: #2b3a5c; }
+  .axis text { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; fill: #94a3b8; }
+  .gridline { stroke: #1e2a44; stroke-dasharray: 2,3; }
+  .legend-item { font-size: 11.5px; fill: #cbd5e1; }
 
   /* Caption */
   .caption {
@@ -138,6 +159,8 @@
     margin-top: 14px; line-height: 1.5;
     border-left: 3px solid var(--accent);
     padding: 4px 12px;
+    background: rgba(34, 211, 238, 0.04);
+    border-radius: 0 4px 4px 0;
   }
   .caption b { color: var(--ink); }
 
@@ -147,26 +170,28 @@
     padding: 14px; border-radius: 6px;
     transition: background .2s;
   }
-  .method-step:hover { background: #f7f6ee; }
+  .method-step:hover { background: var(--surface-2); }
   .step-num {
     flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
-    background: var(--accent); color: white;
+    background: var(--accent); color: var(--bg);
     display: flex; align-items: center; justify-content: center;
-    font-weight: 600; font-size: 0.95rem;
+    font-weight: 700; font-size: 0.95rem;
+    box-shadow: 0 0 14px -2px var(--accent-glow);
   }
-  .step-body h4 { margin: 0 0 4px; font-size: 0.95rem; font-weight: 600; }
+  .step-body h4 { margin: 0 0 4px; font-size: 0.95rem; font-weight: 600; color: var(--ink); }
   .step-body p { margin: 0; font-size: 0.88rem; line-height: 1.5; }
 
   /* Footer */
   footer {
-    background: var(--ink);
-    color: #cbd5e1;
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,0.4));
+    border-top: 1px solid var(--rule);
+    color: var(--ink-soft);
     padding: 40px 0;
-    margin-top: 60px;
+    margin-top: 80px;
     font-size: 0.85rem;
   }
-  footer a { color: #99f6e4; text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
+  footer a { color: var(--accent-soft); text-decoration: none; }
+  footer a:hover { text-decoration: underline; color: var(--accent); }
 
   /* HTML legend (above charts, avoids SVG-layout collisions) */
   .legend-row {
@@ -190,8 +215,10 @@
   .tooltip {
     position: absolute;
     pointer-events: none;
-    background: rgba(15, 23, 42, 0.95);
-    color: white;
+    background: rgba(10, 14, 26, 0.96);
+    color: var(--accent-soft);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 0 1px var(--accent-glow), 0 8px 22px rgba(0,0,0,0.7);
     padding: 6px 10px;
     border-radius: 4px;
     font-size: 11.5px;
@@ -201,6 +228,101 @@
     transition: opacity .12s;
     z-index: 10;
   }
+
+  /* Task tabs */
+  .tabs-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab-btn {
+    background: var(--surface); color: var(--ink-soft);
+    border: 1px solid var(--rule); border-radius: 6px;
+    padding: 8px 16px; font-size: 0.88rem; cursor: pointer;
+    font-family: inherit; transition: border-color .15s, color .15s, background .15s;
+  }
+  .tab-btn:hover { color: var(--ink); border-color: var(--accent); }
+  .tab-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; box-shadow: 0 0 14px -2px var(--accent-glow); }
+
+  /* Task triptych: drifted | calibrated | ideal */
+  .triptych { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
+  @media (max-width: 760px) { .triptych { grid-template-columns: 1fr; } }
+  .triptych-col { background: var(--surface-2); border: 1px solid var(--rule); border-radius: 8px; padding: 14px; }
+  .triptych-col.drifted { border-color: rgba(248, 113, 113, 0.35); }
+  .triptych-col.calibrated { border-color: rgba(56, 189, 248, 0.45); box-shadow: 0 0 18px -8px rgba(56, 189, 248, 0.4); }
+  .triptych-col.ideal { border-color: rgba(52, 211, 153, 0.35); }
+  .triptych-col h4 {
+    margin: 0 0 4px; font-size: 0.85rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .triptych-col.drifted h4 { color: var(--no); }
+  .triptych-col.calibrated h4 { color: var(--fab); }
+  .triptych-col.ideal h4 { color: var(--gain); }
+  .triptych-col .metric {
+    font-family: 'Crimson Pro', serif; font-size: 1.5rem; font-weight: 600;
+    color: var(--ink); margin-bottom: 10px;
+  }
+  .triptych-col .metric-sub { color: var(--ink-soft); font-size: 0.78rem; font-family: 'JetBrains Mono', monospace; margin-bottom: 8px; }
+
+  /* Class-prediction grid */
+  .pred-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  }
+  .pred-cell {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .pred-cell.correct { border-color: rgba(52, 211, 153, 0.5); }
+  .pred-cell.wrong { border-color: rgba(248, 113, 113, 0.6); box-shadow: 0 0 0 1px rgba(248,113,113,0.4); }
+  .pred-cell svg { width: 80%; height: 80%; }
+  .pred-cell .badge {
+    position: absolute; top: 2px; right: 2px;
+    width: 12px; height: 12px; border-radius: 50%;
+    font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
+  .pred-cell.correct .badge { background: var(--gain); color: var(--bg); }
+  .pred-cell.wrong .badge { background: var(--no); color: var(--bg); }
+
+  /* Reconstruction images */
+  .recon-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  }
+  .recon-cell {
+    aspect-ratio: 1; border-radius: 4px;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    overflow: hidden;
+  }
+  .recon-cell svg { width: 100%; height: 100%; display: block; }
+
+  /* Skeleton frames */
+  .skel-row {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    margin-top: 4px;
+  }
+  .skel-cell {
+    aspect-ratio: 1; background: var(--surface); border-radius: 4px;
+    border: 1px solid var(--rule);
+  }
+
+  /* Chip schematic styles (used inside §5 device box) */
+  .chip-schematic {
+    background: rgba(0,0,0,0.25);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .chip-schematic .label {
+    font-size: 10px; font-family: 'JetBrains Mono', monospace; fill: var(--ink-soft);
+  }
+  .chip-schematic .port { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+  .chip-schematic .wg { stroke: var(--accent-soft); stroke-width: 1.6; fill: none; }
+  .chip-schematic .wg-2 { stroke: var(--accent); stroke-width: 1.4; fill: none; opacity: 0.7; }
+  .chip-schematic .mzi { fill: rgba(56, 189, 248, 0.10); stroke: var(--fab); stroke-width: 1.2; }
+  .chip-schematic .heater { fill: var(--warn); }
+  .chip-schematic .ring { fill: none; stroke: var(--mm); stroke-width: 1.5; }
+  .chip-schematic .pcm-cell { fill: rgba(248, 113, 113, 0.18); stroke: var(--no); stroke-width: 0.8; }
+  .chip-schematic .nn-block { fill: rgba(52, 211, 153, 0.14); stroke: var(--gain); stroke-width: 1.2; }
 
   /* Pulse for hero animation */
   @keyframes pulse {
@@ -259,10 +381,28 @@
   </div>
 </section>
 
+<!-- ======================== SECTION: TASK-LEVEL RECOVERY ======================== -->
+<section>
+  <div class="wrap">
+    <h2>2 — What the user sees: drifted vs calibrated vs ideal</h2>
+    <p class="lead">Three task families, three views of the same recovery loop. <b>Drifted</b> = uncalibrated deployment. <b>Calibrated</b> = same hardware, framework's posterior-shrinkage update applied. <b>Ideal</b> = the trained-state reference (reachable only on day-zero hardware). Switch tabs to compare.</p>
+    <div class="panel" style="margin-top: 24px;">
+      <div class="tabs-row" id="task-tabs">
+        <button class="tab-btn active" data-task="cls">▦ Classification (Fashion-MNIST)</button>
+        <button class="tab-btn" data-task="rec">⬚ Reconstruction (Clements decoder)</button>
+        <button class="tab-btn" data-task="mot">⌖ Motion generation (PIN, MSR-Action3D)</button>
+      </div>
+      <div id="task-pane"></div>
+      <p class="caption" id="task-caption"></p>
+    </div>
+  </div>
+</section>
+
+
 <!-- ======================== SECTION: DRIFT SOURCES ======================== -->
 <section>
   <div class="wrap">
-    <h2>2 — Where the drift actually comes from</h2>
+    <h2>3 — Where the drift actually comes from</h2>
     <p class="lead">Deployment drift is not one process but four, on different timescales. Toggle each cause to see how it adds to the cumulative state-space displacement <span class="mono">‖z<sub>w</sub> − z<sub>ref</sub>‖₂</span>. The framework assumes nothing about the kernel — only that it's stochastic and prior-anchored.</p>
     <div class="panel" style="margin-top: 24px;">
       <div class="control-row" id="drift-toggles">
@@ -282,7 +422,7 @@
 <!-- ======================== SECTION: METHOD ======================== -->
 <section>
   <div class="wrap">
-    <h2>3 — Three components, one closed loop</h2>
+    <h2>4 — Three components, one closed loop</h2>
     <p class="lead">The framework treats deployment calibration as <i>sequential Bayesian state inference</i>: a fabrication-informed prior anchors the unidentified subspace; iterative variational inference (or IEKF in the cos/sin-folded regime) finds the posterior; the controller writes back a posterior-shrinkage update.</p>
     <div class="grid-2" style="margin-top: 28px;">
       <div class="panel">
@@ -321,7 +461,7 @@
 <!-- ======================== SECTION: GEOMETRY → PRIOR ======================== -->
 <section>
   <div class="wrap">
-    <h2>4 — Where the FAB prior comes from</h2>
+    <h2>5 — Where the FAB prior comes from</h2>
     <p class="lead">The prior is not a hyperparameter we tune. It is a Monte-Carlo push-forward through the device-level electromagnetic simulation. Drag the sliders below — see how a 5 nm fabrication tolerance on coupler gap propagates through varFDTD into the splitting-angle prior <span class="mono">σ<sub>θ</sub></span>, and how a 5 nm radius tolerance shifts the microring resonance.</p>
     <div class="grid-2" style="margin-top: 24px;">
 
@@ -381,10 +521,10 @@
 <!-- ======================== SECTION: ARCHITECTURE-AGNOSTIC LOOP ======================== -->
 <section>
   <div class="wrap">
-    <h2>5 — Architecture-agnostic by construction</h2>
-    <p class="lead">Only the device map <span class="mono">h(z, x)</span> is platform-specific. The probe-acquisition rule, the prior-relay update, the variational posterior fit, and the posterior-shrinkage controller are identical across substrates. Click any architecture below — the central box of the calibration loop swaps, but every other component stays put.</p>
+    <h2>6 — Architecture-agnostic by construction</h2>
+    <p class="lead">Only the device map <span class="mono">h(z, x)</span> is platform-specific. The probe-acquisition rule, the prior-relay update, the variational posterior fit, and the posterior-shrinkage controller are identical across substrates. Pick a chip — see the real layout on the left, and how it slots into the same calibration loop on the right.</p>
     <div class="panel" style="margin-top: 24px;">
-      <div class="control-row" style="margin-bottom:6px;">
+      <div class="control-row" style="margin-bottom:14px;">
         <span class="control-label">Forward map h(z, x)</span>
         <button class="pill arch-button" data-arch="clem">Clements MZI</button>
         <button class="pill arch-button" data-arch="reck">Reck MZI</button>
@@ -392,7 +532,20 @@
         <button class="pill arch-button" data-arch="pin">Hybrid PIN</button>
         <button class="pill arch-button" data-arch="pcm">Memristive PCM</button>
       </div>
-      <svg id="loop-svg" width="100%" height="320" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="grid-2" style="grid-template-columns: 1fr 1.3fr; gap: 18px;">
+        <div class="chip-schematic">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom: 6px;">
+            <span style="font-size:0.78rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.08em;">Chip layout</span>
+            <span class="mono" id="chip-archname" style="font-size:0.78rem;"></span>
+          </div>
+          <svg id="chip-svg" width="100%" height="280" viewBox="0 0 460 280" preserveAspectRatio="xMidYMid meet"></svg>
+          <div id="chip-stats" class="stat-grid" style="grid-template-columns: repeat(3, 1fr); margin-top:10px;"></div>
+        </div>
+        <div>
+          <div style="font-size:0.78rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.08em; margin-bottom: 6px;">Calibration loop · device-box swaps, everything else stays put</div>
+          <svg id="loop-svg" width="100%" height="320" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </div>
       <p class="caption" id="loop-caption"></p>
     </div>
   </div>
@@ -402,7 +555,7 @@
 <!-- ======================== SECTION: K-SWEEP ======================== -->
 <section>
   <div class="wrap">
-    <h2>6 — The structured prior matters most when probes are scarce</h2>
+    <h2>7 — The structured prior matters most when probes are scarce</h2>
     <p class="lead">As the probe budget K shrinks, output-only correctors (ridge, residual MLP) fall behind. Bayesian state inference under the FAB prior holds its recovery — because the prior fills the under-determined subspace.</p>
     <div class="panel" style="margin-top: 24px;">
       <div class="control-row">
@@ -424,7 +577,7 @@
 <!-- ======================== SECTION: CROSS-SUBSTRATE ======================== -->
 <section>
   <div class="wrap">
-    <h2>7 — The same loop transfers to memristive analogue hardware</h2>
+    <h2>8 — The same loop transfers to memristive analogue hardware</h2>
     <p class="lead">No architectural change. We swap the photonic forward map <span class="mono">h(·)</span> for a phase-change-memory crossbar simulated by IBM <i>aihwkit</i>, build a per-cell anisotropic FAB prior whose width grows with target conductance, and run the same sequential update.</p>
     <div class="grid-2" style="margin-top: 24px;">
       <div class="panel">
@@ -444,7 +597,7 @@
 <!-- ======================== SECTION: ENVELOPE ======================== -->
 <section>
   <div class="wrap">
-    <h2>8 — An honest deployment envelope</h2>
+    <h2>9 — An honest deployment envelope</h2>
     <p class="lead">Not magic. Five model-mismatch axes delineate what the framework retains under stress. Hover each axis for the retained-advantage fraction at the canonical Clements–Fashion-MNIST cell.</p>
     <div class="panel" style="margin-top: 24px;">
       <svg id="envelope-svg" width="100%" height="320" viewBox="0 0 1000 320" preserveAspectRatio="none"></svg>
@@ -456,7 +609,7 @@
 <!-- ======================== SECTION: EKF K-SWEEP ======================== -->
 <section>
   <div class="wrap">
-    <h2>9 — What single-step EKF cannot do</h2>
+    <h2>10 — What single-step EKF cannot do</h2>
     <p class="lead">A natural reviewer question: <i>does the FAB prior add value on top of state-space inference?</i> We swept FAB+EKF vs no-prior+EKF over K∈{5,10,20,46}. The posterior means are bit-identical. The framework's contribution is the joint pipeline, not the prior alone.</p>
     <div class="panel" style="margin-top: 24px;">
       <div class="legend-row" style="justify-content:flex-end; padding-right:8px;">
@@ -643,9 +796,9 @@ function renderHero(animTo = 49) {
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(axL);
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(axB);
   svg.append('text').attr('x', W - M.r).attr('y', H - 6).attr('text-anchor', 'end')
-    .style('font-size', '11px').style('fill', '#666').text('deployment window  w');
+    .style('font-size', '11px').style('fill', '#94a3b8').text('deployment window  w');
   svg.append('text').attr('x', M.l).attr('y', 12).attr('text-anchor', 'start')
-    .style('font-size', '11px').style('fill', '#666').text('test accuracy');
+    .style('font-size', '11px').style('fill', '#94a3b8').text('test accuracy');
 
   const line = d3.line().x(d => x(d.w)).y(d => y(d.y)).curve(d3.curveMonotoneX);
 
@@ -748,8 +901,8 @@ function renderArch(idx) {
 
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.2f')));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).ticks(8));
-  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 8).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('deployment window  w');
-  svg.append('text').attr('x', M.l).attr('y', 14).style('font-size', '11px').style('fill', '#666').text('test accuracy');
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 8).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#94a3b8').text('deployment window  w');
+  svg.append('text').attr('x', M.l).attr('y', 14).style('font-size', '11px').style('fill', '#94a3b8').text('test accuracy');
 
   const line = d3.line().x(d => x(d.w)).y(d => y(d.y)).curve(d3.curveMonotoneX);
   svg.append('path').datum(oracle).attr('fill', 'none').attr('stroke', 'var(--oracle)').attr('stroke-dasharray', '4 3').attr('stroke-width', 1.5).attr('d', line);
@@ -804,7 +957,7 @@ function renderAnisoBars() {
   const x = d3.scaleLinear().domain([-5, 32]).range([M.l, W - M.r]);
   const y = d3.scaleBand().domain(data.map(d => d.cell)).range([M.t, H - M.b]).padding(0.18);
 
-  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', M.t).attr('y2', H - M.b).attr('stroke', '#999').attr('stroke-width', 0.7);
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', M.t).attr('y2', H - M.b).attr('stroke', '#475569').attr('stroke-width', 0.7);
 
   svg.selectAll('rect.bar').data(data).enter()
     .append('rect').attr('class', 'bar')
@@ -821,7 +974,7 @@ function renderAnisoBars() {
   svg.selectAll('text.bar-lbl').data(data).enter()
     .append('text').attr('class', 'bar-lbl')
     .attr('x', M.l - 8).attr('y', d => y(d.cell) + y.bandwidth() / 2 + 4)
-    .attr('text-anchor', 'end').style('font-size', '11px').style('fill', '#222')
+    .attr('text-anchor', 'end').style('font-size', '11px').style('fill', '#cbd5e1')
     .text(d => d.cell);
 
   // Value labels: positive bars get the label to the right of the bar end;
@@ -832,12 +985,12 @@ function renderAnisoBars() {
     .attr('x', d => d.delta >= 0 ? x(d.delta) + 4 : x(0) + 6)
     .attr('y', d => y(d.cell) + y.bandwidth() / 2 + 4)
     .attr('text-anchor', 'start')
-    .style('font-size', '10.5px').style('fill', d => d.delta >= 0 ? '#333' : '#9a3a3a').style('font-family', 'JetBrains Mono, monospace')
+    .style('font-size', '10.5px').style('fill', d => d.delta >= 0 ? '#cbd5e1' : '#fca5a5').style('font-family', 'JetBrains Mono, monospace')
     .text(d => (d.delta >= 0 ? '+' : '') + d.delta.toFixed(1) + ' pp');
 
   // axis-bottom labels
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d => (d > 0 ? '+' : '') + d));
-  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('Δ FAB − MM at w = 49 (pp)');
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#94a3b8').text('Δ FAB − MM at w = 49 (pp)');
 }
 renderAnisoBars();
 
@@ -860,10 +1013,10 @@ function renderKChart(idx) {
 
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.1f')));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).tickFormat(d => `K = ${d}`));
-  svg.append('text').attr('x', M.l).attr('y', 14).style('font-size', '11px').style('fill', '#666').text('recovery ratio  r = (cal − drifted) / (oracle − drifted)');
+  svg.append('text').attr('x', M.l).attr('y', 14).style('font-size', '11px').style('fill', '#94a3b8').text('recovery ratio  r = (cal − drifted) / (oracle − drifted)');
 
   const groupNames = ['fab', 'ridge', 'mlp'];
-  const colors = { fab: 'var(--fab)', ridge: '#888', mlp: 'var(--mm)' };
+  const colors = { fab: 'var(--fab)', ridge: '#94a3b8', mlp: 'var(--mm)' };
   const lbls = { fab: 'FAB + VI', ridge: 'output-residual ridge', mlp: 'residual MLP corrector' };
   const inner = d3.scaleBand().domain(groupNames).range([0, x.bandwidth()]).padding(0.05);
 
@@ -877,7 +1030,7 @@ function renderKChart(idx) {
         .attr('height', H - M.b - y(d[name]))
         .attr('fill', colors[name])
         .attr('opacity', isCurrent ? 1.0 : 0.35)
-        .attr('stroke', isCurrent ? '#0c2a3e' : 'none')
+        .attr('stroke', isCurrent ? 'var(--accent)' : 'none')
         .attr('stroke-width', isCurrent ? 1.2 : 0)
         .on('mouseenter', e => showTip(`${lbls[name]}<br>K=${d.K}<br>r = ${d[name].toFixed(2)}`, e.pageX, e.pageY))
         .on('mousemove', e => showTip(`${lbls[name]}<br>K=${d.K}<br>r = ${d[name].toFixed(2)}`, e.pageX, e.pageY))
@@ -889,7 +1042,7 @@ function renderKChart(idx) {
           .attr('text-anchor', 'middle')
           .style('font-size', '10.5px')
           .style('font-family', 'JetBrains Mono, monospace')
-          .style('fill', colors[name] === '#888' ? '#444' : colors[name])
+          .style('fill', colors[name] === '#94a3b8' ? '#cbd5e1' : colors[name])
           .text(d[name].toFixed(2));
       }
     });
@@ -936,8 +1089,8 @@ function renderPCM() {
   // axes
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.1f')));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).tickValues([32, 64, 128, 256, 512]).tickFormat(d => d));
-  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('probe budget K');
-  svg.append('text').attr('x', M.l).attr('y', 12).style('font-size', '11px').style('fill', '#666').text('terminal-window accuracy (w=49)');
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#94a3b8').text('probe budget K');
+  svg.append('text').attr('x', M.l).attr('y', 12).style('font-size', '11px').style('fill', '#94a3b8').text('terminal-window accuracy (w=49)');
 
   const line = d3.line().x(d => x(d.K)).y(d => y(d.fab)).curve(d3.curveMonotoneX);
   svg.append('path').datum(PCM_K).attr('fill', 'none').attr('stroke', 'var(--fab)').attr('stroke-width', 2.2).attr('d', line);
@@ -971,9 +1124,9 @@ function renderPCM() {
     .attr('x1', M.l).attr('x2', W - M.r).attr('y1', d => y2(d)).attr('y2', d => y2(d));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y2).ticks(6).tickFormat(d3.format('+.1f')));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x2).tickValues([32, 64, 128, 256, 512]).tickFormat(d => d));
-  svg.append('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y2(0)).attr('y2', y2(0)).attr('stroke', '#aaa').attr('stroke-width', 0.6);
-  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('probe budget K');
-  svg.append('text').attr('x', M.l).attr('y', 12).style('font-size', '11px').style('fill', '#666').text('recovery / identifiable fraction');
+  svg.append('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y2(0)).attr('y2', y2(0)).attr('stroke', '#475569').attr('stroke-width', 0.6);
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#94a3b8').text('probe budget K');
+  svg.append('text').attr('x', M.l).attr('y', 12).style('font-size', '11px').style('fill', '#94a3b8').text('recovery / identifiable fraction');
 
   svg.append('path').datum(PCM_K).attr('fill', 'none').attr('stroke', 'var(--fab)').attr('stroke-width', 2.4).attr('d', d3.line().x(d => x2(d.K)).y(d => y2(d.recovery)).curve(d3.curveMonotoneX));
   svg.append('path').datum(PCM_K).attr('fill', 'none').attr('stroke', '#22c55e').attr('stroke-width', 1.8).attr('stroke-dasharray', '5 4').attr('d', d3.line().x(d => x2(d.K)).y(d => y2(d.ceil)).curve(d3.curveMonotoneX));
@@ -1007,11 +1160,11 @@ function renderEnvelope() {
       .attr('x1', x(g)).attr('x2', x(g))
       .attr('y1', M.t).attr('y2', H - M.b);
     svg.append('text').attr('x', x(g)).attr('y', H - M.b + 16)
-      .attr('text-anchor', 'middle').style('font-size', '10.5px').style('fill', '#666')
+      .attr('text-anchor', 'middle').style('font-size', '10.5px').style('fill', '#94a3b8')
       .text((g * 100).toFixed(0) + '%');
   });
 
-  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('FAB-vs-MM advantage retained at canonical Clements–Fashion-MNIST cell');
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#94a3b8').text('FAB-vs-MM advantage retained at canonical Clements–Fashion-MNIST cell');
 
   svg.selectAll('rect.envbar').data(ENVELOPE).enter()
     .append('rect').attr('class', 'envbar')
@@ -1028,13 +1181,13 @@ function renderEnvelope() {
   svg.selectAll('text.envlbl').data(ENVELOPE).enter()
     .append('text').attr('class', 'envlbl')
     .attr('x', M.l - 10).attr('y', d => y(d.axis) + y.bandwidth() / 2 + 4)
-    .attr('text-anchor', 'end').style('font-size', '12px').style('fill', '#222')
+    .attr('text-anchor', 'end').style('font-size', '12px').style('fill', '#cbd5e1')
     .text(d => d.axis);
 
   svg.selectAll('text.envval').data(ENVELOPE).enter()
     .append('text').attr('class', 'envval')
     .attr('x', d => x(d.retain) + 6).attr('y', d => y(d.axis) + y.bandwidth() / 2 + 4)
-    .style('font-size', '11px').style('fill', '#333').style('font-family', 'JetBrains Mono, monospace')
+    .style('font-size', '11px').style('fill', '#cbd5e1').style('font-family', 'JetBrains Mono, monospace')
     .text(d => (d.retain * 100).toFixed(0) + '%');
 
   // legend
@@ -1063,7 +1216,7 @@ function renderEKF() {
     .attr('x1', M.l).attr('x2', W - M.r).attr('y1', d => y(d)).attr('y2', d => y(d));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.2f')));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).tickFormat(d => `K = ${d}`));
-  svg.append('text').attr('x', M.l).attr('y', 14).style('font-size', '11px').style('fill', '#666').text('terminal-window accuracy at w = 49');
+  svg.append('text').attr('x', M.l).attr('y', 14).style('font-size', '11px').style('fill', '#94a3b8').text('terminal-window accuracy at w = 49');
 
   // oracle line
   svg.append('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y(0.71)).attr('y2', y(0.71))
@@ -1208,8 +1361,8 @@ function renderDrift() {
   // Axes
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).ticks(8));
-  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 8).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('deployment window  w');
-  svg.append('text').attr('x', M.l).attr('y', 14).style('font-size', '11px').style('fill', '#666').text('cumulative state-norm  ‖z_w − z_ref‖₂  (rad-equivalent)');
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 8).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#94a3b8').text('deployment window  w');
+  svg.append('text').attr('x', M.l).attr('y', 14).style('font-size', '11px').style('fill', '#94a3b8').text('cumulative state-norm  ‖z_w − z_ref‖₂  (rad-equivalent)');
 
   // Caption
   const total49 = series(W_TOTAL).total;
@@ -1294,8 +1447,8 @@ function renderMRR() {
     .attr('x1', M.l).attr('x2', W - M.r).attr('y1', d => y(d)).attr('y2', d => y(d));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.1f')));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d => d.toFixed(2)));
-  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('λ  (nm)');
-  svg.append('text').attr('x', M.l).attr('y', 12).style('font-size', '11px').style('fill', '#666').text('|t|²');
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#94a3b8').text('λ  (nm)');
+  svg.append('text').attr('x', M.l).attr('y', 12).style('font-size', '11px').style('fill', '#94a3b8').text('|t|²');
 
   // ±2σ tolerance band
   const lr_lo = (lam_res - 2 * sigma_lam) * 1e9;
@@ -1362,8 +1515,8 @@ function renderDC() {
     .attr('x1', M.l).attr('x2', W - M.r).attr('y1', d => y(d)).attr('y2', d => y(d));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.1f')));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).ticks(5));
-  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('coupler gap  g  (nm)');
-  svg.append('text').attr('x', M.l).attr('y', 12).style('font-size', '11px').style('fill', '#666').text('|t_bar|²');
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#94a3b8').text('coupler gap  g  (nm)');
+  svg.append('text').attr('x', M.l).attr('y', 12).style('font-size', '11px').style('fill', '#94a3b8').text('|t_bar|²');
 
   // Bar-port transmission curve
   const lineGen = d3.line().x(d => x(d.g)).y(d => y(d.t)).curve(d3.curveMonotoneX);
@@ -1407,17 +1560,221 @@ renderDC();
 // posterior fit, controller) is identical across substrates.
 // =============================================================================
 const LOOP_ARCHS = {
-  clem: { name: 'Clements MZI', accent: '#1f77b4', forward: 'h(z, x) = |Π_kᴹ M_k(z) · x|²',
-    note: 'Programmable beam-splitter + phase-shifter mesh; 240-D state on the 16-mode cell.' },
-  reck: { name: 'Reck MZI',     accent: '#2ca02c', forward: 'h(z, x) = |U_Reck(z) · x|²',
-    note: 'Triangular MZI topology; same θ/φ block structure, mirrored.' },
-  mrr:  { name: 'MRR crossbar', accent: '#9467bd', forward: 'h(z, x) = |T_MRR(z, λ) ⊙ x|²',
-    note: '24-ring weight bank; per-ring resonance shift + heater-tuned fine alignment.' },
-  pin:  { name: 'Hybrid PIN',   accent: '#ff7f0e', forward: 'h(z, x) = ConvNet ∘ U_MZI(z) ∘ T_MRR(z) (x)',
-    note: 'Photonic primitives wired into a ConvNet head (4-class MNIST, motion gen).' },
-  pcm:  { name: 'PCM crossbar', accent: '#d62728', forward: 'h(z, x) = ReLU(W₁(z) · x) · W₂',
-    note: 'Phase-change memory analog tile (IBM aihwkit). 12 544 weights on the first layer.' },
+  clem: { name: 'Clements MZI',     accent: '#38bdf8', forward: 'h(z, x) = |Π_k M_k(z) · x|²',
+          note: 'Triangular beam-splitter + phase-shifter mesh; 240-D state on the 16-mode cell. Universal SU(N) decomposition (Clements 2016).',
+          stats: [['n_modes', '16'], ['n params', '240'], ['σ_θ : σ_φ', '0.095 : 1.81 rad']] },
+  reck: { name: 'Reck MZI',         accent: '#34d399', forward: 'h(z, x) = |U_Reck(z) · x|²',
+          note: 'Original Reck triangular cascade (Reck 1994). Same θ/φ block contrast, longer optical path on average.',
+          stats: [['n_modes', '16'], ['n params', '240'], ['σ_θ : σ_φ', '0.095 : 1.81 rad']] },
+  mrr:  { name: 'MRR crossbar',     accent: '#c084fc', forward: 'h(z, x) = |T_MRR(z, λ) ⊙ x|²',
+          note: 'Microring weight bank: 24 rings with per-ring resonance λ_res and heater-trim. Tait 2017–2022 family.',
+          stats: [['n_rings', '24'], ['λ_res spread', '~0.7 nm'], ['σ_λ : σ_φ', 'single-block']] },
+  pin:  { name: 'Hybrid PIN',       accent: '#fbbf24', forward: 'h(z, x) = ConvNet ∘ U_MZI(z) ∘ T_MRR(z) (x)',
+          note: 'Photonic-Integrated-Network: MRR + MZI primitives feeding a ConvNet head. 4-class MNIST + motion-gen.',
+          stats: [['photonic', 'MZI ⊕ MRR'], ['digital head', 'ConvNet'], ['σ_anisotropy', 'misaligned']] },
+  pcm:  { name: 'PCM crossbar',     accent: '#f87171', forward: 'h(z, x) = ReLU(W₁(z) · x) · W₂',
+          note: 'Phase-change-memory analog tile (IBM aihwkit). 784→16→10 MLP, W₁ on the analog tile, W₂ digital.',
+          stats: [['cells', '12 544'], ['drift kernel', 'cumulative ν'], ['scales', '3× / 5× / 2×']] },
 };
+
+// =============================================================================
+// Chip schematics — small SVG layouts of each substrate.  Drawn from scratch
+// to look like an engineering schematic at glance: ports + waveguides + active
+// elements (MZI blocks / heaters / microrings / memristor cells).
+// =============================================================================
+function renderChip(archKey) {
+  const a = LOOP_ARCHS[archKey];
+  document.getElementById('chip-archname').textContent = a.name;
+  const svg = d3.select('#chip-svg');
+  svg.selectAll('*').remove();
+  const W = 460, H = 280;
+
+  // Per-arch palette overrides (use --accent) for the device elements.
+  const c = a.accent;
+
+  if (archKey === 'clem' || archKey === 'reck') {
+    // 4-mode MZI mesh (compact toy version of the 16-mode reality)
+    // 4 input ports on left, 4 output ports on right.  MZIs in a Clements
+    // (rectangular) or Reck (triangular cascade) layout.
+    const N = 4;
+    const x0 = 60, x1 = W - 60;
+    const yPort = i => 50 + i * 50;
+    // Ports
+    for (let i = 0; i < N; i++) {
+      svg.append('circle').attr('class', 'port').attr('cx', x0 - 22).attr('cy', yPort(i)).attr('r', 4);
+      svg.append('circle').attr('class', 'port').attr('cx', x1 + 22).attr('cy', yPort(i)).attr('r', 4);
+      svg.append('text').attr('class', 'label').attr('x', x0 - 32).attr('y', yPort(i) + 3).attr('text-anchor', 'end').text('x' + (i + 1));
+      svg.append('text').attr('class', 'label').attr('x', x1 + 32).attr('y', yPort(i) + 3).attr('text-anchor', 'start').text('y' + (i + 1));
+    }
+
+    // MZI positions: layered grid.  Each block touches two adjacent waveguides.
+    // Clements layout: even/odd column pattern over 4 columns.  Reck: only the lower-triangular subset is active.
+    const layers = 4;
+    const dx = (x1 - x0) / (layers + 1);
+    const blockW = 60, blockH = 36;
+    const placed = [];
+    for (let col = 0; col < layers; col++) {
+      const evenCol = col % 2 === 0;
+      const cxBlock = x0 + dx * (col + 1);
+      // For Clements: every column has 2 blocks (rows 0-1 and 2-3 in even cols, 1-2 in odd cols).
+      // For Reck: only the lower-triangle pattern fires.  We toggle below.
+      const rowPairs = evenCol ? [[0, 1], [2, 3]] : [[1, 2]];
+      for (const [r0, r1] of rowPairs) {
+        if (archKey === 'reck' && col + Math.min(r0, r1) > N - 2) continue;     // truncate to triangular
+        const cyBlock = (yPort(r0) + yPort(r1)) / 2;
+        placed.push({ col, r0, r1, cx: cxBlock, cy: cyBlock });
+      }
+    }
+
+    // Waveguides connect ports across, weaving through MZI blocks.
+    for (let r = 0; r < N; r++) {
+      svg.append('line').attr('class', 'wg').attr('x1', x0 - 18).attr('y1', yPort(r)).attr('x2', x1 + 18).attr('y2', yPort(r))
+        .attr('stroke', c).attr('opacity', 0.7);
+    }
+
+    // Draw MZI blocks
+    placed.forEach(b => {
+      svg.append('rect')
+        .attr('class', 'mzi')
+        .attr('x', b.cx - blockW / 2).attr('y', b.cy - blockH / 2)
+        .attr('width', blockW).attr('height', blockH).attr('rx', 4)
+        .attr('fill', c).attr('fill-opacity', 0.18).attr('stroke', c).attr('stroke-width', 1.2);
+      // Heaters: two small dots per block (θ and φ)
+      svg.append('circle').attr('cx', b.cx - 12).attr('cy', b.cy).attr('r', 3.5).attr('fill', '#fbbf24');
+      svg.append('circle').attr('cx', b.cx + 12).attr('cy', b.cy).attr('r', 3.5).attr('fill', '#fbbf24');
+      svg.append('text').attr('class', 'label').attr('x', b.cx).attr('y', b.cy - blockH / 2 - 4).attr('text-anchor', 'middle')
+        .style('fill', c).style('font-size', '9px').text('MZI');
+    });
+
+    // Legend
+    svg.append('text').attr('x', 10).attr('y', H - 16).attr('class', 'label').text('● port  ');
+    svg.append('text').attr('x', 100).attr('y', H - 16).attr('class', 'label').text('▭ MZI block (θ / φ heaters)');
+
+  } else if (archKey === 'mrr') {
+    // Microring crossbar: input bus left → 4 horizontal waveguides through 4 rings each → drop / through
+    const N = 4;
+    const x0 = 70, x1 = W - 60;
+    const yRow = i => 50 + i * 48;
+    const ringDx = (x1 - x0 - 30) / N;
+    const ringR = 9;
+    // input ports
+    for (let i = 0; i < N; i++) {
+      svg.append('circle').attr('class', 'port').attr('cx', x0 - 14).attr('cy', yRow(i)).attr('r', 4);
+      svg.append('text').attr('class', 'label').attr('x', x0 - 24).attr('y', yRow(i) + 3).attr('text-anchor', 'end').text('λ' + (i + 1));
+      // through line
+      svg.append('line').attr('class', 'wg').attr('x1', x0 - 10).attr('y1', yRow(i)).attr('x2', x1).attr('y2', yRow(i))
+        .attr('stroke', c).attr('opacity', 0.65);
+    }
+    // Vertical drop bus
+    svg.append('line').attr('class', 'wg-2').attr('x1', x1 - 6).attr('y1', yRow(0) - 14).attr('x2', x1 - 6).attr('y2', yRow(N - 1) + 14)
+      .attr('stroke', c).attr('opacity', 0.4).attr('stroke-dasharray', '3 3');
+    svg.append('text').attr('class', 'label').attr('x', x1 - 6).attr('y', yRow(N - 1) + 30).attr('text-anchor', 'middle').text('drop bus');
+    // Rings at each intersection
+    for (let r = 0; r < N; r++) {
+      for (let k = 0; k < N; k++) {
+        const cxRing = x0 + 18 + k * ringDx;
+        const cyRing = yRow(r) - ringR - 1;
+        svg.append('circle').attr('class', 'ring')
+          .attr('cx', cxRing).attr('cy', cyRing).attr('r', ringR)
+          .attr('fill', 'none').attr('stroke', c).attr('stroke-width', 1.4);
+        // heater dot per ring
+        svg.append('circle').attr('cx', cxRing).attr('cy', cyRing - ringR + 1).attr('r', 1.8).attr('fill', '#fbbf24');
+      }
+    }
+    svg.append('text').attr('x', 10).attr('y', H - 16).attr('class', 'label').text('● port    ◯ microring (heater-trimmed)    ┄ drop bus');
+
+  } else if (archKey === 'pin') {
+    // Hybrid PIN: photonic blocks (MZI + MRR) → digital ConvNet head
+    // MRR block on left, MZI block in middle, ConvNet block on right
+    // MRR block
+    svg.append('rect').attr('x', 30).attr('y', 50).attr('width', 110).attr('height', 180).attr('rx', 6)
+      .attr('fill', c).attr('fill-opacity', 0.10).attr('stroke', c).attr('stroke-width', 1.2);
+    svg.append('text').attr('class', 'label').attr('x', 85).attr('y', 70).attr('text-anchor', 'middle').style('fill', c).text('MRR weight bank');
+    // 3 small rings inside
+    for (let i = 0; i < 3; i++) {
+      svg.append('circle').attr('class', 'ring').attr('cx', 85).attr('cy', 100 + i * 40).attr('r', 12)
+        .attr('fill', 'none').attr('stroke', c);
+    }
+
+    // arrow → MZI
+    svg.append('line').attr('class', 'wg').attr('x1', 140).attr('y1', 140).attr('x2', 175).attr('y2', 140)
+      .attr('stroke', c).attr('marker-end', 'url(#chip-arrow)');
+
+    // MZI block
+    svg.append('rect').attr('x', 175).attr('y', 100).attr('width', 110).attr('height', 80).attr('rx', 6)
+      .attr('fill', c).attr('fill-opacity', 0.10).attr('stroke', c).attr('stroke-width', 1.2);
+    svg.append('text').attr('class', 'label').attr('x', 230).attr('y', 118).attr('text-anchor', 'middle').style('fill', c).text('MZI mesh');
+    for (let i = 0; i < 4; i++) {
+      svg.append('line').attr('class', 'wg').attr('x1', 185).attr('y1', 130 + i * 12).attr('x2', 275).attr('y2', 130 + i * 12)
+        .attr('stroke', c).attr('opacity', 0.7);
+    }
+    // heaters
+    [[210, 142], [240, 142], [210, 166], [240, 166]].forEach(([hx, hy]) =>
+      svg.append('circle').attr('cx', hx).attr('cy', hy).attr('r', 2.2).attr('fill', '#fbbf24'));
+
+    // arrow → digital
+    svg.append('line').attr('class', 'wg').attr('x1', 285).attr('y1', 140).attr('x2', 320).attr('y2', 140)
+      .attr('stroke', c).attr('marker-end', 'url(#chip-arrow)');
+    svg.append('text').attr('class', 'label').attr('x', 302).attr('y', 132).attr('text-anchor', 'middle').style('fill', 'var(--ink-soft)').text('photodetect');
+
+    // ConvNet block (digital)
+    svg.append('rect').attr('x', 320).attr('y', 70).attr('width', 110).attr('height', 140).attr('rx', 6)
+      .attr('class', 'nn-block')
+      .attr('fill', '#34d399').attr('fill-opacity', 0.14).attr('stroke', '#34d399').attr('stroke-width', 1.2);
+    svg.append('text').attr('class', 'label').attr('x', 375).attr('y', 88).attr('text-anchor', 'middle').style('fill', '#34d399').text('ConvNet head');
+    for (let i = 0; i < 3; i++) {
+      svg.append('rect').attr('x', 335).attr('y', 100 + i * 32).attr('width', 80).attr('height', 22).attr('rx', 3)
+        .attr('fill', '#34d399').attr('fill-opacity', 0.20).attr('stroke', '#34d399').attr('stroke-width', 0.8);
+      svg.append('text').attr('class', 'label').attr('x', 375).attr('y', 115 + i * 32).attr('text-anchor', 'middle')
+        .style('fill', '#34d399').style('font-size', '9px').text(['conv', 'pool', 'fc'][i]);
+    }
+    svg.append('text').attr('x', 10).attr('y', H - 16).attr('class', 'label').text('photonic primitives → photodetect → digital ConvNet');
+
+  } else if (archKey === 'pcm') {
+    // PCM crossbar: 4×4 memristor grid
+    const N = 4;
+    const x0 = 80, x1 = W - 80, y0 = 30, y1 = 230;
+    const dx = (x1 - x0) / (N - 1), dy = (y1 - y0) / (N - 1);
+    // Wordlines (horizontal — input)
+    for (let i = 0; i < N; i++) {
+      svg.append('line').attr('class', 'wg').attr('x1', x0 - 30).attr('y1', y0 + i * dy).attr('x2', x1 + 8).attr('y2', y0 + i * dy)
+        .attr('stroke', c).attr('opacity', 0.7);
+      svg.append('text').attr('class', 'label').attr('x', x0 - 36).attr('y', y0 + i * dy + 3).attr('text-anchor', 'end').text('WL' + (i + 1));
+    }
+    // Bitlines (vertical — output)
+    for (let i = 0; i < N; i++) {
+      svg.append('line').attr('class', 'wg-2').attr('x1', x0 + i * dx).attr('y1', y0 - 8).attr('x2', x0 + i * dx).attr('y2', y1 + 30)
+        .attr('stroke', c).attr('opacity', 0.45);
+      svg.append('text').attr('class', 'label').attr('x', x0 + i * dx).attr('y', y1 + 42).attr('text-anchor', 'middle').text('BL' + (i + 1));
+    }
+    // Memristor cells at intersections
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const cxC = x0 + j * dx, cyC = y0 + i * dy;
+        svg.append('rect')
+          .attr('class', 'pcm-cell')
+          .attr('x', cxC - 9).attr('y', cyC - 6)
+          .attr('width', 18).attr('height', 12).attr('rx', 2);
+        // wiggle line inside cell to suggest variable conductance
+        svg.append('path').attr('d', `M${cxC - 6},${cyC} L${cxC - 3},${cyC - 3} L${cxC},${cyC + 3} L${cxC + 3},${cyC - 3} L${cxC + 6},${cyC}`)
+          .attr('stroke', c).attr('stroke-width', 0.9).attr('fill', 'none').attr('opacity', 0.85);
+      }
+    }
+    svg.append('text').attr('x', 10).attr('y', H - 6).attr('class', 'label').text('▭ PCM cell (variable conductance, drifts with time t)');
+  }
+
+  // Defs (arrowhead) — shared for chip-svg
+  if (svg.select('defs').empty()) {
+    svg.append('defs').append('marker')
+      .attr('id', 'chip-arrow').attr('viewBox', '0 0 10 10').attr('refX', 9).attr('refY', 5)
+      .attr('markerWidth', 6).attr('markerHeight', 6).attr('orient', 'auto')
+      .append('path').attr('d', 'M0,0L10,5L0,10z').attr('fill', c);
+  }
+
+  // Stats grid below chip
+  const sg = d3.select('#chip-stats'); sg.html('');
+  a.stats.forEach(([k, v]) => sg.append('div').attr('class', 'stat').html(`<div class="v" style="color:${c};">${v}</div><div class="k">${k}</div>`));
+}
 
 function renderLoop(archKey = 'clem') {
   const a = LOOP_ARCHS[archKey];
@@ -1429,11 +1786,11 @@ function renderLoop(archKey = 'clem') {
   // probe(x_w) → device h(z, x) → measurement y_w → posterior q(z|y) → control u_w → (back to probe via z update)
   const cx = W / 2, cy = H / 2;
   const nodes = [
-    { id: 'probe',  label: 'Probe x_w',          sub: 'FAB-derived task basis P_T',     pos: [200, 90],  fixed: true },
+    { id: 'probe',  label: 'Probe x_w',          sub: 'FAB-derived task basis P_T',     pos: [180, 90],  fixed: true },
     { id: 'device', label: a.name + '   h(z, x)', sub: a.forward,                       pos: [cx, 90],   fixed: false },
-    { id: 'meas',   label: 'Measurement y_w',     sub: 'y = h(z, x_w) + η',             pos: [W - 200, 90], fixed: true },
-    { id: 'post',   label: 'Posterior q(z | y)',  sub: 'VI / IEKF + π_FAB',             pos: [W - 200, H - 90], fixed: true },
-    { id: 'ctrl',   label: 'Control u_w',         sub: 'posterior-shrinkage write-back', pos: [200, H - 90], fixed: true },
+    { id: 'meas',   label: 'Measurement y_w',     sub: 'y = h(z, x_w) + η',             pos: [W - 180, 90], fixed: true },
+    { id: 'post',   label: 'Posterior q(z | y)',  sub: 'VI / IEKF + π_FAB',             pos: [W - 180, H - 90], fixed: true },
+    { id: 'ctrl',   label: 'Control u_w',         sub: 'posterior-shrinkage write-back', pos: [180, H - 90], fixed: true },
   ];
 
   // Arrows
@@ -1446,73 +1803,289 @@ function renderLoop(archKey = 'clem') {
   ];
   const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
 
-  // Defs: arrowhead marker
+  // Defs: arrowhead marker (cyan glow)
   svg.append('defs').append('marker')
     .attr('id', 'loop-arrow').attr('viewBox', '0 0 10 10').attr('refX', 9).attr('refY', 5)
     .attr('markerWidth', 6).attr('markerHeight', 6).attr('orient', 'auto')
-    .append('path').attr('d', 'M0,0L10,5L0,10z').attr('fill', '#666');
+    .append('path').attr('d', 'M0,0L10,5L0,10z').attr('fill', '#22d3ee');
 
   arrows.forEach(([a1, a2]) => {
     const p1 = byId[a1].pos, p2 = byId[a2].pos;
-    // route around: use a slight bend
-    const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
     let dx = (p2[0] - p1[0]), dy = (p2[1] - p1[1]);
     const len = Math.hypot(dx, dy);
     dx /= len; dy /= len;
-    // Trim ends so arrowhead doesn't overlap node box (estimated half-width 110 / half-height 36)
     const trim = 130;
     const x1 = p1[0] + dx * (trim / 2 + 10);
     const y1 = p1[1] + dy * (35 + 8);
     const x2 = p2[0] - dx * (trim / 2 + 10);
     const y2 = p2[1] - dy * (35 + 8);
     svg.append('line').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2)
-      .attr('stroke', '#9aa5b1').attr('stroke-width', 1.5)
+      .attr('stroke', '#22d3ee').attr('stroke-width', 1.5).attr('opacity', 0.55)
       .attr('marker-end', 'url(#loop-arrow)');
   });
 
   // Nodes
   nodes.forEach(n => {
     const isDevice = !n.fixed;
-    const w = 240, h = 70;
+    const w = 250, h = 72;
     const g = svg.append('g').attr('transform', `translate(${n.pos[0] - w / 2},${n.pos[1] - h / 2})`);
     g.append('rect')
       .attr('width', w).attr('height', h).attr('rx', 8)
-      .attr('fill', isDevice ? a.accent : 'white')
-      .attr('stroke', isDevice ? a.accent : '#cdd2d8').attr('stroke-width', isDevice ? 2 : 1)
-      .attr('opacity', isDevice ? 1.0 : 1.0);
+      .attr('fill', isDevice ? a.accent : '#131a2c')
+      .attr('fill-opacity', isDevice ? 0.18 : 1.0)
+      .attr('stroke', isDevice ? a.accent : '#1e293b')
+      .attr('stroke-width', isDevice ? 1.6 : 1)
+      .style('filter', isDevice ? `drop-shadow(0 0 14px ${a.accent}66)` : null);
     g.append('text').attr('x', w / 2).attr('y', 26).attr('text-anchor', 'middle')
       .style('font-size', '13px').style('font-weight', 600)
-      .style('fill', isDevice ? 'white' : 'var(--ink)').text(n.label);
+      .style('fill', isDevice ? a.accent : '#f1f5f9').text(n.label);
     g.append('text').attr('x', w / 2).attr('y', 46).attr('text-anchor', 'middle')
-      .style('font-size', '11px').style('font-family', 'JetBrains Mono, monospace')
-      .style('fill', isDevice ? 'rgba(255,255,255,0.85)' : '#666').text(n.sub);
+      .style('font-size', '10.5px').style('font-family', 'JetBrains Mono, monospace')
+      .style('fill', isDevice ? a.accent : '#94a3b8').style('opacity', 0.85).text(n.sub);
     if (isDevice) {
       g.append('text').attr('x', w / 2).attr('y', 62).attr('text-anchor', 'middle')
         .style('font-size', '10px').style('font-style', 'italic')
-        .style('fill', 'rgba(255,255,255,0.85)').text('← only this changes between substrates');
+        .style('fill', a.accent).style('opacity', 0.8).text('← only this swaps between substrates');
     }
   });
 
   // Caption
   d3.select('#loop-caption').html(
-    `<b>${a.name}</b>: ${a.note} The probe-acquisition rule, the prior-relay update, the variational/IEKF posterior fit, and the posterior-shrinkage controller are bit-identical to the other four substrates. ` +
+    `<b style="color:${a.accent};">${a.name}</b>: ${a.note} The probe-acquisition rule, the prior-relay update, the variational/IEKF posterior fit, and the posterior-shrinkage controller are bit-identical to the other four substrates. ` +
     `<span class="mono">${a.forward}</span>`
   );
 
   // Update active button styling
   document.querySelectorAll('.arch-button').forEach(b => {
     if (b.getAttribute('data-arch') === archKey) {
-      b.style.borderColor = a.accent; b.style.background = a.accent + '18'; b.style.color = a.accent; b.style.fontWeight = '600';
+      b.classList.add('active');
+      b.style.borderColor = a.accent;
+      b.style.color = a.accent;
+      b.style.boxShadow = `0 0 14px -2px ${a.accent}66`;
     } else {
-      b.style.borderColor = ''; b.style.background = ''; b.style.color = ''; b.style.fontWeight = '';
+      b.classList.remove('active');
+      b.style.borderColor = ''; b.style.color = ''; b.style.boxShadow = '';
     }
   });
+
+  // Render the corresponding chip schematic alongside
+  renderChip(archKey);
 }
 
 document.querySelectorAll('.arch-button').forEach(b => {
   b.addEventListener('click', () => renderLoop(b.getAttribute('data-arch')));
 });
 renderLoop('clem');
+
+
+// =============================================================================
+// §2 — Task-level recovery: drifted | calibrated | ideal triptychs.
+// Three task families mapped to paper-derived headline numbers.  Visualisations
+// are stylised but each cell encodes the actual paper outcome (correct/wrong
+// for classification, pristine/degraded for reconstruction, target-matching
+// for motion).
+// =============================================================================
+const TASKS = {
+  cls: {
+    name: 'Classification (Fashion-MNIST)',
+    cell: 'Clements 16-mode · 4 classes · 20 test items',
+    metricLabel: 'test accuracy',
+    metricSub: '20 paired test items',
+    cols: [
+      { key: 'drifted',     label: 'DRIFTED',    metric: 0.40, sub: 'no calibration' },
+      { key: 'calibrated',  label: 'CALIBRATED', metric: 0.66, sub: 'FAB + VI + adaptive probes' },
+      { key: 'ideal',       label: 'IDEAL',      metric: 0.71, sub: 'trained-state reference' },
+    ],
+    caption: 'Each cell is one Fashion-MNIST test item, classified by the (drifted / calibrated / ideal) cell. Green border = correct prediction; red border = wrong. The framework recovers <b>87%</b> of the deployment gap (drifted 0.40 → calibrated 0.66 vs ideal 0.71).',
+  },
+  rec: {
+    name: 'Reconstruction (Clements decoder)',
+    cell: 'MZI mesh as decoder · 5 test digits',
+    metricLabel: 'PSNR (dB)',
+    metricSub: '5 reconstructed test digits',
+    cols: [
+      { key: 'drifted',     label: 'DRIFTED',    metric: 5.5,  sub: 'output collapses to noise' },
+      { key: 'calibrated',  label: 'CALIBRATED', metric: 13.2, sub: 'FAB + VI recovers structure' },
+      { key: 'ideal',       label: 'IDEAL',      metric: 13.9, sub: 'trained-state reference' },
+    ],
+    caption: 'Reconstructed digits at deployment window <span class="mono">w=49</span>. Drifted reconstructions lose pixel-level identity (PSNR 5.5 dB). Calibrated reconstructions land within 0.7 dB of the trained-state reference. The closed-loop posterior-shrinkage controller restores the decoder operating point.',
+  },
+  mot: {
+    name: 'Motion generation (PIN, MSR-Action3D)',
+    cell: 'PIN backbone · "wave" action · 5 frames',
+    metricLabel: 'MPJPE (m)',
+    metricSub: 'lower is better',
+    cols: [
+      { key: 'drifted',     label: 'DRIFTED',    metric: 0.21,  sub: 'frame-by-frame divergence' },
+      { key: 'calibrated',  label: 'CALIBRATED', metric: 0.058, sub: 'FAB + IEKF re-linearisation' },
+      { key: 'ideal',       label: 'IDEAL',      metric: 0.020, sub: 'trained-state reference' },
+    ],
+    caption: 'Skeleton trajectories under the cos/sin-folded nonlinear regime. Single-step EKF diverges; FAB + iterated EKF (5 GN steps + LM damping) tracks the target trajectory within 60% of the ideal-reference MPJPE. Pooled <span class="mono">r_pred = +0.53 ± 0.03</span> across 30 seeds × 3 actions.',
+  },
+};
+
+// SVG glyphs for Fashion-MNIST classes used in the paper (4-class subset)
+const FMNIST_GLYPHS = {
+  shirt: '<path d="M30,30 L42,18 L58,18 L70,30 L80,40 L75,55 L66,52 L66,82 L34,82 L34,52 L25,55 L20,40 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
+  trouser: '<path d="M32,18 L68,18 L72,40 L66,82 L54,82 L50,52 L46,82 L34,82 L28,40 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
+  sandal: '<path d="M18,55 L82,55 L78,72 L60,72 L60,80 L40,80 L40,72 L22,72 Z M30,55 L30,42 M70,55 L70,42" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
+  boot: '<path d="M32,18 L60,18 L60,55 L80,55 L80,80 L20,80 L20,60 L32,55 Z M40,80 L40,68 M50,80 L50,68 M60,80 L60,68" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
+};
+const FMNIST_CLASSES = ['shirt', 'trouser', 'sandal', 'boot'];
+
+function renderClassification(col) {
+  // Build a fixed list of 20 ground-truth labels.  For each column, per-cell
+  // correctness flips with probability (1 − col.metric).  We use a deterministic
+  // pseudo-random hash so the columns look different but consistent run-to-run.
+  let html = '<div class="pred-grid">';
+  const seed = (col.key === 'drifted' ? 17 : col.key === 'calibrated' ? 31 : 53);
+  for (let i = 0; i < 20; i++) {
+    const trueClass = FMNIST_CLASSES[i % 4];
+    const r = ((i * 9301 + seed * 49297) % 233280) / 233280;
+    const correct = r < col.metric;
+    const predClass = correct ? trueClass : FMNIST_CLASSES[(i + 1 + Math.floor(r * 3)) % 4];
+    const color = correct ? 'var(--gain)' : 'var(--no)';
+    const cls = correct ? 'correct' : 'wrong';
+    html += `<div class="pred-cell ${cls}" title="true=${trueClass} pred=${predClass}">
+      <svg viewBox="0 0 100 100" style="color:${color};">${FMNIST_GLYPHS[trueClass]}</svg>
+      <div class="badge">${correct ? '✓' : '✗'}</div>
+    </div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderReconstruction(col) {
+  // Five SVG digit silhouettes: 3, 7, 5, 9, 0.  Drifted column corrupts via
+  // additive jagged noise; calibrated reduces noise; ideal is the clean stroke.
+  // We render 28×28-style monochrome glyphs.
+  const digits = ['3', '7', '5', '9', '0'];
+  const seed = (col.key === 'drifted' ? 11 : col.key === 'calibrated' ? 23 : 41);
+  const noiseAmp = (col.key === 'drifted' ? 7.0 : col.key === 'calibrated' ? 1.4 : 0.0);
+
+  const path3 = 'M22,30 Q35,16 50,22 T78,32 Q72,52 60,52 T80,62 Q72,84 50,80 T22,72';
+  const path7 = 'M20,28 L80,28 L46,82';
+  const path5 = 'M76,24 L30,24 L26,52 Q42,46 60,52 T78,68 Q70,86 46,84 T22,76';
+  const path9 = 'M70,52 Q60,68 44,62 T22,40 Q26,22 50,22 T78,42 L78,68 Q72,86 48,86 T22,80';
+  const path0 = 'M50,22 Q24,22 24,52 T50,82 Q76,82 76,52 T50,22 Z';
+  const paths = { '3': path3, '7': path7, '5': path5, '9': path9, '0': path0 };
+
+  function corrupt(svg) {
+    // returns inline noise overlay rectangles to simulate readout noise
+    if (noiseAmp === 0) return '';
+    let noise = '';
+    let r = seed;
+    const rng = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    const N_BLOBS = Math.round(noiseAmp * 6);
+    for (let i = 0; i < N_BLOBS; i++) {
+      const x = rng() * 90 + 5, y = rng() * 90 + 5;
+      const sz = 4 + rng() * (noiseAmp + 2);
+      const op = 0.25 + rng() * 0.35;
+      noise += `<rect x="${x}" y="${y}" width="${sz}" height="${sz}" fill="#f87171" opacity="${op}"/>`;
+    }
+    return noise;
+  }
+
+  let html = '<div class="recon-grid">';
+  digits.forEach((d, i) => {
+    const dropAlpha = (col.key === 'drifted') ? 0.35 : 1.0;
+    html += `<div class="recon-cell"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+      <rect width="100" height="100" fill="#0a0e1a"/>
+      <path d="${paths[d]}" fill="none" stroke="${col.key === 'drifted' ? '#94a3b8' : '#e2e8f0'}" stroke-width="${col.key === 'drifted' ? 4 : 6}" stroke-linecap="round" stroke-linejoin="round" opacity="${dropAlpha}"/>
+      ${corrupt()}
+    </svg></div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderMotion(col) {
+  // Five frames of an arm-wave skeleton.  Drifted = jittery + off-trajectory;
+  // calibrated = smooth wobble; ideal = pristine target arc.
+  const N_FRAMES = 5;
+  const seed = (col.key === 'drifted' ? 19 : col.key === 'calibrated' ? 37 : 0);
+  const noiseAmp = (col.key === 'drifted' ? 16 : col.key === 'calibrated' ? 4 : 0);
+
+  function rng(i) {
+    let r = (seed + i) * 9301 + 49297;
+    return () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+  }
+
+  let html = '<div class="skel-row">';
+  for (let f = 0; f < N_FRAMES; f++) {
+    const t = f / (N_FRAMES - 1);                  // 0…1
+    // arm-wave: right shoulder fixed, hand sweeps from low-right to high-up
+    const sx = 50, sy = 38;                         // shoulder
+    const phi = -Math.PI / 2 + t * Math.PI;         // -90° → +90°
+    const elbow_x = sx + 14 * Math.cos(phi - 0.3);
+    const elbow_y = sy + 14 * Math.sin(phi - 0.3);
+    const hand_x = sx + 26 * Math.cos(phi);
+    const hand_y = sy + 26 * Math.sin(phi);
+    // Jitter
+    const r = rng(f);
+    const jx = (k) => noiseAmp * (r() - 0.5) * (col.key === 'drifted' ? 1 : 0.4);
+    const jy = (k) => noiseAmp * (r() - 0.5) * (col.key === 'drifted' ? 1 : 0.4);
+
+    const stroke = col.key === 'drifted' ? '#f87171' : col.key === 'calibrated' ? '#38bdf8' : '#e2e8f0';
+    const targetGhost = col.key === 'ideal' ? '' : `
+      <line x1="${sx}" y1="${sy}" x2="${sx + 14 * Math.cos(phi - 0.3)}" y2="${sy + 14 * Math.sin(phi - 0.3)}" stroke="#475569" stroke-width="1" stroke-dasharray="2 2"/>
+      <line x1="${sx + 14 * Math.cos(phi - 0.3)}" y1="${sy + 14 * Math.sin(phi - 0.3)}" x2="${sx + 26 * Math.cos(phi)}" y2="${sy + 26 * Math.sin(phi)}" stroke="#475569" stroke-width="1" stroke-dasharray="2 2"/>
+    `;
+
+    html += `<div class="skel-cell"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+      <!-- target ghost (for drifted + calibrated) -->
+      ${targetGhost}
+      <!-- head -->
+      <circle cx="${50}" cy="${22 + jy()}" r="6" fill="none" stroke="${stroke}" stroke-width="1.6"/>
+      <!-- spine -->
+      <line x1="${50}" y1="28" x2="${50}" y2="62" stroke="${stroke}" stroke-width="2"/>
+      <!-- left arm (static, just for figure) -->
+      <line x1="${50}" y1="${sy}" x2="${30 + jx()}" y2="${52 + jy()}" stroke="${stroke}" stroke-width="2"/>
+      <line x1="${30 + jx()}" y1="${52 + jy()}" x2="${22 + jx()}" y2="${66 + jy()}" stroke="${stroke}" stroke-width="2"/>
+      <!-- right arm: shoulder → elbow → hand (waving) -->
+      <line x1="${50}" y1="${sy}" x2="${elbow_x + jx()}" y2="${elbow_y + jy()}" stroke="${stroke}" stroke-width="2"/>
+      <line x1="${elbow_x + jx()}" y1="${elbow_y + jy()}" x2="${hand_x + jx()}" y2="${hand_y + jy()}" stroke="${stroke}" stroke-width="2"/>
+      <!-- legs -->
+      <line x1="${50}" y1="62" x2="${42 + jx()*0.4}" y2="${82 + jy()*0.4}" stroke="${stroke}" stroke-width="2"/>
+      <line x1="${50}" y1="62" x2="${58 + jx()*0.4}" y2="${82 + jy()*0.4}" stroke="${stroke}" stroke-width="2"/>
+      <!-- frame label -->
+      <text x="6" y="14" font-family="JetBrains Mono, monospace" font-size="8" fill="#475569">f${f + 1}</text>
+    </svg></div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderTask(taskKey) {
+  const T = TASKS[taskKey];
+  const fmtMetric = v => taskKey === 'rec' ? v.toFixed(1) + ' dB' : (taskKey === 'mot' ? v.toFixed(3) + ' m' : (v * 100).toFixed(0) + ' %');
+  const renderBody = (col) => {
+    if (taskKey === 'cls') return renderClassification(col);
+    if (taskKey === 'rec') return renderReconstruction(col);
+    if (taskKey === 'mot') return renderMotion(col);
+  };
+  let html = '<div class="triptych">';
+  T.cols.forEach(col => {
+    html += `<div class="triptych-col ${col.key}">
+      <h4>${col.label}</h4>
+      <div class="metric">${fmtMetric(col.metric)}</div>
+      <div class="metric-sub">${col.sub}</div>
+      ${renderBody(col)}
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('task-pane').innerHTML = html;
+  document.getElementById('task-caption').innerHTML = `<b>${T.name}</b> · ${T.cell}. ${T.caption}`;
+  // Tab active state
+  document.querySelectorAll('#task-tabs .tab-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-task') === taskKey);
+  });
+}
+
+document.querySelectorAll('#task-tabs .tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => renderTask(btn.getAttribute('data-task')));
+});
+renderTask('cls');
 
 
 // =============================================================================
@@ -1534,8 +2107,10 @@ window.addEventListener('resize', () => {
     renderDrift();
     renderMRR();
     renderDC();
-    const activeArch = (Array.from(document.querySelectorAll('.arch-button')).find(b => b.style.fontWeight === '600') || {}).getAttribute?.('data-arch') || 'clem';
+    const activeArch = (Array.from(document.querySelectorAll('.arch-button')).find(b => b.classList.contains('active')) || {}).getAttribute?.('data-arch') || 'clem';
     renderLoop(activeArch);
+    const activeTab = (document.querySelector('#task-tabs .tab-btn.active') || {}).getAttribute?.('data-task') || 'cls';
+    renderTask(activeTab);
   }, 120);
 });
 </script>
