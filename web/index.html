@@ -248,8 +248,8 @@
 <!-- ======================== SECTION: PROBLEM ======================== -->
 <section>
   <div class="wrap">
-    <h2>1 — Drift opens a recurring deployment gap</h2>
-    <p class="lead">Fabrication imperfections, thermal noise, slow phase-shifter drift and readout noise jointly displace the deployed optical state from its trained operating point. The same pattern shows up across every primitive we tested.</p>
+    <h2>1 — Drift opens a recurring deployment gap <span style="color:var(--ink-soft); font-weight:500; font-size:0.7em;">— same pattern, four substrates</span></h2>
+    <p class="lead">Fabrication imperfections, thermal noise, slow phase-shifter drift and readout noise jointly displace the deployed optical state from its trained operating point. <b>Click any architecture chip</b> below — the same calibration loop recovers performance on all four, with no per-platform retuning.</p>
     <div class="grid-4" id="arch-chips" style="margin-top: 28px;"></div>
     <div class="panel" style="margin-top: 14px;">
       <svg id="arch-chart" width="100%" height="280" viewBox="0 0 1000 280" preserveAspectRatio="none"></svg>
@@ -259,10 +259,30 @@
   </div>
 </section>
 
+<!-- ======================== SECTION: DRIFT SOURCES ======================== -->
+<section>
+  <div class="wrap">
+    <h2>2 — Where the drift actually comes from</h2>
+    <p class="lead">Deployment drift is not one process but four, on different timescales. Toggle each cause to see how it adds to the cumulative state-space displacement <span class="mono">‖z<sub>w</sub> − z<sub>ref</sub>‖₂</span>. The framework assumes nothing about the kernel — only that it's stochastic and prior-anchored.</p>
+    <div class="panel" style="margin-top: 24px;">
+      <div class="control-row" id="drift-toggles">
+        <span class="control-label">Drift sources</span>
+        <button class="pill drift-toggle active" data-source="brownian" style="border-color:#1f77b4;">● Brownian phase drift</button>
+        <button class="pill drift-toggle active" data-source="aging" style="border-color:#ff7f0e;">● Long-term aging</button>
+        <button class="pill drift-toggle active" data-source="stress" style="border-color:#2ca02c;">● Stress relaxation</button>
+        <button class="pill drift-toggle active" data-source="readout" style="border-color:#9467bd;">● Readout noise</button>
+      </div>
+      <svg id="drift-svg" width="100%" height="280" viewBox="0 0 1000 280" preserveAspectRatio="none"></svg>
+      <p class="caption" id="drift-caption"></p>
+    </div>
+  </div>
+</section>
+
+
 <!-- ======================== SECTION: METHOD ======================== -->
 <section>
   <div class="wrap">
-    <h2>2 — Three components, one closed loop</h2>
+    <h2>3 — Three components, one closed loop</h2>
     <p class="lead">The framework treats deployment calibration as <i>sequential Bayesian state inference</i>: a fabrication-informed prior anchors the unidentified subspace; iterative variational inference (or IEKF in the cos/sin-folded regime) finds the posterior; the controller writes back a posterior-shrinkage update.</p>
     <div class="grid-2" style="margin-top: 28px;">
       <div class="panel">
@@ -298,10 +318,91 @@
   </div>
 </section>
 
+<!-- ======================== SECTION: GEOMETRY → PRIOR ======================== -->
+<section>
+  <div class="wrap">
+    <h2>4 — Where the FAB prior comes from</h2>
+    <p class="lead">The prior is not a hyperparameter we tune. It is a Monte-Carlo push-forward through the device-level electromagnetic simulation. Drag the sliders below — see how a 5 nm fabrication tolerance on coupler gap propagates through varFDTD into the splitting-angle prior <span class="mono">σ<sub>θ</sub></span>, and how a 5 nm radius tolerance shifts the microring resonance.</p>
+    <div class="grid-2" style="margin-top: 24px;">
+
+      <!-- ===== MRR toy ===== -->
+      <div class="panel">
+        <h3>Microring resonator (MRR)</h3>
+        <p style="font-size:0.88rem; margin-top:0;">Resonance <span class="mono">λ<sub>res</sub> = 2π R n<sub>eff</sub>(w)/m</span>. Lithography sets <i>R</i> and <i>w</i>; their tolerances become a Gaussian prior on <span class="mono">λ<sub>res</sub></span> — and on the effective phase shift the mesh sees at deployment.</p>
+        <div class="control-row" style="margin-top:8px;">
+          <span class="control-label">ring radius R (μm)</span>
+          <input type="range" id="mrr-R" min="8" max="14" step="0.05" value="10">
+          <span class="value-readout" id="mrr-R-v">10.00</span>
+        </div>
+        <div class="control-row">
+          <span class="control-label">waveguide w (nm)</span>
+          <input type="range" id="mrr-w" min="400" max="500" step="1" value="450">
+          <span class="value-readout" id="mrr-w-v">450</span>
+        </div>
+        <div class="control-row">
+          <span class="control-label">fab tolerance σ<sub>R</sub> (nm)</span>
+          <input type="range" id="mrr-sR" min="0" max="10" step="0.5" value="5">
+          <span class="value-readout" id="mrr-sR-v">5.0</span>
+        </div>
+        <svg id="mrr-svg" width="100%" height="220" viewBox="0 0 480 220" preserveAspectRatio="none"></svg>
+        <div id="mrr-stats" class="stat-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 4px;"></div>
+        <p class="caption">Lorentzian transmission dip at <span class="mono">λ<sub>res</sub></span>. The <b style="color:#ff7f0e;">orange band</b> is the ±2σ Monte-Carlo envelope under the chosen <span class="mono">σ<sub>R</sub></span>. The induced σ<sub>λ</sub> is what the FAB prior on the <i>microring block</i> of <span class="mono">z</span> records — and what the framework's adaptive probes have to resolve under partial observability.</p>
+      </div>
+
+      <!-- ===== DC toy ===== -->
+      <div class="panel">
+        <h3>Directional coupler (DC) inside the MZI</h3>
+        <p style="font-size:0.88rem; margin-top:0;">Splitting <span class="mono">θ = κ(g)·L</span> with <span class="mono">κ(g) ∝ exp(−g/g₀)</span>. The MZI's internal phase-shifter <span class="mono">θ</span> is set rigidly by lithography; only the external phase <span class="mono">φ</span> is heater-tuned and drifts. This is the origin of the <b>σ<sub>θ</sub> ≪ σ<sub>φ</sub></b> block contrast that drives the rank-anisotropy mechanism.</p>
+        <div class="control-row" style="margin-top:8px;">
+          <span class="control-label">coupler gap g (nm)</span>
+          <input type="range" id="dc-g" min="120" max="280" step="2" value="200">
+          <span class="value-readout" id="dc-g-v">200</span>
+        </div>
+        <div class="control-row">
+          <span class="control-label">coupler length L (μm)</span>
+          <input type="range" id="dc-L" min="6" max="20" step="0.1" value="12">
+          <span class="value-readout" id="dc-L-v">12.0</span>
+        </div>
+        <div class="control-row">
+          <span class="control-label">fab tolerance σ<sub>g</sub> (nm)</span>
+          <input type="range" id="dc-sg" min="0" max="15" step="0.5" value="5">
+          <span class="value-readout" id="dc-sg-v">5.0</span>
+        </div>
+        <svg id="dc-svg" width="100%" height="220" viewBox="0 0 480 220" preserveAspectRatio="none"></svg>
+        <div id="dc-stats" class="stat-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 4px;"></div>
+        <p class="caption">Bar-port transmission <span class="mono">|t<sub>bar</sub>|² = cos²(θ/2)</span> across the coupler-gap range. The vertical line marks the operating point. The propagated σ<sub>θ</sub> = |∂θ/∂g|·σ<sub>g</sub> becomes the <i>θ-block</i> of the FAB prior. Compare to σ<sub>φ</sub> ≈ π/√3 ≈ 1.81 rad on the heater block — orders of magnitude looser. <b>That asymmetry is the prior.</b></p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== SECTION: ARCHITECTURE-AGNOSTIC LOOP ======================== -->
+<section>
+  <div class="wrap">
+    <h2>5 — Architecture-agnostic by construction</h2>
+    <p class="lead">Only the device map <span class="mono">h(z, x)</span> is platform-specific. The probe-acquisition rule, the prior-relay update, the variational posterior fit, and the posterior-shrinkage controller are identical across substrates. Click any architecture below — the central box of the calibration loop swaps, but every other component stays put.</p>
+    <div class="panel" style="margin-top: 24px;">
+      <div class="control-row" style="margin-bottom:6px;">
+        <span class="control-label">Forward map h(z, x)</span>
+        <button class="pill arch-button" data-arch="clem">Clements MZI</button>
+        <button class="pill arch-button" data-arch="reck">Reck MZI</button>
+        <button class="pill arch-button" data-arch="mrr">MRR crossbar</button>
+        <button class="pill arch-button" data-arch="pin">Hybrid PIN</button>
+        <button class="pill arch-button" data-arch="pcm">Memristive PCM</button>
+      </div>
+      <svg id="loop-svg" width="100%" height="320" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid meet"></svg>
+      <p class="caption" id="loop-caption"></p>
+    </div>
+  </div>
+</section>
+
+
 <!-- ======================== SECTION: K-SWEEP ======================== -->
 <section>
   <div class="wrap">
-    <h2>3 — The structured prior matters most when probes are scarce</h2>
+    <h2>6 — The structured prior matters most when probes are scarce</h2>
     <p class="lead">As the probe budget K shrinks, output-only correctors (ridge, residual MLP) fall behind. Bayesian state inference under the FAB prior holds its recovery — because the prior fills the under-determined subspace.</p>
     <div class="panel" style="margin-top: 24px;">
       <div class="control-row">
@@ -323,7 +424,7 @@
 <!-- ======================== SECTION: CROSS-SUBSTRATE ======================== -->
 <section>
   <div class="wrap">
-    <h2>4 — The same loop transfers to memristive analogue hardware</h2>
+    <h2>7 — The same loop transfers to memristive analogue hardware</h2>
     <p class="lead">No architectural change. We swap the photonic forward map <span class="mono">h(·)</span> for a phase-change-memory crossbar simulated by IBM <i>aihwkit</i>, build a per-cell anisotropic FAB prior whose width grows with target conductance, and run the same sequential update.</p>
     <div class="grid-2" style="margin-top: 24px;">
       <div class="panel">
@@ -343,7 +444,7 @@
 <!-- ======================== SECTION: ENVELOPE ======================== -->
 <section>
   <div class="wrap">
-    <h2>5 — An honest deployment envelope</h2>
+    <h2>8 — An honest deployment envelope</h2>
     <p class="lead">Not magic. Five model-mismatch axes delineate what the framework retains under stress. Hover each axis for the retained-advantage fraction at the canonical Clements–Fashion-MNIST cell.</p>
     <div class="panel" style="margin-top: 24px;">
       <svg id="envelope-svg" width="100%" height="320" viewBox="0 0 1000 320" preserveAspectRatio="none"></svg>
@@ -355,7 +456,7 @@
 <!-- ======================== SECTION: EKF K-SWEEP ======================== -->
 <section>
   <div class="wrap">
-    <h2>6 — What single-step EKF cannot do</h2>
+    <h2>9 — What single-step EKF cannot do</h2>
     <p class="lead">A natural reviewer question: <i>does the FAB prior add value on top of state-space inference?</i> We swept FAB+EKF vs no-prior+EKF over K∈{5,10,20,46}. The posterior means are bit-identical. The framework's contribution is the joint pipeline, not the prior alone.</p>
     <div class="panel" style="margin-top: 24px;">
       <div class="legend-row" style="justify-content:flex-end; padding-right:8px;">
@@ -1004,6 +1105,417 @@ renderEKF();
 
 
 // =============================================================================
+// §2 — Drift sources: stacked decomposition of the cumulative drift state norm.
+// Four physical contributions, each toggleable; the chart shows the TOTAL drift
+// state-norm trajectory under the active subset of sources.
+// =============================================================================
+const DRIFT_SOURCES = {
+  brownian: {
+    name: 'Brownian phase drift',
+    desc: 'Per-window AR(1) increment on the heater-driven phase shifters; σ_step ≈ 0.020 rad/window. Accumulates as √w over a deployment.',
+    color: '#1f77b4',
+    weight: 0.020,                                 // per-window σ on φ block
+    profile: w => Math.sqrt(Math.max(0, w)),       // ∝√w cumulative
+  },
+  aging: {
+    name: 'Long-term aging',
+    desc: 'Slow monotonic drift in the heater calibration constants over weeks-to-months. Dominates at large w.',
+    color: '#ff7f0e',
+    weight: 0.040,
+    profile: w => w / 50,                          // linear
+  },
+  stress: {
+    name: 'Stress relaxation',
+    desc: 'Mechanical/thermal stress in the waveguide cladding relaxes over the first ~20 windows after fabrication; saturates.',
+    color: '#2ca02c',
+    weight: 0.50,
+    profile: w => 1 - Math.exp(-w / 8),            // saturating exponential
+  },
+  readout: {
+    name: 'Readout shot+thermal noise',
+    desc: 'Stationary observation noise (not cumulative drift). Adds a white-noise floor to the per-window state estimate.',
+    color: '#9467bd',
+    weight: 0.18,
+    profile: w => 1,                               // constant magnitude
+  },
+};
+
+const driftActive = new Set(['brownian', 'aging', 'stress', 'readout']);
+
+function renderDrift() {
+  const svg = d3.select('#drift-svg');
+  svg.selectAll('*').remove();
+  const W = 1000, H = 280, M = { l: 60, r: 40, t: 22, b: 42 };
+
+  const W_TOTAL = 50;
+  const x = d3.scaleLinear().domain([0, W_TOTAL]).range([M.l, W - M.r]);
+  const y = d3.scaleLinear().domain([0, 2.4]).range([H - M.b, M.t]);
+
+  // Build stacked series
+  const sources = Object.keys(DRIFT_SOURCES);
+  const series = w => {
+    let total = 0;
+    const parts = {};
+    for (const k of sources) {
+      const v = driftActive.has(k) ? DRIFT_SOURCES[k].weight * DRIFT_SOURCES[k].profile(w) : 0;
+      parts[k] = v;
+      total += v;
+    }
+    return { total, parts };
+  };
+  const xs = d3.range(0, W_TOTAL + 1);
+
+  // Gridlines
+  svg.append('g').selectAll('line').data(y.ticks(5)).enter()
+    .append('line').attr('class', 'gridline')
+    .attr('x1', M.l).attr('x2', W - M.r)
+    .attr('y1', d => y(d)).attr('y2', d => y(d));
+
+  // Stacked area: build from bottom up using cumulative offsets
+  let cum = xs.map(() => 0);
+  sources.forEach(k => {
+    if (!driftActive.has(k)) return;
+    const top = xs.map((w, i) => cum[i] + DRIFT_SOURCES[k].weight * DRIFT_SOURCES[k].profile(w));
+    const area = d3.area()
+      .x((_, i) => x(xs[i]))
+      .y0((_, i) => y(cum[i]))
+      .y1((_, i) => y(top[i]))
+      .curve(d3.curveMonotoneX);
+    svg.append('path')
+      .datum(xs)
+      .attr('d', area)
+      .attr('fill', DRIFT_SOURCES[k].color)
+      .attr('opacity', 0.55)
+      .attr('stroke', DRIFT_SOURCES[k].color)
+      .attr('stroke-width', 0.6)
+      .on('mouseenter', e => showTip(`<b>${DRIFT_SOURCES[k].name}</b><br>${DRIFT_SOURCES[k].desc}`, e.pageX, e.pageY))
+      .on('mousemove', e => showTip(`<b>${DRIFT_SOURCES[k].name}</b><br>${DRIFT_SOURCES[k].desc}`, e.pageX, e.pageY))
+      .on('mouseleave', hideTip);
+    cum = top;
+  });
+
+  // Total line
+  const totalLine = d3.line()
+    .x(w => x(w))
+    .y(w => y(series(w).total))
+    .curve(d3.curveMonotoneX);
+  svg.append('path').datum(xs)
+    .attr('d', totalLine)
+    .attr('fill', 'none')
+    .attr('stroke', 'var(--ink)')
+    .attr('stroke-width', 1.5);
+
+  // Axes
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).ticks(8));
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 8).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('deployment window  w');
+  svg.append('text').attr('x', M.l).attr('y', 14).style('font-size', '11px').style('fill', '#666').text('cumulative state-norm  ‖z_w − z_ref‖₂  (rad-equivalent)');
+
+  // Caption
+  const total49 = series(W_TOTAL).total;
+  const dom = sources
+    .filter(k => driftActive.has(k))
+    .map(k => ({ k, c: DRIFT_SOURCES[k].weight * DRIFT_SOURCES[k].profile(W_TOTAL) }))
+    .sort((a, b) => b.c - a.c)[0];
+  d3.select('#drift-caption').html(
+    `Active sources: <b>${[...driftActive].length}/4</b>. ` +
+    `Cumulative norm at <span class="mono">w=49</span>: <b>${total49.toFixed(2)}</b> rad-equivalent. ` +
+    (dom ? `Dominant contribution: <b style="color:${DRIFT_SOURCES[dom.k].color};">${DRIFT_SOURCES[dom.k].name}</b>. ` : '') +
+    `<i>The framework's prior-anchored update is robust to which mix of these is active — what matters is that the kernel is stochastic and bounded, not its parametric form.</i>`
+  );
+}
+
+document.querySelectorAll('.drift-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const k = btn.getAttribute('data-source');
+    if (driftActive.has(k)) { driftActive.delete(k); btn.classList.remove('active'); btn.style.opacity = 0.45; }
+    else { driftActive.add(k); btn.classList.add('active'); btn.style.opacity = 1.0; }
+    renderDrift();
+  });
+});
+renderDrift();
+
+
+// =============================================================================
+// §4 — Geometry → prior:  MRR + DC toy panels.
+// Numbers are physically reasonable but not literal:  this is a teaching tool
+// that mirrors the structure of our Lumerical varFDTD lookup tables.
+// =============================================================================
+const MRR = (() => {
+  // Effective index as a function of waveguide width (linear toy fit).
+  const n_eff = w => 1.85 + 0.0024 * (w - 400);             // unitless
+  const lambda_res = (R_um, w_nm) => {
+    // Pick a target order m so resonance lands near 1550 nm at the default point.
+    const lam_target = 1550e-9;
+    const m = Math.round(2 * Math.PI * (R_um * 1e-6) * n_eff(w_nm) / lam_target);
+    return 2 * Math.PI * (R_um * 1e-6) * n_eff(w_nm) / m;   // metres
+  };
+  const Q = 8000;                                           // representative loaded Q
+  function transmission(lam, R_um, w_nm) {
+    const lr = lambda_res(R_um, w_nm);
+    const FWHM = lr / Q;
+    const x = 2 * (lam - lr) / FWHM;
+    return 1 - 1 / (1 + x * x);                             // Lorentzian dip
+  }
+  function compute(R_um, w_nm, sR_nm) {
+    // dλ/dR via finite difference. R is in μm, λ in m, so we convert
+    // the per-μm derivative into a per-m derivative (×1e6) to keep both
+    // sides in SI before applying σ_R.
+    const dR_um = 0.001;                                                 // 1 nm step
+    const dlam_per_um = (lambda_res(R_um + dR_um, w_nm) - lambda_res(R_um, w_nm)) / dR_um;  // m / μm
+    const dlam_dR = dlam_per_um * 1e6;                                   // m / m  (dimensionless)
+    const sigma_lam = Math.abs(dlam_dR) * (sR_nm * 1e-9);                // metres
+    return { lam_res: lambda_res(R_um, w_nm), sigma_lam, dlam_dR };
+  }
+  return { transmission, compute };
+})();
+
+function renderMRR() {
+  const R = +document.getElementById('mrr-R').value;
+  const w = +document.getElementById('mrr-w').value;
+  const sR = +document.getElementById('mrr-sR').value;
+  document.getElementById('mrr-R-v').textContent = R.toFixed(2);
+  document.getElementById('mrr-w-v').textContent = w;
+  document.getElementById('mrr-sR-v').textContent = sR.toFixed(1);
+  const { lam_res, sigma_lam } = MRR.compute(R, w, sR);
+
+  const svg = d3.select('#mrr-svg');
+  svg.selectAll('*').remove();
+  const W = 480, H = 220, M = { l: 50, r: 22, t: 18, b: 36 };
+
+  // Sweep window around resonance: ±0.4 nm
+  const span_nm = 0.6;
+  const lams = d3.range(0, 251).map(i => (lam_res * 1e9) + (i - 125) / 125 * span_nm);
+  const x = d3.scaleLinear().domain([d3.min(lams), d3.max(lams)]).range([M.l, W - M.r]);
+  const y = d3.scaleLinear().domain([0, 1]).range([H - M.b, M.t]);
+
+  svg.append('g').selectAll('line').data(y.ticks(5)).enter()
+    .append('line').attr('class', 'gridline')
+    .attr('x1', M.l).attr('x2', W - M.r).attr('y1', d => y(d)).attr('y2', d => y(d));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.1f')));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d => d.toFixed(2)));
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('λ  (nm)');
+  svg.append('text').attr('x', M.l).attr('y', 12).style('font-size', '11px').style('fill', '#666').text('|t|²');
+
+  // ±2σ tolerance band
+  const lr_lo = (lam_res - 2 * sigma_lam) * 1e9;
+  const lr_hi = (lam_res + 2 * sigma_lam) * 1e9;
+  svg.append('rect')
+    .attr('x', x(lr_lo))
+    .attr('y', M.t)
+    .attr('width', Math.max(0.5, x(lr_hi) - x(lr_lo)))
+    .attr('height', H - M.b - M.t)
+    .attr('fill', '#ff7f0e').attr('opacity', 0.18);
+
+  // Transmission curve
+  const lineGen = d3.line().x(d => x(d.lam)).y(d => y(d.t)).curve(d3.curveMonotoneX);
+  const data = lams.map(lam_nm => ({ lam: lam_nm, t: MRR.transmission(lam_nm * 1e-9, R, w) }));
+  svg.append('path').datum(data).attr('fill', 'none').attr('stroke', 'var(--fab)').attr('stroke-width', 2).attr('d', lineGen);
+
+  // Resonance marker
+  svg.append('line').attr('x1', x(lam_res * 1e9)).attr('x2', x(lam_res * 1e9))
+    .attr('y1', M.t).attr('y2', H - M.b).attr('stroke', 'var(--ink)').attr('stroke-dasharray', '3 3').attr('stroke-width', 0.8);
+
+  // Stats
+  const sg = d3.select('#mrr-stats'); sg.html('');
+  [
+    { k: 'λ_res', v: (lam_res * 1e9).toFixed(2) + ' nm' },
+    { k: 'σ_λ (FAB)', v: (sigma_lam * 1e12).toFixed(1) + ' pm', cls: 'fab' },
+    { k: 'Δλ_res / 2σ_R', v: '|∂λ/∂R| · σ_R' },
+  ].forEach(s => sg.append('div').attr('class', 'stat ' + (s.cls || '')).html(`<div class="v">${s.v}</div><div class="k">${s.k}</div>`));
+}
+
+const DC = (() => {
+  const g0_nm = 110;                              // decay length of κ(g)
+  const kappa = g => Math.exp(-(g - 120) / g0_nm); // unitless, normalized to g=120 nm
+  const theta = (g_nm, L_um) => kappa(g_nm) * L_um * 0.18;  // radians, calibrated so default ≈ π/4
+  function compute(g, L, sg) {
+    const eps = 0.5;  // nm finite difference
+    const dtheta_dg = (theta(g + eps, L) - theta(g - eps, L)) / (2 * eps);   // rad / nm
+    const sigma_theta = Math.abs(dtheta_dg) * sg;
+    return { theta: theta(g, L), sigma_theta, dtheta_dg };
+  }
+  return { theta, compute };
+})();
+
+function renderDC() {
+  const g = +document.getElementById('dc-g').value;
+  const L = +document.getElementById('dc-L').value;
+  const sg = +document.getElementById('dc-sg').value;
+  document.getElementById('dc-g-v').textContent = g;
+  document.getElementById('dc-L-v').textContent = L.toFixed(1);
+  document.getElementById('dc-sg-v').textContent = sg.toFixed(1);
+
+  const { theta, sigma_theta } = DC.compute(g, L, sg);
+
+  const svg = d3.select('#dc-svg');
+  svg.selectAll('*').remove();
+  const W = 480, H = 220, M = { l: 50, r: 22, t: 18, b: 36 };
+
+  // Sweep gap, fixed L
+  const gs = d3.range(120, 281, 1);
+  const x = d3.scaleLinear().domain([120, 280]).range([M.l, W - M.r]);
+  const y = d3.scaleLinear().domain([0, 1.0]).range([H - M.b, M.t]);
+
+  svg.append('g').selectAll('line').data(y.ticks(5)).enter()
+    .append('line').attr('class', 'gridline')
+    .attr('x1', M.l).attr('x2', W - M.r).attr('y1', d => y(d)).attr('y2', d => y(d));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.1f')));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).ticks(5));
+  svg.append('text').attr('x', (M.l + W - M.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#666').text('coupler gap  g  (nm)');
+  svg.append('text').attr('x', M.l).attr('y', 12).style('font-size', '11px').style('fill', '#666').text('|t_bar|²');
+
+  // Bar-port transmission curve
+  const lineGen = d3.line().x(d => x(d.g)).y(d => y(d.t)).curve(d3.curveMonotoneX);
+  const data = gs.map(gv => ({ g: gv, t: Math.cos(DC.theta(gv, L) / 2) ** 2 }));
+  svg.append('path').datum(data).attr('fill', 'none').attr('stroke', 'var(--fab)').attr('stroke-width', 2).attr('d', lineGen);
+
+  // ±2σ_g tolerance band on the operating point
+  const lr_lo = g - 2 * sg;
+  const lr_hi = g + 2 * sg;
+  svg.append('rect')
+    .attr('x', x(Math.max(120, lr_lo)))
+    .attr('y', M.t)
+    .attr('width', Math.max(0.5, x(Math.min(280, lr_hi)) - x(Math.max(120, lr_lo))))
+    .attr('height', H - M.b - M.t)
+    .attr('fill', '#ff7f0e').attr('opacity', 0.18);
+
+  // Operating point marker
+  svg.append('line').attr('x1', x(g)).attr('x2', x(g))
+    .attr('y1', M.t).attr('y2', H - M.b).attr('stroke', 'var(--ink)').attr('stroke-dasharray', '3 3').attr('stroke-width', 0.8);
+  svg.append('circle').attr('cx', x(g)).attr('cy', y(Math.cos(theta / 2) ** 2)).attr('r', 4).attr('fill', 'var(--ink)');
+
+  // Stats
+  const sg_el = d3.select('#dc-stats'); sg_el.html('');
+  [
+    { k: 'splitting θ', v: theta.toFixed(3) + ' rad' },
+    { k: 'σ_θ (FAB)', v: sigma_theta.toFixed(4) + ' rad', cls: 'fab' },
+    { k: 'σ_φ (heater)', v: '≈ 1.81 rad', cls: 'mm' },
+  ].forEach(s => sg_el.append('div').attr('class', 'stat ' + (s.cls || '')).html(`<div class="v">${s.v}</div><div class="k">${s.k}</div>`));
+}
+
+['mrr-R', 'mrr-w', 'mrr-sR'].forEach(id => document.getElementById(id).addEventListener('input', renderMRR));
+['dc-g', 'dc-L', 'dc-sg'].forEach(id => document.getElementById(id).addEventListener('input', renderDC));
+renderMRR();
+renderDC();
+
+
+// =============================================================================
+// §5 — Architecture-agnostic loop diagram.  An SVG schematic with a swappable
+// device-box at the centre.  Clicking an architecture button only re-labels
+// and re-tints the central node — every other component (probe acquisition,
+// posterior fit, controller) is identical across substrates.
+// =============================================================================
+const LOOP_ARCHS = {
+  clem: { name: 'Clements MZI', accent: '#1f77b4', forward: 'h(z, x) = |Π_kᴹ M_k(z) · x|²',
+    note: 'Programmable beam-splitter + phase-shifter mesh; 240-D state on the 16-mode cell.' },
+  reck: { name: 'Reck MZI',     accent: '#2ca02c', forward: 'h(z, x) = |U_Reck(z) · x|²',
+    note: 'Triangular MZI topology; same θ/φ block structure, mirrored.' },
+  mrr:  { name: 'MRR crossbar', accent: '#9467bd', forward: 'h(z, x) = |T_MRR(z, λ) ⊙ x|²',
+    note: '24-ring weight bank; per-ring resonance shift + heater-tuned fine alignment.' },
+  pin:  { name: 'Hybrid PIN',   accent: '#ff7f0e', forward: 'h(z, x) = ConvNet ∘ U_MZI(z) ∘ T_MRR(z) (x)',
+    note: 'Photonic primitives wired into a ConvNet head (4-class MNIST, motion gen).' },
+  pcm:  { name: 'PCM crossbar', accent: '#d62728', forward: 'h(z, x) = ReLU(W₁(z) · x) · W₂',
+    note: 'Phase-change memory analog tile (IBM aihwkit). 12 544 weights on the first layer.' },
+};
+
+function renderLoop(archKey = 'clem') {
+  const a = LOOP_ARCHS[archKey];
+  const svg = d3.select('#loop-svg');
+  svg.selectAll('*').remove();
+  const W = 1000, H = 320;
+
+  // Layout: 5 nodes on a closed loop.  Centre is the device box.
+  // probe(x_w) → device h(z, x) → measurement y_w → posterior q(z|y) → control u_w → (back to probe via z update)
+  const cx = W / 2, cy = H / 2;
+  const nodes = [
+    { id: 'probe',  label: 'Probe x_w',          sub: 'FAB-derived task basis P_T',     pos: [200, 90],  fixed: true },
+    { id: 'device', label: a.name + '   h(z, x)', sub: a.forward,                       pos: [cx, 90],   fixed: false },
+    { id: 'meas',   label: 'Measurement y_w',     sub: 'y = h(z, x_w) + η',             pos: [W - 200, 90], fixed: true },
+    { id: 'post',   label: 'Posterior q(z | y)',  sub: 'VI / IEKF + π_FAB',             pos: [W - 200, H - 90], fixed: true },
+    { id: 'ctrl',   label: 'Control u_w',         sub: 'posterior-shrinkage write-back', pos: [200, H - 90], fixed: true },
+  ];
+
+  // Arrows
+  const arrows = [
+    ['probe', 'device'],
+    ['device', 'meas'],
+    ['meas', 'post'],
+    ['post', 'ctrl'],
+    ['ctrl', 'probe'],
+  ];
+  const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+
+  // Defs: arrowhead marker
+  svg.append('defs').append('marker')
+    .attr('id', 'loop-arrow').attr('viewBox', '0 0 10 10').attr('refX', 9).attr('refY', 5)
+    .attr('markerWidth', 6).attr('markerHeight', 6).attr('orient', 'auto')
+    .append('path').attr('d', 'M0,0L10,5L0,10z').attr('fill', '#666');
+
+  arrows.forEach(([a1, a2]) => {
+    const p1 = byId[a1].pos, p2 = byId[a2].pos;
+    // route around: use a slight bend
+    const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+    let dx = (p2[0] - p1[0]), dy = (p2[1] - p1[1]);
+    const len = Math.hypot(dx, dy);
+    dx /= len; dy /= len;
+    // Trim ends so arrowhead doesn't overlap node box (estimated half-width 110 / half-height 36)
+    const trim = 130;
+    const x1 = p1[0] + dx * (trim / 2 + 10);
+    const y1 = p1[1] + dy * (35 + 8);
+    const x2 = p2[0] - dx * (trim / 2 + 10);
+    const y2 = p2[1] - dy * (35 + 8);
+    svg.append('line').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2)
+      .attr('stroke', '#9aa5b1').attr('stroke-width', 1.5)
+      .attr('marker-end', 'url(#loop-arrow)');
+  });
+
+  // Nodes
+  nodes.forEach(n => {
+    const isDevice = !n.fixed;
+    const w = 240, h = 70;
+    const g = svg.append('g').attr('transform', `translate(${n.pos[0] - w / 2},${n.pos[1] - h / 2})`);
+    g.append('rect')
+      .attr('width', w).attr('height', h).attr('rx', 8)
+      .attr('fill', isDevice ? a.accent : 'white')
+      .attr('stroke', isDevice ? a.accent : '#cdd2d8').attr('stroke-width', isDevice ? 2 : 1)
+      .attr('opacity', isDevice ? 1.0 : 1.0);
+    g.append('text').attr('x', w / 2).attr('y', 26).attr('text-anchor', 'middle')
+      .style('font-size', '13px').style('font-weight', 600)
+      .style('fill', isDevice ? 'white' : 'var(--ink)').text(n.label);
+    g.append('text').attr('x', w / 2).attr('y', 46).attr('text-anchor', 'middle')
+      .style('font-size', '11px').style('font-family', 'JetBrains Mono, monospace')
+      .style('fill', isDevice ? 'rgba(255,255,255,0.85)' : '#666').text(n.sub);
+    if (isDevice) {
+      g.append('text').attr('x', w / 2).attr('y', 62).attr('text-anchor', 'middle')
+        .style('font-size', '10px').style('font-style', 'italic')
+        .style('fill', 'rgba(255,255,255,0.85)').text('← only this changes between substrates');
+    }
+  });
+
+  // Caption
+  d3.select('#loop-caption').html(
+    `<b>${a.name}</b>: ${a.note} The probe-acquisition rule, the prior-relay update, the variational/IEKF posterior fit, and the posterior-shrinkage controller are bit-identical to the other four substrates. ` +
+    `<span class="mono">${a.forward}</span>`
+  );
+
+  // Update active button styling
+  document.querySelectorAll('.arch-button').forEach(b => {
+    if (b.getAttribute('data-arch') === archKey) {
+      b.style.borderColor = a.accent; b.style.background = a.accent + '18'; b.style.color = a.accent; b.style.fontWeight = '600';
+    } else {
+      b.style.borderColor = ''; b.style.background = ''; b.style.color = ''; b.style.fontWeight = '';
+    }
+  });
+}
+
+document.querySelectorAll('.arch-button').forEach(b => {
+  b.addEventListener('click', () => renderLoop(b.getAttribute('data-arch')));
+});
+renderLoop('clem');
+
+
+// =============================================================================
 // Boot animation: hero + redraw on resize
 // =============================================================================
 window.addEventListener('load', animateHero);
@@ -1019,6 +1531,11 @@ window.addEventListener('resize', () => {
     renderPCM();
     renderEnvelope();
     renderEKF();
+    renderDrift();
+    renderMRR();
+    renderDC();
+    const activeArch = (Array.from(document.querySelectorAll('.arch-button')).find(b => b.style.fontWeight === '600') || {}).getAttribute?.('data-arch') || 'clem';
+    renderLoop(activeArch);
   }, 120);
 });
 </script>
