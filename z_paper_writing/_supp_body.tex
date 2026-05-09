@@ -368,6 +368,14 @@ Third, the no-prior calibrator is unstable. Across seeds it oscillates between n
 \end{figure}
 \FloatBarrier
 
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fab_vs_residual_K_sweep.pdf}
+\caption{\textbf{Bayesian state inference dominates software-only output correctors in the data-scarce regime.} Recovery ratio $r=(\mathrm{cal}\!-\!\mathrm{drifted})/(\mathrm{ref}\!-\!\mathrm{drifted})$ at $w\!=\!49$ versus probe budget $K$ for FAB (blue circles), output-residual ridge regression (grey squares) and a residual-MLP corrector (hidden dim 8, vermilion triangles). All arms share drift trajectory, probe count and probe pool; error bars are 95\% CIs over paired drift seeds. \textbf{a,} Clements Fashion-MNIST ($n\!=\!8$). \textbf{b,} Reck Fashion-MNIST ($n\!=\!12$). \textbf{c,} Clements MNIST ($n\!=\!8$). FAB dominates both software baselines on \textbf{a, b} at every $K\!\leq\!20$; per-configuration statistics in main text §\ref{subsec:architectures}.}
+\label{fig:fab_vs_residual}
+\end{figure}
+\FloatBarrier
+
 \begin{table}[!h]
 \centering
 \caption{Full 16-configuration cross-architecture recovery summary. Companion to Table~\ref{tab:cross_arch_recovery}. Per-configuration recovery ratio $r=(\mathrm{cal}-\mathrm{drifted})/(\mathrm{ref}-\mathrm{drifted})$ at $w=49$ for each of the three priors, with paired-seed sample size $n$. Configurations whose reference--drifted denominator is non-trivial are starred ($\star$) when the FAB-versus-NO comparison passes Bonferroni at family-wise $\alpha=0.05$ (threshold $p<1.04\times 10^{-3}$ across 48 comparisons).}
@@ -425,5 +433,11 @@ Pooled         & 30 & $+0.351 \pm 0.097$ & $+0.539 \pm 0.181$ & \checkmark \\
 \FloatBarrier
 
 \input{tables/ekf_kbudget_sweep.tex}
+\FloatBarrier
+
+\input{tables/sigma_regime.tex}
+\FloatBarrier
+
+\input{tables/nscale_rank.tex}
 \FloatBarrier
 
