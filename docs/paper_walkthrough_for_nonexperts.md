@@ -511,6 +511,103 @@ $$
 
 → FAB 不是"无脑加 prior 就有用"，是"prior 形状对的时候才有用"——这个**机制级声明**比"FAB 平均更好"信息量大得多。
 
+### 深入：什么叫 "anisotropy 对齐到 unidentified subspace"
+
+这是 paper 最深的概念，但其实只需要看清**三组方向**的关系。
+
+#### 三组方向
+
+```
+   ┌──── 集合 A ────┐    ┌──── 集合 B ────┐    ┌──── 集合 C ────┐
+   │  Data 测得到    │    │  Prior 硬约束    │    │  Task 关心的方向 │
+   │  的方向         │    │  的方向         │    │  (loss 梯度密集) │
+   │  (J 强)        │    │  (Σ_prior^-1 大)│    │  (G_T 主方向)   │
+   └─────────────────┘    └─────────────────┘    └─────────────────┘
+```
+
+- **集合 A** (data informed)：probe 信号能区分的方向
+- **集合 B** (prior strict)：FAB 把方差锁得死的方向
+- **集合 C** (task relevant)：task loss 梯度对哪些参数方向敏感
+
+#### FAB 真正起作用的条件
+
+$$
+\text{B 必须落在 A 的盲区} \;\cap\; \text{B 必须落在 C 关心的方向}
+$$
+
+具体说：
+1. **B ⊂ (A 的补集)**：prior 硬的方向必须是 data 测不到的（不然 prior 跟 data 抢同一份信息，没价值）
+2. **B ∩ C ≠ ∅**：prior 硬的方向必须跟 task 关心的方向有重叠（不然 prior 锁的是 task 不在意的方向）
+
+—— **三者要在同一组方向上**重合。
+
+#### 钢琴比喻：两架钢琴对比
+
+**钢琴 A — Clements MZI mesh** (aligned ✓)：
+
+```
+56 根弦分两组:
+   28 根 "张力 θ"     ←─ FAB 锁得死, σ_θ = 0.095
+   28 根 "音色 φ"     ←─ FAB 自由, σ_φ = 1.81
+
+Probe 测得到: 主要在 φ 方向 (cos/sin 在小角度对 θ 不敏感)
+Probe 测不到: 主要在 θ 方向 ✓ ← FAB 正好硬约束这里
+Task 关心: θ 方向也是 task gradient 密集 (G_T 主方向)
+
+→ A 盲 + B 硬 + C 关心: 都在 θ 方向, 三者重合 ✓
+→ FAB 用厂家信息补 task-critical 盲区 → +21 pp 优势
+```
+
+**钢琴 B — Hybrid PIN** (misaligned ✗)：
+
+```
+全部参数分三块:
+   28 根 "张力 θ"      ←─ FAB 锁得死 (anisotropy 在这里)
+   28 根 "音色 φ"      ←─ FAB 自由
+   32 个 "微环参数 r"   ←─ FAB 单一 block, 没 anisotropy
+
+Task 关心的方向: 主要落在微环参数 r 上 (不是 θ)
+   ← 论文 §2.4 实测: G_T 前 3 主方向都在微环 block
+
+→ B (FAB 硬, 张力 θ) ≠ C (任务关心, 微环 r)
+→ FAB 锁了一堆 task 不关心的方向, 真正关心的方向反而是 isotropic
+→ FAB 跟 MM 区别消失 → +0 pp gap (基本零)
+```
+
+**钢琴 C — MRR weight bank** (misaligned, 但原因不同)：
+
+```
+所有参数 = 微环参数, 单一 block (没有 θ/φ 分块)
+   FAB 在这个 single block 上是 isotropic (没 anisotropy 可言)
+
+→ FAB 跟 MM 在结构上根本就一样
+→ FAB ≈ MM ✓
+```
+
+#### 为什么这是个**可证伪**的机制
+
+论文给出**前置可计算条件**：
+
+> "**预测**：在任何架构 + 任务上，先算 G_T 的 rank-90% 主方向，再看 FAB 的 anisotropy 是否落在那个 block。如果是 → FAB 应该比 MM 大幅赢；如果不是 → FAB 应该 ≈ MM。"
+
+这个预测在 §2.4 的 8 个 cell 上**全部对了**：
+- 4 个 aligned cell：FAB-MM gap = $+21.6 \pm 6.9$ pp
+- 4 个 misaligned cell：FAB-MM gap = $-0.7 \pm 1.3$ pp
+
+→ **Cohen's $d = +4.4$, 两组分得极清晰**。
+
+未来谁在新架构上测，预测可以被验证或推翻——这是 mechanistic claim 比 trivial claim "我们的 prior 总是好" 更深的地方。
+
+#### 一个关键反直觉
+
+很多 ML 文章用"加 prior 总比不加好"的思路。这个机制说**不一定**：
+
+> **Prior 价值 = (硬度) × (方向对齐度)**
+>
+> 硬度大 + 方向不对 = 浪费（甚至有害——MM 在 PIN 上略输于 NO，因为 MM 在错的方向上比 NO 更"硬"）
+
+→ 论文的 elegant 贡献：给出**什么时候 FAB 帮、什么时候不帮**的可预测规则。
+
 ### 通俗剖析
 
 > "调音师做更大规模的实验：4 种钢琴 × 2 个曲子 × 2 个数据集 = 16 个 cell。每个 cell 测 FAB / MM / NO 三种调音法。
