@@ -851,6 +851,174 @@ N (mode 数)    参数 d        K (probe 预算)    K/d 比例
 
 **动态特有的失败模式**：误差**累积** —— 单窗 1% 误差，50 窗后 1.65×。或者更糟，多窗的 transient 振荡导致系统 collapse。
 
+### 动作生成评估的 5 个指标速查
+
+§2.5 测的是**人体骨骼动作生成**（不是分类），所以指标跟 MNIST/Fashion-MNIST 不一样。论文用 5 个指标从不同层级评估"生成的动作有多准、多自然、多有多样性"。
+
+#### 指标 1: MPJPE — 每关节平均位置误差（最直接）
+
+**定义**：
+$$
+\text{MPJPE} \;=\; \frac{1}{T \cdot J} \sum_{t,j} \;\bigl\|\, p_{t,j}^\text{pred} - p_{t,j}^\text{gt} \,\bigr\|_2
+$$
+
+- $J = 20$ 关节（头、肩、肘、手、髋、膝、脚...）
+- $T = 120$ 评估帧
+- $\|\cdot\|_2$ = 欧氏距离, **单位米**
+- 越小越好
+
+**直觉**：
+| MPJPE | 含义 |
+|---|---|
+| 0.01 m | 几乎完美（cm 级精度）|
+| 0.05 m | 准确（5 cm 偏差，肉眼看得出但不影响识别）|
+| 0.15 m | 差（15 cm，动作明显变形）|
+| 0.30 m | 很差（关节满处飘）|
+
+**论文里**：cal slope $+1.7\times 10^{-3}$/window vs uncal slope $+4.2\times 10^{-3}$/window。
+
+#### 指标 2: Evaluation-frame error — 评估帧的 L1 误差（Fig 2c）
+
+**定义**：跟 MPJPE 类似，但用 **L1 距离**（绝对值之和）而非 L2。
+
+**论文 §2.1 里**：
+- Reference: $5.7\times 10^{-3}$ m
+- 部署后: $0.097$–$0.121$ m（**17 倍恶化**）
+
+**MPJPE 跟 eval-frame error 的区别**：
+
+| 指标 | 距离类型 | 物理意义 |
+|---|---|---|
+| MPJPE | L2（欧氏）| 关节在 3D 空间的绝对偏差（对大偏差更敏感）|
+| eval-frame error | L1（曼哈顿）| 每个坐标分量的绝对偏差和 |
+
+→ 论文同时报两个，互相对照。
+
+#### 指标 3: Recovery fraction $r$ — 校准恢复百分比
+
+**定义**：
+$$
+r \;=\; \frac{\text{cal} - \text{drifted}}{\text{ref} - \text{drifted}}
+$$
+
+- $r = 1$：完全恢复到 reference
+- $r = 0$：校准毫无作用
+- $r > 0$：校准有改善
+- $r < 0$：校准让事情更糟
+
+**两种 $r$**（针对不同评估对象）：
+
+| 名字 | 评估什么 |
+|---|---|
+| **pred recovery (pred_rec)** | 模型对动作的**最后一帧 prediction** 准不准 |
+| **motion recovery (motion_rec)** | 整段**动作序列**质量（用累积 MPJPE 算）|
+
+**论文里**：
+```
+Pre-registered threshold: PASS_T1 = 0.30 (recovery 必须 > 30% 才算 pass)
+
+Pooled prediction recovery: +0.383 ± 0.08    ✓ 过门槛
+Pooled motion recovery @ w=49: +0.548 ± 0.15  ✓ 过门槛
+```
+
+#### 指标 4: FID — Fréchet Inception Distance（生成质量分布距离）
+
+**来源**：图像生成评估常用指标（GAN 等）。论文借用并改造给骨骼动作。
+
+**核心思路**：把"一组生成动作"和"一组 ground-truth 动作"分别送过一个**预训练分类器**（论文用 Yan motion classifier），提取倒数第二层激活，算两组激活分布的 Fréchet 距离。
+
+**直觉**：FID = 两组动作在"语义特征空间"的距离。
+
+| FID | 直觉 |
+|---|---|
+| 0 | 完美（两组动作分布一致）|
+| 5 | 很好（轻微偏差）|
+| 10 | 中等（动作风格偏离）|
+| 20+ | 差（动作明显错位）|
+
+**论文里**：
+```
+reference FID ~ 4.5
+uncal FID ~ 14-19
+cal FID ~ 9                ← 校准把 14-19 拉回 ~9, 接近但没完全恢复
+```
+
+#### 指标 5: Diversity — 生成的多样性（检测 mode collapse）
+
+**定义**：
+$$
+\text{Diversity} \;=\; \frac{1}{N(N-1)} \sum_{i \neq j} \;\bigl\|\, \text{seq}_i - \text{seq}_j \,\bigr\|_2
+$$
+
+—— batch 内 $N$ 个生成序列两两距离的平均。
+
+**功能**：检测 **mode collapse**（生成模型常见失败：所有生成都收敛到同一种模式，多样性消失）。
+
+| Diversity | 含义 |
+|---|---|
+| 接近 reference | 生成多样化, 不同输入产生不同动作 |
+| 明显低于 reference | 部分 mode contraction（部分坍缩） |
+| 0 | 完全 mode collapse, 所有生成一样 |
+
+**论文里**：
+```
+reference: ~2.5  (常量)
+uncal: 不详
+cal: ~1   ← 50% reference, 部分 mode contraction 但不是 catastrophic collapse
+```
+
+→ 论文坦诚承认"有部分 mode contraction"——不掩饰。
+
+#### 5 个指标的整体配合
+
+每个指标只看动作质量的**一个层级**：
+
+```
+        关节位置精度 (低层级)
+        ┌─────────────────┐
+        │   MPJPE          │  ← L2 距离
+        │   eval-frame     │  ← L1 距离
+        └─────────────────┘
+                                              
+        任务级恢复 (中层级)
+        ┌─────────────────┐
+        │   pred recovery │  ← 最后一帧准确度
+        │   motion recovery│  ← 整段动作准确度
+        └─────────────────┘
+                                              
+        生成质量 (高层级)
+        ┌─────────────────┐
+        │   FID            │  ← 风格分布相似度
+        │   Diversity      │  ← 是否 mode collapse
+        └─────────────────┘
+```
+
+→ 同时用 5 个指标避免了"在某一指标上 cherry-pick"的 framing。论文要求**5 个全部可接受**才算 pass。
+
+#### 论文 §2.5 在 5 个指标上的具体表现
+
+| 指标 | reference | uncal | cal (FAB) | recovery |
+|---|---|---|---|---|
+| MPJPE 增长率/window | 0 | $+4.2\times 10^{-3}$ | $+1.7\times 10^{-3}$ | 60% slower |
+| eval-frame error | $5.7\times 10^{-3}$ | $0.097$–$0.121$ | (~0.04) | ~50% recovery |
+| pred recovery $r$ | 1.0 (定义) | 0 (定义) | $+0.383$ | 38% |
+| motion recovery $r$ | 1.0 (定义) | 0 (定义) | $+0.548$ | 55% |
+| FID | 4.5 | 14-19 | ~9 | ~50-60% |
+| Diversity | 2.5 | 不详 | ~1 | partial mode contraction |
+
+→ **5 个指标全部展示有意义的 recovery**，全部过 PASS_T1 = 0.30 阈值。
+
+#### 一句话总结每个指标
+
+| 指标 | 一句话 |
+|---|---|
+| **MPJPE** | "每关节平均偏离真值多少米"（L2，越小越好）|
+| **eval-frame error** | "每关节每分量平均偏离多少"（L1，越小越好）|
+| **Pred recovery $r$** | "校准恢复了 prediction 误差的多少 %" |
+| **Motion recovery $r$** | "校准恢复了 motion 误差的多少 %" |
+| **FID** | "生成动作的风格分布跟真实动作差多远" |
+| **Diversity** | "生成动作互相有多不一样, 检测 mode collapse" |
+
 ### 实验设计
 
 **Test bed**：MSR-Action3D 骨骼动作生成（**最难的任务**——每窗输出整段动作序列，错误时空累积）
