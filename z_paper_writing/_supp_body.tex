@@ -1,6 +1,6 @@
 \section{Prior structure, convergence and optimizer budget}\label{secA1}
 
-This appendix provides four supporting analyses that underpin the identifiability claim in Section~\ref{subsec:identifiability}. First, the derivation of the physics-informed prior from device-level electromagnetic simulations and lithographic tolerances (Fig.~\ref{fig:c4-prior-deriv}). Second, the per-parameter prior structure and its seed-by-seed effect on posterior width (Fig.~\ref{fig:c4-intuition}). Third, the per-cell convergence fraction against the planned threshold (Table~\ref{tab:c4-gate}). Fourth, the optimizer step counts that rule out an ``extra iteration work'' alternative explanation (Table~\ref{tab:c4-steps}, Fig.~\ref{fig:c4-steps}). All calibration quantities are computed on the 51-seed confirmatory run (seeds 100--150), with 12 deployment windows per seed. The analysis specification was fixed before the run.
+This appendix provides four supporting analyses that underpin the identifiability claim in Section~\ref{subsec:identifiability}. First, the derivation of the physics-informed prior from device-level electromagnetic simulations and lithographic tolerances (Fig.~\ref{fig:c4-prior-deriv}). Second, the per-parameter prior structure and its seed-by-seed effect on posterior width (Fig.~\ref{fig:c4-intuition}). Third, the per-configuration convergence fraction against the planned threshold (Table~\ref{tab:c4-gate}). Fourth, the optimizer step counts that rule out an ``extra iteration work'' alternative explanation (Table~\ref{tab:c4-steps}, Fig.~\ref{fig:c4-steps}). All calibration quantities are computed on the 51-seed confirmatory run (seeds 100--150), with 12 deployment windows per seed. The analysis specification was fixed before the run.
 
 \begin{figure}[!htbp]
 \centering
@@ -27,7 +27,7 @@ This appendix provides four supporting analyses that underpin the identifiabilit
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.6\linewidth]{figures/fig_c4_s22_steps.pdf}
-\caption{Distribution of optimizer step counts across converged cells, by prior mode. Box edges denote the interquartile range (IQR) of per-cell step counts, whiskers extend to $1.5\times$IQR and each dot denotes one cell (one combination of seed, window, transition and SNR level that reached the stopping criterion). The physics-informed prior reaches the stopping criterion with fewer variational updates than either control. A paired Wilcoxon test on the frozen, high-signal-to-noise cell rules out the alternative explanation that the physics-informed prior wins by accumulating extra iteration work. Abbreviations: FAB, fabrication-scale (physics-informed) prior; MM, moment-matched isotropic prior; NO, weakly informative prior; SNR, signal-to-noise ratio; IQR, interquartile range.}
+\caption{Distribution of optimizer step counts across converged configurations, by prior mode. Box edges denote the interquartile range (IQR) of per-configuration step counts, whiskers extend to $1.5\times$IQR and each dot denotes one configuration (one combination of seed, window, transition and SNR level that reached the stopping criterion). The physics-informed prior reaches the stopping criterion with fewer variational updates than either control. A paired Wilcoxon test on the frozen, high-SNR condition rules out the alternative explanation that the physics-informed prior wins by accumulating extra iteration work. Abbreviations: FAB, fabrication-scale (physics-informed) prior; MM, moment-matched isotropic prior; NO, weakly informative prior; SNR, signal-to-noise ratio; IQR, interquartile range.}
 \label{fig:c4-steps}
 \end{figure}
 \FloatBarrier
@@ -183,7 +183,7 @@ with equality only when $\sigma_\theta = \sigma_\varphi$ (no anisotropy).
 Sketch: along the unidentified subspace $V_T^\perp$, the posterior is determined entirely by the prior. The block-anisotropic FAB prior has narrower variance on the $\theta$ block, so its posterior projection onto $V_T^\perp \cap \text{span}(\theta)$ is closer to $z_\mathrm{ref}$ than the isotropic prior's projection. Quantitatively, the per-coordinate KL contribution along an unidentified direction $j$ is $\tfrac{1}{2}[\ln(\sigma_{-,j}^{\ast 2}/\sigma_{-,j}^2) + \sigma_{-,j}^2/\sigma_{-,j}^{\ast 2} - 1]$ for prior $\pi_- = \mathcal{N}(z_\mathrm{ref}, \mathrm{diag}(\sigma_{-,j}^2))$; this is minimized at $\sigma_{-,j} = \sigma_{-,j}^\ast$. Since $\sigma_\theta < \sigma_\mathrm{MM}$ on the splitting block while $\sigma_\theta^\ast < \sigma_\mathrm{MM}^\ast$, FAB matches $\sigma^\ast$ more closely than MM on that block. Summing over the dimensions of $V_T^\perp$ gives Eq.~\ref{eq:supp_posterior_kl}.
 \end{proof}
 
-The empirical instantiation of Theorem~\ref{thm:posterior_coverage} is the Welch-$t$ test reported in §\ref{subsec:architectures}: across the 8 architecture--dataset cells, anisotropic-FAB cells (mean gap $+21.6 \pm 6.9$~pp) and isotropic-FAB cells (mean gap $-0.7 \pm 1.3$~pp) separate at $p=0.007$ with Cohen's $d = +4.4$.
+The empirical instantiation of Theorem~\ref{thm:posterior_coverage} is the Welch-$t$ test reported in §\ref{subsec:architectures}: across the 8 architecture--dataset configurations, anisotropic-FAB configurations (mean gap $+21.6 \pm 6.9$~pp) and isotropic-FAB configurations (mean gap $-0.7 \pm 1.3$~pp) separate at $p=0.007$ with Cohen's $d = +4.4$.
 
 \subsection*{S0.4\quad Posterior-to-control shrinkage map}\label{supp:s0.4}
 
@@ -264,7 +264,7 @@ The Gauss--Newton solver returns the posterior mode $\mu_w$. The per-coordinate 
 \end{equation}
 computed by independent CG solves against unit basis vectors. Empirically, the diagonal of the inverse Hessian agrees with the full-rank Laplace approximation~\cite{mackay1992practical} to within $5\%$ on the diagonal-Gaussian VI posterior of §\ref{subsec:identifiability} (Extended Data Table~\ref{tab:c4-holm6-fullrank}).
 
-This $\sigma_w$ feeds the Bayesian-vs-MAP ablation of §\ref{subsec:architectures}: removing $\sigma_w$ from the probe-selection step (the only place it is consumed in the loop) costs $9.5$~pp of terminal accuracy on the canonical Clements Fashion-MNIST cell (paired Wilcoxon $p=3.9\times 10^{-3}$, Cohen's $d=+1.62$).
+This $\sigma_w$ feeds the Bayesian-vs-MAP ablation of §\ref{subsec:architectures}: removing $\sigma_w$ from the probe-selection step (the only place it is consumed in the loop) costs $9.5$~pp of terminal accuracy on the canonical Clements Fashion-MNIST configuration (paired Wilcoxon $p=3.9\times 10^{-3}$, Cohen's $d=+1.62$).
 
 \subsection*{S0.8\quad Per-window cost and complexity}\label{supp:s0.8}
 
@@ -321,7 +321,7 @@ The unified notation used throughout the main paper and these Supplementary Note
 \begin{figure}[!h]
 \centering
 \includegraphics[width=\linewidth]{figures/section23_unified_recovery_mnist.png}
-\caption{Cross-architecture deployment recovery on MNIST. Companion to Fig.~\ref{fig:cross_arch}; same architecture-task grid (Clements / Reck / MRR / PIN $\times$ classification / reconstruction) under bit-identical protocol but with MNIST handwritten-digit labels in place of Fashion-MNIST. Recovery ordering FAB $\geq$ MM $\geq$ NO is preserved across all eight cells; absolute gaps are smaller because MNIST has a higher uncalibrated drifted accuracy floor (smaller reference--drifted denominator, see main text).}
+\caption{Cross-architecture deployment recovery on MNIST. Companion to Fig.~\ref{fig:cross_arch}; same architecture-task grid (Clements / Reck / MRR / PIN $\times$ classification / reconstruction) under bit-identical protocol but with MNIST handwritten-digit labels in place of Fashion-MNIST. Recovery ordering FAB $\geq$ MM $\geq$ NO is preserved across all eight configurations; absolute gaps are smaller because MNIST has a higher uncalibrated drifted accuracy floor (smaller reference--drifted denominator, see main text).}
 \label{fig:cross_arch_mnist}
 \end{figure}
 \FloatBarrier
@@ -360,7 +360,7 @@ The unified notation used throughout the main paper and these Supplementary Note
 
 \begin{table}[!h]
 \centering
-\caption{Full 16-cell cross-architecture recovery summary. Companion to Table~\ref{tab:cross_arch_recovery}. Per-cell recovery ratio $r=(\mathrm{cal}-\mathrm{drifted})/(\mathrm{ref}-\mathrm{drifted})$ at $w=49$ for each of the three priors, with paired-seed sample size $n$. Cells whose reference--drifted denominator is non-trivial are starred ($\star$) when the FAB-versus-NO comparison passes Bonferroni at family-wise $\alpha=0.05$ (threshold $p<1.04\times 10^{-3}$ across 48 comparisons).}
+\caption{Full 16-configuration cross-architecture recovery summary. Companion to Table~\ref{tab:cross_arch_recovery}. Per-configuration recovery ratio $r=(\mathrm{cal}-\mathrm{drifted})/(\mathrm{ref}-\mathrm{drifted})$ at $w=49$ for each of the three priors, with paired-seed sample size $n$. Configurations whose reference--drifted denominator is non-trivial are starred ($\star$) when the FAB-versus-NO comparison passes Bonferroni at family-wise $\alpha=0.05$ (threshold $p<1.04\times 10^{-3}$ across 48 comparisons).}
 \label{tab:cross_arch_full}
 \begin{tabular}{@{}llcccc@{}}
 \toprule
