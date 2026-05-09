@@ -715,6 +715,96 @@ Task 关心的方向: 主要落在微环参数 r 上 (不是 θ)
 
 → 验证：**FAB 的核心价值是"data 不够时通过物理先验补"**——data 足时它跟纯软件 baseline 持平，但 data 不足时它压倒性领先。
 
+### 深入：在真实 chip 上 data 到底够不够？(常见疑问)
+
+读到这里大概会自然问：**"既然真实 chip 漂移率比 standard regime 小 1.5-14×, FAB 是不是其实没必要？"**
+
+老实回答：**取决于你说的"真实"是哪种**。下面分四个层级。
+
+#### 层级 1: 当前真实 chip 漂移率下，data 基本够用
+
+把 §2.4 sweep 投影回三个公开报告的实测漂移率：
+
+| 漂移率来源 | FAB cal 准确率 | FAB-MM gap |
+|---|---|---|
+| Bandyopadhyay 2024 (最低) | $\approx 0.71$（接近 reference） | 几乎 $0$ |
+| Cheng 2020 (中等) | $\approx 0.69$ | $+11.4$ pp |
+| Milanizadeh 2019 (温和) | reference 内 | NS（不显著） |
+| **论文 standard regime (stress)** | $0.66$ | **$+26.5$ pp** |
+
+→ 当前 8-16 mode chip + 实验室条件：FAB cal 仍**有效**（reference 2 pp 内），但 **FAB-MM gap 缩小到接近零**——意味着 isotropic prior + 勤校准 ≈ FAB。
+
+#### 层级 2: 但有几个场景会让 data 严重不够
+
+##### A. 芯片变大 (chip scaling)
+
+```
+N (mode 数)    参数 d        K (probe 预算)    K/d 比例
+─────────────────────────────────────────────────────
+8              56            16                0.29
+16             240           16-32             0.07-0.13
+32             992           ~32               0.03
+64             4032          ~64               0.016
+```
+
+→ **N 翻倍, d 翻 4 倍, K 一般不能同步翻 4 倍**（calibration overhead 限制）。
+
+→ 64-mode 上 K/d = 1.6%，effective rank 远小于 d = 4032，FAB **必然 load-bearing**。
+
+##### B. 任务更敏感
+
+精度要求高的任务（高维生成 / 长序列推理 / 量化敏感）→ task gradient 主方向更多, unidentified subspace 占主导, prior 价值大。
+
+##### C. 长期累积漂移
+
+实际 chip 部署 30 天 / 6 月后, drift 累积超过单 window 校准范围。FAB 提供"累积漂移下保持物理可行性"的约束。
+
+##### D. 极端环境 / 加速老化
+
+```
+实验室环境           ~ 0.010 rad/h
+工业部署 (温/振/EMI)  ~ 0.05-0.5 rad/h
+军事/航天 (高温辐射)  ~ 1-10 rad/h
+```
+
+越脱离实验室条件，越接近论文 standard regime → FAB 越关键。
+
+#### 层级 3: 论文为什么坚持用 stress test
+
+σ=0.020 rad/window 是**故意**比当前 chip 严苛 1.5-14×。原因：
+
+1. **暴露 mechanism**：温和漂移下 FAB / MM / NO 都差不多看不出区别。stress test 才能展示"FAB block anisotropy 是 load-bearing"这一**机制级 claim**。
+
+2. **future-proofing**：当前 chip 不需要 FAB 不代表未来不需要。论文 anticipate"什么时候才需要 FAB"的可预测条件。
+
+3. **跨 substrate 概括**：FAB framework 也用在 memristive PCM crossbar (§4.6)。Memristive drift 比 photonic 严重多, 那里 data **远不够**, FAB 关键。
+
+#### 层级 4: 诚实的总结表
+
+| 场景 | data 够吗? | FAB 价值 |
+|---|---|---|
+| 当前 8-16 mode chip + 实验室 + MNIST | **基本够** | FAB ≈ MM (gap ≈ 0) |
+| 当前 chip + 较高漂移 (Cheng 2020) | **临界** | FAB 优势 +11 pp |
+| 论文 standard regime | **不够** | FAB 优势 +26 pp |
+| 64+ mode chip 或极端环境 | **远不够** | FAB 决定性（推测）|
+| 跨基底 (memristive / 神经形态) | **远不够** | FAB 关键（§4.6 已验证）|
+
+#### 论文自己怎么说 (§2.4 末段)
+
+> "Our headline FAB-MM gap is therefore a **stress test beyond what current silicon-photonic chips impose**; on chip-realistic drift rates the framework recovers within a few percent of the reference, with the FAB anisotropy advantage diminishing as drift becomes small enough that any prior recovers."
+
+→ 论文**主动声明**: "当前 chip 上 FAB anisotropy 价值会缩小。我们故意压力测试，是为了暴露 mechanism 何时 firing。"
+
+#### 如何回应"那 FAB 在当前 chip 上有什么用？"
+
+> "(1) 我们诚实承认: 当前 silicon photonic chip 上 FAB-MM gap 缩小, MM 也基本够用——这跟我们 §2.4 chip drift rate projection 一致。
+>
+> (2) 但论文的 contribution 不是'你应该立刻把 FAB 用到现在的 chip 上', 是给出'**何时 FAB 会 load-bearing**'的可预测机制 (rank-anisotropy alignment)。
+>
+> (3) 这个机制对 chip scaling, 跨 substrate (memristive), 和加速老化场景**全部可证伪可验证**。论文已经在 memristive crossbar 上验证了 cross-domain transfer (§4.6), 这本身就是 'data-scarce regime FAB 关键' 的证据。"
+
+→ 论文的 honest framing: **不 oversell 当前价值, 但 build out 长期价值的 mechanistic foundation**。
+
 ### 边界声明
 
 §2.4 **明确**：
