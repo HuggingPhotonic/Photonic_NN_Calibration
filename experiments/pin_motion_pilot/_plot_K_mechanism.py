@@ -235,9 +235,10 @@ def main() -> None:
     counts = {k: len(v) for k, v in sorted(cells.items())}
     print(f"loaded cells (K, action) -> n_runs:  {counts}")
 
-    fig, axes = plt.subplots(1, 3, figsize=(9.0, 3.6),
-                             gridspec_kw={"wspace": 0.30,
-                                          "width_ratios": [1.2, 1.0, 1.0]})
+    # 3x1 vertical stack: each panel renders ~full-linewidth wide at print
+    # (no horizontal compression), comfortable height. figsize ~5.5 x 7.5 in.
+    fig, axes = plt.subplots(3, 1, figsize=(5.5, 7.5),
+                             gridspec_kw={"hspace": 0.50})
     _panel_scatter(axes[0], cells)
     _panel_recovery(axes[1], cells)
     _panel_final_bars(axes[2], cells)
@@ -251,8 +252,8 @@ def main() -> None:
                 labels.append(lab)
                 seen.add(lab)
     fig.legend(handles, labels, loc="upper center",
-               bbox_to_anchor=(0.5, 1.02), ncol=len(handles),
-               frameon=False, fontsize=7.5, handlelength=1.6,
+               bbox_to_anchor=(0.5, 1.00), ncol=len(handles),
+               frameon=False, fontsize=8.0, handlelength=1.6,
                columnspacing=1.2)
 
     # Suptitle dropped — figure title is supplied by the LaTeX caption.
