@@ -254,7 +254,9 @@ def main() -> None:
     print(f"loaded {n_runs_total} runs across {len(ACTIONS)} actions "
           f"({sorted({a: len(by_action[a]) for a in ACTIONS}.items())})")
 
-    fig, axes = plt.subplots(1, 4, figsize=(15.0, 3.6))
+    # Sized to Nature single-column linewidth (~6.5"); a 15" source previously
+    # compressed to 43% and made fonts unreadable at print size.
+    fig, axes = plt.subplots(1, 4, figsize=(9.5, 3.8))
 
     # Panel a -- MPJPE
     _three_line_panel(

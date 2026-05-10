@@ -154,14 +154,7 @@ ax.tick_params(axis='x', labelsize=10)
 # Welch t + group means as a small inset annotation above the plotting axes.
 # This is statistical metadata (p-value, effect size); the formal figure
 # title lives in the LaTeX caption.
-fig.text(0.5, 0.94,
-         f'aniso mean +{aniso_mean*100:.1f} $\\pm$ {aniso_ci*100:.1f} pp  vs  '
-         f'iso mean ${iso_mean*100:+.1f}\\pm$ {iso_ci*100:.1f} pp    '
-         f'(Welch $t$ $p = {p_t:.3f}$, Cohen $d = {cohen_d:+.2f}$)',
-         ha='center', va='top', fontsize=9.5, color=PALETTE['neutral_dark'],
-         fontstyle='italic')
-
-# Legend — single row below title
+# Legend — single row at top of figure
 arch_handles = [mpatches.Patch(facecolor=ARCH_COLOR[a],
                                 edgecolor=PALETTE['neutral_dark'],
                                 linewidth=1.0, label=ARCH_FULL[a])
@@ -176,11 +169,20 @@ ds_handles = [
                    linewidth=1.0, hatch='///', label='MNIST'),
 ]
 fig.legend(handles=arch_handles + ds_handles,
-           loc='upper center', bbox_to_anchor=(0.5, 0.99),
+           loc='upper center', bbox_to_anchor=(0.5, 1.00),
            ncol=6, fontsize=8.5, frameon=False, handlelength=1.6, columnspacing=1.4,
            handleheight=1.5)
 
-plt.tight_layout(pad=1.2, rect=[0, 0, 0.83, 0.90])
+# Welch t + group means as a small inset annotation BELOW the legend, with
+# explicit vertical gap so the two text blocks don't visually collide.
+fig.text(0.5, 0.92,
+         f'aniso mean +{aniso_mean*100:.1f} $\\pm$ {aniso_ci*100:.1f} pp  vs  '
+         f'iso mean ${iso_mean*100:+.1f}\\pm$ {iso_ci*100:.1f} pp    '
+         f'(Welch $t$ $p = {p_t:.3f}$, Cohen $d = {cohen_d:+.2f}$)',
+         ha='center', va='top', fontsize=9.5, color=PALETTE['neutral_dark'],
+         fontstyle='italic')
+
+plt.tight_layout(pad=1.2, rect=[0, 0, 0.83, 0.88])
 
 out_dir = Path('experiments/figures')
 out_dir.mkdir(parents=True, exist_ok=True)

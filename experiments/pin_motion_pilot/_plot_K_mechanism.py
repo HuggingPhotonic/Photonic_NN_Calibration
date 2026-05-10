@@ -235,7 +235,7 @@ def main() -> None:
     counts = {k: len(v) for k, v in sorted(cells.items())}
     print(f"loaded cells (K, action) -> n_runs:  {counts}")
 
-    fig, axes = plt.subplots(1, 3, figsize=(13.5, 3.8),
+    fig, axes = plt.subplots(1, 3, figsize=(9.0, 3.6),
                              gridspec_kw={"wspace": 0.30,
                                           "width_ratios": [1.2, 1.0, 1.0]})
     _panel_scatter(axes[0], cells)

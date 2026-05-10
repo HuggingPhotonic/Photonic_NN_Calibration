@@ -73,7 +73,9 @@ def make_figure(traj_path: Path, out_path: Path) -> None:
     config, acc, rmse, protocols = load_trajectories(traj_path)
     n_seeds, n_windows, _ = acc.shape
 
-    fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.4))
+    # Sized close to Nature single-column linewidth (~6.5") so labels stay
+    # legible after print compression.
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.0))
     w_axis = np.arange(n_windows)
 
     # ---- Panel a: per-window accuracy
