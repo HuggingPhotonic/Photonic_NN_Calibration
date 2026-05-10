@@ -264,7 +264,7 @@ The Gauss--Newton solver returns the posterior mode $\mu_w$. The per-coordinate 
 \end{equation}
 computed by independent CG solves against unit basis vectors. Empirically, the diagonal of the inverse Hessian agrees with the full-rank Laplace approximation~\cite{mackay1992practical} to within $5\%$ on the diagonal-Gaussian VI posterior of §\ref{subsec:identifiability} (Extended Data Table~\ref{tab:c4-holm6-fullrank}).
 
-This $\sigma_w$ feeds the Bayesian-vs-MAP ablation of §\ref{subsec:architectures}: removing $\sigma_w$ from the probe-selection step (the only place it is consumed in the loop) costs $9.5$~pp of terminal accuracy on the canonical Clements Fashion-MNIST configuration (paired Wilcoxon $p=3.9\times 10^{-3}$, Cohen's $d=+1.62$).
+This $\sigma_w$ feeds the Bayesian-vs-MAP ablation of §\ref{subsec:architectures}: removing $\sigma_w$ from the probe-selection step (the only place it is consumed in the loop) costs $9.5$~pp of terminal accuracy on the Clements Fashion-MNIST configuration (paired Wilcoxon $p=3.9\times 10^{-3}$, Cohen's $d=+1.62$).
 
 \subsection*{S0.8\quad Per-window cost and complexity}\label{supp:s0.8}
 
@@ -289,7 +289,7 @@ This note collects the device-physics simulations, Monte-Carlo push-forward para
 
 \textbf{LUT smoothing for the MRR.} The raw $n_\mathrm{eff}^{(\mathrm{MRR})}(w, h)$ table contains discrete Lumerical mode-tracking jumps (most prominently a $\Delta n_\mathrm{eff}\!\approx\!0.08$ step at $h_0{=}180$~nm) that split the unsmoothed push-forward into spurious plateaus. We apply a single Gaussian-smoothing pass ($\sigma_\mathrm{LUT}{=}4.5$ lattice cells, $\approx 9$~nm in $w$ and $4.5$~nm in $h$) before interpolation. The resulting $\Delta\lambda$ and $\varphi_\mathrm{rt}$ push-forwards are unimodal (BIC selects $K{=}1$ over $K{=}2$ on the folded $\Delta\lambda$ by $\Delta\mathrm{BIC}\!\approx\!+46$) and well matched to first and second moment by the Gaussians of Eq.~\ref{eq:fab-sigmas}.
 
-\textbf{Robustness checks.} The MZI external-phase block was independently re-derived under an alternative LUT axis interpretation; the resulting four-component Gaussian-mixture fit differs from the canonical Gaussian fit by total-variation distance $<\!5\!\times\!10^{-3}$ on $[-\pi, \pi]$ and KL divergence $<\!10^{-4}$, well within the Monte-Carlo noise of $N_\mathrm{MC}{=}30{,}000$. Empirical 95\% coverage of the moment-matched Gaussians against the underlying push-forward distributions is $94.7\%$, satisfying the $[90, 98]\%$ admissibility gate. Numerical values, intermediate Gaussian-mixture fits and per-sample statistics are archived in the provenance JSON files listed under Code availability.
+\textbf{Robustness checks.} The MZI external-phase block was independently re-derived under an alternative LUT axis interpretation; the resulting four-component Gaussian-mixture fit differs from the moment-matched Gaussian fit by total-variation distance $<\!5\!\times\!10^{-3}$ on $[-\pi, \pi]$ and KL divergence $<\!10^{-4}$, well within the Monte-Carlo noise of $N_\mathrm{MC}{=}30{,}000$. Empirical 95\% coverage of the moment-matched Gaussians against the underlying push-forward distributions is $94.7\%$, satisfying the $[90, 98]\%$ admissibility gate. Numerical values, intermediate Gaussian-mixture fits and per-sample statistics are archived in the provenance JSON files listed under Code availability.
 
 \section{Supplementary Note S2 — ELBO derivation and iterated EKF}\label{sec:supp-vi}
 
@@ -337,7 +337,7 @@ The unified notation used throughout the main paper and these Supplementary Note
 \begin{figure}[!h]
 \centering
 \includegraphics[width=\linewidth]{figures/section25_w50_trajectory.png}
-\caption{$W=50$ recovery trajectory on MSR-Action3D under canonical drift $\varepsilon=20$. \textbf{a--c,} Per-window reference / uncalibrated / calibrated trajectory for the three task metrics: motion-prediction error (MPJPE in meters against ground truth), Yan-classifier FID, and skeleton diversity. \textbf{d,} Pooled per-window prediction-recovery fraction $r_\mathrm{pred}(w) = (\mathrm{MPJPE}_\mathrm{uncal} - \mathrm{MPJPE}_\mathrm{cal})/(\mathrm{MPJPE}_\mathrm{uncal} - \mathrm{MPJPE}_\mathrm{ref})$; the green band marks the pooled mean $\pm$ s.d.\ for $w\in[5,49]$ and the dashed line marks the admissibility threshold $\mathrm{PASS}_{T1}=0.30$. All curves pool across the three actions (a01 \textit{high arm wave}, a05 \textit{forward punch}, a15 \textit{side kick}) and the combined original-plus-extension seed population (10 seeds per action, $N=30$ runs total; identical canonical recipe). Shaded bands are $\pm$ 1 s.d.\ across runs at each window. The pooled $r_\mathrm{pred}(w)$ is stable for $w\in[5,49]$ with no late-window collapse, supporting the H2/H3 claims of Section~\ref{subsec:dynamic}.}
+\caption{$W=50$ recovery trajectory on MSR-Action3D under standard drift $\varepsilon=20$. \textbf{a--c,} Per-window reference / uncalibrated / calibrated trajectory for the three task metrics: motion-prediction error (MPJPE in meters against ground truth), Yan-classifier FID, and skeleton diversity. \textbf{d,} Pooled per-window prediction-recovery fraction $r_\mathrm{pred}(w) = (\mathrm{MPJPE}_\mathrm{uncal} - \mathrm{MPJPE}_\mathrm{cal})/(\mathrm{MPJPE}_\mathrm{uncal} - \mathrm{MPJPE}_\mathrm{ref})$; the green band marks the pooled mean $\pm$ s.d.\ for $w\in[5,49]$ and the dashed line marks the admissibility threshold $\mathrm{PASS}_{T1}=0.30$. All curves pool across the three actions (a01 \textit{high arm wave}, a05 \textit{forward punch}, a15 \textit{side kick}) and the combined original-plus-extension seed population (10 seeds per action, $N=30$ runs total; identical recipe). Shaded bands are $\pm$ 1 s.d.\ across runs at each window. The pooled $r_\mathrm{pred}(w)$ is stable for $w\in[5,49]$ with no late-window collapse, supporting the H2/H3 claims of Section~\ref{subsec:dynamic}.}
 \label{fig:section25-w50}
 \end{figure}
 \FloatBarrier
@@ -353,7 +353,7 @@ The unified notation used throughout the main paper and these Supplementary Note
 \begin{figure}[!h]
 \centering
 \includegraphics[width=\linewidth]{figures/section25_eps_scan.png}
-\caption{$\varepsilon$-robustness sweep at $W=15$. Pooled prediction-recovery fraction across $\varepsilon \in \{5, 10, 20, 30\}$, three actions and five seeds per condition. Pooled $\mathrm{pred}_\mathrm{rec}$ stays above the $\mathrm{PASS}_{T1}=0.30$ threshold at every $\varepsilon$ level: $+0.485$ ($\varepsilon{=}5$), $+0.468$ ($\varepsilon{=}10$), $+0.351$ ($\varepsilon{=}20$, from the $W=50$ canonical run, $N=30$) and $+0.339$ ($\varepsilon{=}30$). The predicted monotone degradation is confirmed.}
+\caption{$\varepsilon$-robustness sweep at $W=15$. Pooled prediction-recovery fraction across $\varepsilon \in \{5, 10, 20, 30\}$, three actions and five seeds per condition. Pooled $\mathrm{pred}_\mathrm{rec}$ stays above the $\mathrm{PASS}_{T1}=0.30$ threshold at every $\varepsilon$ level: $+0.485$ ($\varepsilon{=}5$), $+0.468$ ($\varepsilon{=}10$), $+0.351$ ($\varepsilon{=}20$, from the $W=50$ confirmatory run, $N=30$) and $+0.339$ ($\varepsilon{=}30$). The predicted monotone degradation is confirmed.}
 \label{fig:section25-eps-scan}
 \end{figure}
 \FloatBarrier
@@ -397,7 +397,7 @@ PIN 4-class      & recon / MNIST   & $+0.92 \pm 0.36$ & $+0.91 \pm 0.36$ & $+0.9
 
 \begin{table}[!h]
 \centering
-\caption{$N=10$ confirmatory extension at canonical drift $\varepsilon=20$, $W=50$ deployment windows. Per-action prediction-recovery fraction at the deepest window $w=49$ for the three MSR-Action3D archetypes, computed on $N=10$ paired seeds per action (five baseline seeds plus five extension seeds from job 31151). Pooled across actions: $\mathrm{pred}_\mathrm{rec}=+0.351 \pm 0.097$ ($n=30$, bootstrap 95\% CI $[+0.317, +0.384]$), comfortably above the $\mathrm{PASS}_{T1}=0.30$ threshold and consistent with the $N=15$ pooled result reported in Section~\ref{subsec:dynamic}.}
+\caption{$N=10$ confirmatory extension at standard drift $\varepsilon=20$, $W=50$ deployment windows. Per-action prediction-recovery fraction at the deepest window $w=49$ for the three MSR-Action3D archetypes, computed on $N=10$ paired seeds per action (five baseline seeds plus five extension seeds from job 31151). Pooled across actions: $\mathrm{pred}_\mathrm{rec}=+0.351 \pm 0.097$ ($n=30$, bootstrap 95\% CI $[+0.317, +0.384]$), comfortably above the $\mathrm{PASS}_{T1}=0.30$ threshold and consistent with the $N=15$ pooled result reported in Section~\ref{subsec:dynamic}.}
 \label{tab:section25-N10}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
