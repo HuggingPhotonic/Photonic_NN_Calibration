@@ -26,6 +26,8 @@
 \usepackage{placeins}%
 \usepackage{xr-hyper}%
 \externaldocument{sn-article}%
+% Defensive fallback for cold-cache / Overleaf builds (see comment in sn-article.tex)
+\InputIfFileExists{main_labels_snapshot.tex}{}{}%
 
 %% Theorem environments matched to the main paper so that S0 derivations
 %% reuse the same numbering style.  Note: sn-jnl.cls reserves
