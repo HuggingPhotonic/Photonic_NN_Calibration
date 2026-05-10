@@ -254,9 +254,10 @@ def main() -> None:
     print(f"loaded {n_runs_total} runs across {len(ACTIONS)} actions "
           f"({sorted({a: len(by_action[a]) for a in ACTIONS}.items())})")
 
-    # Sized to Nature single-column linewidth (~6.5"); a 15" source previously
-    # compressed to 43% and made fonts unreadable at print size.
-    fig, axes = plt.subplots(1, 4, figsize=(9.5, 3.8))
+    # 2x2 layout: more square panels at print, no ribbon-stretched aspect.
+    # figsize 8x5.5 -> at \linewidth=6.5" compresses to 81%, fonts ~7.3pt at print.
+    fig, axes2d = plt.subplots(2, 2, figsize=(8.0, 5.5))
+    axes = axes2d.flatten()
 
     # Panel a -- MPJPE
     _three_line_panel(
