@@ -1,7 +1,7 @@
 % ================================================================
 % main_labels_snapshot.tex
 %
-% Auto-generated from sn-article.aux on 2026-05-10 03:31:11.
+% Auto-generated from sn-article.aux on 2026-05-10 03:41:40.
 % Allows the partner document to compile cleanly on Overleaf without
 % relying on xr-hyper or runtime .aux lookup.
 %
@@ -26,28 +26,30 @@
 \@newl@bel{r}{subsec:stability}{{2.4}{19}{Calibration is robust across drift severity, noise level and probe budget}{subsection.2.4}{}}
 \@newl@bel{r}{fig:stability}{{6}{22}{Stability of the FAB-versus-MM advantage to deployment-condition stress tests. \textbf {a}, Drift-severity sweep on the 16-mode Clements Fashion-MNIST classifier at fixed probe protocol and noise. The FAB-MM gap follows an inverted-$U$ in the per-window drift step $\sigma _{\theta ,\mathrm {step}}$, peaking at the standard $0.020$~rad/window (Extended Data Table~\ref {tab:sigma_regime}). \textbf {b}, Probe-pool sweep at fixed drift on the same architecture. The FAB-MM gap is invariant to the probe-pool size in the explored range $P\in [50, 1000]$. The greedy probe selector saturates the relevant subspace at small $P$, indicating that the FAB advantage is a structural property of the architecture rather than a protocol knob. \textbf {c}, Cumulative drift trajectories of the standard simulation, overlaid with published silicon-photonic phase-drift magnitudes from~\cite {milanizadeh2019canceling}, \cite {cheng2020long} and~\cite {bandyopadhyay2024single}. The simulated $\sigma _{\theta ,\mathrm {step}}=0.020$~rad/window cumulates to $\approx 0.14$~rad over 50 windows, $1.5\times $ to $14\times $ above the three published reference rates; the drift used in this work is therefore a stress test beyond chip-level minute-cadence drift (Extended Data Table~\ref {tab:published_drift_projection})}{figure.6}{}}
 \@newl@bel{r}{subsec:dynamic}{{2.5}{22}{Sequential calibration tracks dynamic drift over 50 deployment windows}{subsection.2.5}{}}
-\@newl@bel{r}{subsec:cross-substrate}{{2.6}{24}{Beyond photonics: cross-substrate validation on a memristive PCM crossbar}{subsection.2.6}{}}
-\@newl@bel{r}{sec3}{{3}{25}{Methods}{section.3}{}}
-\@newl@bel{r}{subsec:problem-formulation}{{3.1}{25}{Problem formulation: deployment calibration as Bayesian state inference}{subsection.3.1}{}}
-\@newl@bel{r}{eq:problem}{{1}{26}{Problem formulation: deployment calibration as Bayesian state inference}{equation.1}{}}
-\@newl@bel{r}{subsec:prior-construction}{{3.2}{26}{Physics-informed prior construction from fabrication variability}{subsection.3.2}{}}
-\@newl@bel{r}{eq:fab-sigmas}{{2}{26}{Physics-informed prior construction from fabrication variability}{equation.2}{}}
-\@newl@bel{r}{subsec:vi-inference}{{3.3}{27}{Sequential Bayesian posterior inference}{subsection.3.3}{}}
-\@newl@bel{r}{eq:elbo}{{3}{27}{Sequential Bayesian posterior inference}{equation.3}{}}
-\@newl@bel{r}{subsec:closed-loop-method}{{3.4}{27}{Posterior-to-control mapping and closed-loop calibration}{subsection.3.4}{}}
-\@newl@bel{r}{eq:shrinkage}{{4}{27}{Posterior-to-control mapping and closed-loop calibration}{equation.4}{}}
-\@newl@bel{r}{eq:gn-normal}{{5}{28}{Posterior-to-control mapping and closed-loop calibration}{equation.5}{}}
-\@newl@bel{r}{eq:relay}{{6}{28}{Posterior-to-control mapping and closed-loop calibration}{equation.6}{}}
-\@newl@bel{r}{subsec:arch-instantiation}{{3.5}{29}{Per-architecture instantiation of the forward map}{subsection.3.5}{}}
-\@newl@bel{r}{subsec:section25-protocol}{{3.6}{29}{Sequential dynamic-drift experiment: protocol and statistical analysis}{subsection.3.6}{}}
-\@newl@bel{r}{subsec:ekf-baseline}{{3.7}{31}{EKF baseline ablation}{subsection.3.7}{}}
-\@newl@bel{r}{subsec:model-mismatch}{{3.8}{32}{Model-mismatch stress tests}{subsection.3.8}{}}
-\@newl@bel{r}{subsec:contribution}{{4.1}{32}{Contribution and scope}{subsection.4.1}{}}
-\@newl@bel{r}{subsec:baselines-discussion}{{4.2}{33}{Baseline classes and the framework's defensible perimeter}{subsection.4.2}{}}
-\@newl@bel{r}{subsec:info-ceiling}{{4.3}{33}{An information-theoretic ceiling on recovery}{subsection.4.3}{}}
-\@newl@bel{r}{subsec:co-design}{{4.4}{33}{From mechanism diagnosis to architecture--prior co-design}{subsection.4.4}{}}
-\@newl@bel{r}{subsec:scope-future}{{4.5}{34}{Scaling the framework: a posterior-approximation problem}{subsection.4.5}{}}
-\@newl@bel{r}{subsec:hardware-edge}{{4.6}{34}{Closing the loop on physical hardware}{subsection.4.6}{}}
-\@newl@bel{r}{subsec:lineage}{{4.7}{34}{Methodological lineage: physics-informed Bayesian inverse inference}{subsection.4.7}{}}
+\@newl@bel{r}{fig:section25-w50}{{7}{25}{\textbf {$W=50$ recovery trajectory on MSR-Action3D under standard drift $\varepsilon =20$.} \textbf {a--c,} Per-window reference / uncalibrated / calibrated trajectory for the three task metrics: motion-prediction error (MPJPE in meters against ground truth), Yan-classifier FID, and skeleton diversity. \textbf {d,} Pooled per-window prediction-recovery fraction $r_\mathrm {pred}(w) = (\mathrm {MPJPE}_\mathrm {uncal} - \mathrm {MPJPE}_\mathrm {cal})/(\mathrm {MPJPE}_\mathrm {uncal} - \mathrm {MPJPE}_\mathrm {ref})$; the green band marks the pooled mean $\pm $ s.d.\ for $w\in [5,49]$ and the dashed line marks the admissibility threshold $\mathrm {PASS}_{T1}=0.30$. All curves pool across the three actions (a01 \textit {high arm wave}, a05 \textit {forward punch}, a15 \textit {side kick}) and the combined original-plus-extension seed population (10 seeds per action, $N=30$ runs total; identical recipe). Shaded bands are $\pm $ 1 s.d.\ across runs at each window. The pooled $r_\mathrm {pred}(w)$ is stable for $w\in [5,49]$ with no late-window collapse, supporting the H2/H3 claims of Section~\ref {subsec:dynamic}}{figure.7}{}}
+\@newl@bel{r}{subsec:cross-substrate}{{2.6}{25}{Beyond photonics: cross-substrate validation on a memristive PCM crossbar}{subsection.2.6}{}}
+\@newl@bel{r}{fig:memristive_demo}{{8}{26}{\textbf {Cross-substrate demonstration on a memristive PCM crossbar} (IBM aihwkit~\cite {rasch2021flexible}). 2-layer MLP $784\!\to \!16\!\to \!10$, $W_1$ on analog tile and $W_2$ digital; stress-test regime (drift / programming / read scales $3\!\times \!\!/5\!\times \!\!/2\!\times $ aihwkit defaults, mapping to extended uncalibrated deployment beyond the Joshi 2020 calibrated-inference characterization~\cite {joshi2020accurate}). $50$ windows ($\Delta t\!=\!12$\,d/window), $K\!=\!64$ probes, $n\!=\!5$ paired drift seeds; bands are $\pm 1$\,s.e.m. Posterior over $W_1$: iterated linearization of the ReLU mask + closed-form Woodbury update (3 outer iterations). FAB prior is anisotropic per-cell, $\sigma _{ij}\!=\!0.04|W_{1,\mathrm {ref},ij}|(1\!+\!|\log (t/t_0)|)\!+\!0.005$; the weak isotropic baseline uses the FAB RMS. Post-control accuracy: write back $W_\mathrm {target}\!=\!W_{1,\mathrm {ref}}\!+\!(W_{1,\mathrm {drift}}\!-\!\mu _\mathrm {post})$ via reprogramming, then forward the test set through the freshly-programmed tile (programming + read noise apply). \textbf {a,} Per-window accuracy. FAB $89.3\!\pm \!0.5\%$ vs uncalibrated $86.6\!\pm \!0.5\%$ vs weak $84.4\!\pm \!1.0\%$ vs no-prior $26.8\!\pm \!12.5\%$; trained-state reference $92.7\%$. The $+4.9$\,pp FAB-vs-weak gap confirms the rank-anisotropy mechanism of Fig.~\ref {fig:rank_aniso} transfers to a substrate with different device physics. \textbf {b,} RMS inference residual $\|\mu _\mathrm {post}\!-\!W_{1,\mathrm {drift}}\|_F/\sqrt {N}$ (log scale): FAB tracks tightly; weak trails; no-prior diverges by orders of magnitude. Cross-task: same protocol on Fashion-MNIST gives $\Delta _\mathrm {FAB-weak}\!=\!+6.5\!\pm \!0.7$\,pp at $w\!=\!49$ (consistent with mechanism strengthening on harder tasks)}{figure.8}{}}
+\@newl@bel{r}{sec3}{{3}{27}{Methods}{section.3}{}}
+\@newl@bel{r}{subsec:problem-formulation}{{3.1}{27}{Problem formulation: deployment calibration as Bayesian state inference}{subsection.3.1}{}}
+\@newl@bel{r}{eq:problem}{{1}{27}{Problem formulation: deployment calibration as Bayesian state inference}{equation.1}{}}
+\@newl@bel{r}{subsec:prior-construction}{{3.2}{27}{Physics-informed prior construction from fabrication variability}{subsection.3.2}{}}
+\@newl@bel{r}{eq:fab-sigmas}{{2}{28}{Physics-informed prior construction from fabrication variability}{equation.2}{}}
+\@newl@bel{r}{subsec:vi-inference}{{3.3}{28}{Sequential Bayesian posterior inference}{subsection.3.3}{}}
+\@newl@bel{r}{eq:elbo}{{3}{28}{Sequential Bayesian posterior inference}{equation.3}{}}
+\@newl@bel{r}{subsec:closed-loop-method}{{3.4}{29}{Posterior-to-control mapping and closed-loop calibration}{subsection.3.4}{}}
+\@newl@bel{r}{eq:shrinkage}{{4}{29}{Posterior-to-control mapping and closed-loop calibration}{equation.4}{}}
+\@newl@bel{r}{eq:gn-normal}{{5}{29}{Posterior-to-control mapping and closed-loop calibration}{equation.5}{}}
+\@newl@bel{r}{eq:relay}{{6}{30}{Posterior-to-control mapping and closed-loop calibration}{equation.6}{}}
+\@newl@bel{r}{subsec:arch-instantiation}{{3.5}{30}{Per-architecture instantiation of the forward map}{subsection.3.5}{}}
+\@newl@bel{r}{subsec:section25-protocol}{{3.6}{30}{Sequential dynamic-drift experiment: protocol and statistical analysis}{subsection.3.6}{}}
+\@newl@bel{r}{subsec:ekf-baseline}{{3.7}{32}{EKF baseline ablation}{subsection.3.7}{}}
+\@newl@bel{r}{subsec:model-mismatch}{{3.8}{33}{Model-mismatch stress tests}{subsection.3.8}{}}
+\@newl@bel{r}{subsec:contribution}{{4.1}{33}{Contribution and scope}{subsection.4.1}{}}
+\@newl@bel{r}{subsec:baselines-discussion}{{4.2}{34}{Baseline classes and the framework's defensible perimeter}{subsection.4.2}{}}
+\@newl@bel{r}{subsec:info-ceiling}{{4.3}{34}{An information-theoretic ceiling on recovery}{subsection.4.3}{}}
+\@newl@bel{r}{subsec:co-design}{{4.4}{35}{From mechanism diagnosis to architecture--prior co-design}{subsection.4.4}{}}
+\@newl@bel{r}{subsec:scope-future}{{4.5}{35}{Scaling the framework: a posterior-approximation problem}{subsection.4.5}{}}
+\@newl@bel{r}{subsec:hardware-edge}{{4.6}{35}{Closing the loop on physical hardware}{subsection.4.6}{}}
+\@newl@bel{r}{subsec:lineage}{{4.7}{36}{Methodological lineage: physics-informed Bayesian inverse inference}{subsection.4.7}{}}
 \makeatother
 \endinput
