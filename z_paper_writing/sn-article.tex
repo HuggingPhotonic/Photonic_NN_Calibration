@@ -63,6 +63,11 @@
 \usepackage{placeins}%
 \usepackage{xr-hyper}%
 \externaldocument{sn-supplementary}%
+% Defensive fallback: if a static label snapshot is available (e.g. on
+% Overleaf where the partner .aux may not be refreshed), input it so
+% cross-doc \ref{} resolves even when xr-hyper's runtime lookup of
+% sn-supplementary.aux is stale or missing.
+\InputIfFileExists{supp_labels_snapshot.tex}{}{}%
 %%%%
 
 %%%%%=============================================================================%%%%
