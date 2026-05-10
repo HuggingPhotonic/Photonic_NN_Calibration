@@ -20,20 +20,26 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import matplotlib.pyplot as plt
 
+# ── Unified paper style (single source of truth) ─────────────────────────
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "experiments" / "figures"))
+from _paper_style import apply_paper_style, PALETTE, ROLE_COLORS  # noqa: E402
+apply_paper_style(font_size=9)
+
 
 PROTOCOLS = ("ORACLE", "DRIFTED", "FAB", "WEAK", "NO_PRI")
 COLOR = {
-    "ORACLE":  "#000000",
-    "DRIFTED": "#7f7f7f",
-    "FAB":     "#1f77b4",
-    "WEAK":    "#ff7f0e",
-    "NO_PRI":  "#d62728",
-    "BOUND":   "#2ca02c",
+    "ORACLE":  ROLE_COLORS['oracle'],
+    "DRIFTED": ROLE_COLORS['drifted'],
+    "FAB":     ROLE_COLORS['FAB'],
+    "WEAK":    ROLE_COLORS['Weak'],
+    "NO_PRI":  ROLE_COLORS['No prior'],
+    "BOUND":   PALETTE['green'],
 }
 LABEL = {
     "ORACLE":  "ideal state",
@@ -110,7 +116,9 @@ def main():
     info_bound = np.array([info_ceiling(K, args.n_out, n_params)
                             for K in args.K_values])
 
-    fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.6))
+    # Sized close to Nature single-column linewidth (~6.5") so labels stay
+    # legible after print compression.
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.0))
 
     # Panel a: terminal accuracy vs K
     ax = axes[0]
@@ -123,7 +131,8 @@ def main():
     ax.set_xticklabels([str(K) for K in args.K_values])
     ax.set_xlabel("probe budget $K$ per window")
     ax.set_ylabel("terminal-window accuracy ($w\!=\!49$)")
-    ax.set_title("a. K-sweep on memristive crossbar", loc="left", fontsize=10)
+    ax.text(-0.18, 1.04, "a", transform=ax.transAxes,
+            fontsize=12, fontweight="bold", ha="left", va="top")
     ax.set_ylim(0.0, 1.0)
 
     # Panel b: recovery ratio vs K with info-theoretic ceiling overlay
@@ -140,19 +149,12 @@ def main():
     ax.set_xticklabels([str(K) for K in args.K_values])
     ax.set_xlabel("probe budget $K$ per window")
     ax.set_ylabel("recovery / identifiable fraction")
-    ax.set_title("b. Recovery saturates the info-theoretic ceiling",
-                 loc="left", fontsize=10)
+    ax.text(-0.18, 1.04, "b", transform=ax.transAxes,
+            fontsize=12, fontweight="bold", ha="left", va="top")
     ax.set_ylim(0.0, 1.05)
     ax.axhline(1.0, linestyle=":", color="k", alpha=0.3)
 
-    # Layout: suptitle on row 1, shared legend on row 2 (below the title,
-    # above the panel titles), panels below.
-    fig.suptitle(
-        f"Information-budget scaling on memristive crossbar "
-        f"({len(terminals[args.K_values[0]]['FAB'])} seeds, $W=50$ windows; "
-        f"$N_\\mathrm{{params}}={n_params}$)",
-        y=1.18, fontsize=10,
-    )
+    # Suptitle dropped — the LaTeX caption supplies the figure title.
     # Combine handles from both panels so the b-only "info ceiling" entry is shown.
     h_a, l_a = axes[0].get_legend_handles_labels()
     h_b, l_b = axes[1].get_legend_handles_labels()
