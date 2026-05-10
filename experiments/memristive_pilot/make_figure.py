@@ -91,7 +91,7 @@ def make_figure(traj_path: Path, out_path: Path) -> None:
     ax.set_ylim(0.0, 1.0)
     ax.set_xlim(0, n_windows - 1)
     # Panel letter label only -- the descriptive content lives in the LaTeX caption.
-    ax.text(-0.18, 1.04, "a", transform=ax.transAxes,
+    ax.text(-0.22, 1.12, "a", transform=ax.transAxes,
             fontsize=12, fontweight="bold", ha="left", va="top")
 
     # ---- Panel b: per-window weight L2 distance from W_ref (ignore ORACLE)
@@ -108,7 +108,7 @@ def make_figure(traj_path: Path, out_path: Path) -> None:
     ax.set_ylabel(r"$\|W_\mathrm{deployed} - W_\mathrm{ref}\|_F\ /\ \sqrt{N}$")
     ax.set_yscale("log")
     ax.set_xlim(0, n_windows - 1)
-    ax.text(-0.18, 1.04, "b", transform=ax.transAxes,
+    ax.text(-0.22, 1.12, "b", transform=ax.transAxes,
             fontsize=12, fontweight="bold", ha="left", va="top")
 
     # Shared legend at the top of the figure — no suptitle (LaTeX caption

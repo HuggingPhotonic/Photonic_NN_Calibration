@@ -230,8 +230,8 @@ def build_figure(records: List[dict]) -> plt.Figure:
     )
     panel_seed_scatter(ax_b, sigma)
 
-    set_panel_label(ax_a, "a", x=-0.18, y=1.04)
-    set_panel_label(ax_b, "b", x=-0.18, y=1.04)
+    set_panel_label(ax_a, "a", x=-0.22, y=1.12)
+    set_panel_label(ax_b, "b", x=-0.22, y=1.12)
     return fig
 
 

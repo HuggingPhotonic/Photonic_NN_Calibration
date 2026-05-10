@@ -126,8 +126,10 @@ def collect():
 
 def plot(cells):
     apply_paper_style(font_size=9)
-    fig, axes = plt.subplots(1, len(cells), figsize=(11.5, 3.8),
-                             gridspec_kw={"wspace": 0.32}, sharey=True)
+    # 3x1 vertical stack: each panel renders at full \linewidth (no
+    # horizontal compression). figsize 5.5 x 8.5 in.
+    fig, axes = plt.subplots(len(cells), 1, figsize=(5.5, 8.5),
+                             gridspec_kw={"hspace": 0.55}, sharex=True)
     if len(cells) == 1:
         axes = [axes]
 
@@ -206,27 +208,34 @@ def plot(cells):
         ax.set_xlim(4, 55)
         ax.axhline(1.0, ls=":", c=PALETTE["neutral_mid"], lw=0.5, alpha=0.5)
         ax.axhline(0.0, ls=":", c=PALETTE["neutral_mid"], lw=0.4, alpha=0.4)
-        # Panel letter + cell name as inset above each axes (not a formal
-        # title — the LaTeX caption supplies the figure title).
-        ax.text(0.0, 1.02, f"{letter}   {cell['label']}",
-                transform=ax.transAxes, fontsize=10.5,
-                fontweight="bold", ha="left", va="bottom")
+        # Panel letter inset top-left; descriptive cell label at top-right
+        # (configuration name like "Clements · Fashion-MNIST").
+        ax.text(-0.10, 1.06, letter, transform=ax.transAxes, fontsize=12,
+                fontweight="bold", ha="left", va="top")
+        ax.text(1.0, 1.04, cell['label'], transform=ax.transAxes,
+                fontsize=9, fontweight="normal", ha="right", va="bottom",
+                color=PALETTE["neutral_dark"])
+        ax.set_ylabel("Recovery ratio  $r$")
+        ax.set_ylim(-0.6, 1.15)
 
-    axes[0].set_ylabel("Recovery ratio  $r$")
-    axes[0].set_ylim(-0.6, 1.15)
-
-    # No suptitle — the LaTeX caption is the figure title. Reserve the top
-    # strip for the shared legend + panel-letter inset labels.
-    fig.subplots_adjust(top=0.84, bottom=0.14, left=0.055, right=0.99,
-                        wspace=0.32)
+    # No suptitle — the LaTeX caption is the figure title. Reserve a slim
+    # strip at the top for the shared legend.
+    fig.subplots_adjust(top=0.92, bottom=0.06, left=0.16, right=0.97,
+                        hspace=0.55)
 
     # Single shared figure-level legend at the top of the figure. Three
     # entries, single horizontal row.
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="center",
-               bbox_to_anchor=(0.5, 0.96),
-               ncol=3, fontsize=9, frameon=False,
+    fig.legend(handles, labels, loc="upper center",
+               bbox_to_anchor=(0.5, 0.99),
+               ncol=3, fontsize=8.5, frameon=False,
                handlelength=1.8, columnspacing=1.6)
+    # Re-show x-tick labels on every panel (sharex=True hides them by default).
+    for ax in axes:
+        ax.tick_params(axis="x", labelbottom=True)
+    axes[-1].set_xlabel("Probe budget  $K$")
+    for ax in axes[:-1]:
+        ax.set_xlabel("")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(str(OUT) + ".png", dpi=300, bbox_inches="tight")
     fig.savefig(str(OUT) + ".pdf", bbox_inches="tight")

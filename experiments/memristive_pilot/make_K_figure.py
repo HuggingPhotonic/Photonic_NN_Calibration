@@ -131,7 +131,7 @@ def main():
     ax.set_xticklabels([str(K) for K in args.K_values])
     ax.set_xlabel("probe budget $K$ per window")
     ax.set_ylabel("terminal-window accuracy ($w\!=\!49$)")
-    ax.text(-0.18, 1.04, "a", transform=ax.transAxes,
+    ax.text(-0.22, 1.12, "a", transform=ax.transAxes,
             fontsize=12, fontweight="bold", ha="left", va="top")
     ax.set_ylim(0.0, 1.0)
 
@@ -149,7 +149,7 @@ def main():
     ax.set_xticklabels([str(K) for K in args.K_values])
     ax.set_xlabel("probe budget $K$ per window")
     ax.set_ylabel("recovery / identifiable fraction")
-    ax.text(-0.18, 1.04, "b", transform=ax.transAxes,
+    ax.text(-0.22, 1.12, "b", transform=ax.transAxes,
             fontsize=12, fontweight="bold", ha="left", va="top")
     ax.set_ylim(0.0, 1.05)
     ax.axhline(1.0, linestyle=":", color="k", alpha=0.3)
