@@ -106,7 +106,11 @@ ax.axvline(0.020, color=PALETTE['neutral_mid'], ls=':', lw=0.8, alpha=0.7)
 ax.set_xscale('log')
 ax.set_xlabel(r'drift step $\sigma_\theta$ (rad/window)')
 ax.set_ylabel(r'FAB$-$MM  cal accuracy gap')
-ax.set_title(r'drift-severity sweep   $P{=}500$, 8 seeds')
+# Panel-condition annotation (inset, not a formal title) — the LaTeX caption
+# carries the figure title; this string identifies the sweep parameters.
+ax.text(0.5, 1.02, r'drift-severity sweep   $P{=}500$, 8 seeds',
+        transform=ax.transAxes, fontsize=plt.rcParams['axes.titlesize'],
+        ha='center', va='bottom')
 ax.set_xticks(sig_vals)
 ax.set_xticklabels([f"{s:.3f}" for s in sig_vals])
 
@@ -163,7 +167,9 @@ ax.axhline(0, color='k', lw=0.8, alpha=0.6)
 ax.set_xscale('log')
 ax.set_xlabel(r'probe-pool size $P$')
 ax.set_ylabel(r'FAB$-$MM  cal accuracy gap')
-ax.set_title(r'probe-pool sweep   $\sigma_\theta{=}0.020$, 12 seeds')
+ax.text(0.5, 1.02, r'probe-pool sweep   $\sigma_\theta{=}0.020$, 12 seeds',
+        transform=ax.transAxes, fontsize=plt.rcParams['axes.titlesize'],
+        ha='center', va='bottom')
 ax.set_xticks(PROBES)
 ax.set_xticklabels([str(p) for p in PROBES])
 ax.set_ylim(-0.02, 0.40)
@@ -209,7 +215,9 @@ ax.axhline(0.01, color=ROLE_COLORS['Bandyopadhyay 2024'], ls='-.', lw=1.3, alpha
 
 ax.set_xlabel(r'deployment window $w$')
 ax.set_ylabel(r'cumulative |$\Delta\theta$| (rad)')
-ax.set_title(r'drift trajectory vs published refs')
+ax.text(0.5, 1.02, r'drift trajectory vs published refs',
+        transform=ax.transAxes, fontsize=plt.rcParams['axes.titlesize'],
+        ha='center', va='bottom')
 ax.set_xlim(0, N_W - 1)
 ax.set_ylim(0, 0.25)
 panel_c_handles, panel_c_labels = ax.get_legend_handles_labels()
@@ -218,13 +226,11 @@ panel_c_handles, panel_c_labels = ax.get_legend_handles_labels()
 for letter, ax_ in zip('abc', axes):
     set_panel_label(ax_, letter, fontsize=12)
 
-plt.suptitle(r'Stability of the FAB$-$MM advantage to drift severity, observation density and drift magnitude',
-             y=1.04)
+# Shared legend at the top of the figure (above panel-condition annotations).
+# No suptitle — figure title is in the LaTeX caption.
+standard_legend(fig, panel_c_handles, panel_c_labels, ncol=5, y=1.02)
 
-# Shared legend below the suptitle, single horizontal row
-standard_legend(fig, panel_c_handles, panel_c_labels, ncol=5, y=0.97)
-
-plt.tight_layout(pad=1.4, rect=[0, 0, 1, 0.94])
+plt.tight_layout(pad=1.4, rect=[0, 0, 1, 0.96])
 plt.subplots_adjust(wspace=0.50)  # bigger gap between panels — prevents
                                    # panel a annotation from visually crowding panel b
 

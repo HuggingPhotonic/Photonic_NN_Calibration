@@ -472,11 +472,6 @@ def render_grid(dataset: str, archs: tuple[str, ...], out_png: Path):
                              constrained_layout=False)
     if len(archs) == 1:
         axes = np.array([axes])
-    fig.suptitle(
-        f"Cross-architecture deployment recovery on {dataset.title()}-MNIST\n"
-        f"physics-informed (FAB) vs moment-matched (Weak) vs unstructured (No prior)",
-        fontsize=12, y=0.995,
-    )
 
     first_handles, first_labels = None, None
     summary = []
@@ -488,7 +483,12 @@ def render_grid(dataset: str, archs: tuple[str, ...], out_png: Path):
                 ax.text(0.5, 0.5, "—", ha="center", va="center",
                         transform=ax.transAxes, fontsize=18, color="0.7")
                 ax.set_xticks([]); ax.set_yticks([])
-                ax.set_title(f"{ARCH_TITLES[arch]} · {TASK_TITLES[task]}", fontsize=10)
+                # Per-panel header retained as a small inset label so the reader
+                # can still identify the (architecture, task) cell when scanning
+                # the multi-panel grid; this is panel metadata, not the figure
+                # title (which is provided by the LaTeX caption).
+                ax.text(0.5, 1.02, f"{ARCH_TITLES[arch]} · {TASK_TITLES[task]}",
+                        transform=ax.transAxes, fontsize=9, ha="center", va="bottom")
                 continue
             schema = cfg.get("schema", "list")
             fab  = _load_arm(cfg["fab"],  cfg["metric"], schema)
@@ -499,7 +499,10 @@ def render_grid(dataset: str, archs: tuple[str, ...], out_png: Path):
                 h, l = ax.get_legend_handles_labels()
                 if h:
                     first_handles, first_labels = h, l
-            ax.set_title(f"{ARCH_TITLES[arch]} · {TASK_TITLES[task]}", fontsize=10)
+            # Per-panel cell label sits as a small inset above each axes (not
+            # ax.set_title), so the figure caption remains the only formal title.
+            ax.text(0.5, 1.02, f"{ARCH_TITLES[arch]} · {TASK_TITLES[task]}",
+                    transform=ax.transAxes, fontsize=9, ha="center", va="bottom")
             rec = _compute_recovery(fab, weak, npr, cfg["metric"])
             if rec:
                 # Per nature-figure SKILL.md "no occlusion" rule: per-panel
@@ -526,12 +529,12 @@ def render_grid(dataset: str, archs: tuple[str, ...], out_png: Path):
         ordered_l = [first_labels[i]  for i in order]
         fig.legend(
             ordered_h, ordered_l,
-            loc="upper center", bbox_to_anchor=(0.5, 0.945),
+            loc="upper center", bbox_to_anchor=(0.5, 0.985),
             ncol=len(ordered_h), fontsize=9, frameon=False,
         )
-        top_rect = 0.91
-    else:
         top_rect = 0.95
+    else:
+        top_rect = 0.99
 
     plt.tight_layout(rect=[0, 0, 1, top_rect])
     out_png.parent.mkdir(parents=True, exist_ok=True)
@@ -580,8 +583,6 @@ def render_recovery_bars(summaries: list, out_png: Path):
     ax.set_yticklabels([r[0] for r in rows], fontsize=9)
     ax.invert_yaxis()
     ax.set_xlabel("terminal-window recovery ratio  $r = (\\text{cal}-\\text{drifted})/(\\text{oracle}-\\text{drifted})$")
-    ax.set_title("Cross-architecture recovery summary  (1 = full recovery, 0 = no recovery)",
-                 fontsize=11)
     ax.grid(True, axis="x", alpha=0.3)
     ax.legend(loc="lower right", fontsize=9)
     plt.tight_layout()

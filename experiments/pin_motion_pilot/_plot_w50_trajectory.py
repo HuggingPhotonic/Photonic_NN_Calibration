@@ -38,11 +38,31 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # ----------------------------------------------------------------------------
-# Imports of the unified publication-style helper.
+# Unified paper-style (single source of truth across the manuscript).
 # ----------------------------------------------------------------------------
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO))
-from src.viz import apply_publication_style, color_for  # noqa: E402
+sys.path.insert(0, str(REPO / "experiments" / "figures"))
+from _paper_style import apply_paper_style, ROLE_COLORS, PALETTE  # noqa: E402
+
+
+def color_for(role: str) -> str:
+    """Map legacy role names used in this script to the unified ROLE_COLORS /
+    PALETTE entries from _paper_style. Keeps the call sites unchanged.
+    """
+    mapping = {
+        "oracle":      ROLE_COLORS["oracle"],
+        "drifted":     ROLE_COLORS["drifted"],
+        "fab":         ROLE_COLORS["FAB"],
+        "no":          ROLE_COLORS["NO"],
+        "clements":    ROLE_COLORS["Clements"],
+        "reck":        ROLE_COLORS["Reck"],
+        "mrr":         ROLE_COLORS["MRR"],
+        "pin":         ROLE_COLORS["PIN"],
+        "threshold":   PALETTE["neutral_mid"],
+        "neutral_mid": PALETTE["neutral_mid"],
+        "gain_a":      PALETTE["band_light_blue"],
+    }
+    return mapping[role]
 
 # ----------------------------------------------------------------------------
 # Constants
@@ -127,7 +147,11 @@ def _three_line_panel(
     ax.set_xlim(0, W_TOTAL - 1)
     ax.set_xlabel("deployment window $w$")
     ax.set_ylabel(ylabel)
-    ax.set_title(title, loc="left", fontweight="bold")
+    # Panel sub-label (a/b/c + metric tag) — inset above the axes, not a
+    # formal title. The LaTeX caption holds the figure title.
+    ax.text(0.0, 1.02, title, transform=ax.transAxes,
+            fontsize=plt.rcParams['axes.titlesize'],
+            fontweight="bold", ha="left", va="bottom")
     # Per-axes legend suppressed; a shared figure-level legend is added in main().
 
 
@@ -189,7 +213,10 @@ def _recovery_panel(
     ax.set_ylim(-0.2, 1.05)
     ax.set_xlabel("deployment window $w$")
     ax.set_ylabel(r"$r_\mathrm{pred}(w)$")
-    ax.set_title("d  Motion-recovery fraction", loc="left", fontweight="bold")
+    ax.text(0.0, 1.02, "d  Motion-recovery fraction",
+            transform=ax.transAxes,
+            fontsize=plt.rcParams['axes.titlesize'],
+            fontweight="bold", ha="left", va="bottom")
     # Panel d's legend lives at the top of the figure (added in main()) so it
     # never overlaps the recovery curves. We expose handles via the axes so
     # main() can pick them up.
@@ -201,8 +228,7 @@ def _recovery_panel(
 
 
 def main() -> None:
-    apply_publication_style("paper")
-    mpl.rcParams.update({"axes.titlesize": 9, "legend.fontsize": 7.5})
+    apply_paper_style(font_size=9)
 
     if not DATA_ROOT.is_dir():
         raise FileNotFoundError(
@@ -279,12 +305,7 @@ def main() -> None:
                frameon=False, fontsize=7.0,
                handlelength=1.4, columnspacing=0.9)
 
-    fig.suptitle(
-        f"PIN motion-generation calibration trajectory  ($\\varepsilon=20$, "
-        f"$W={W_TOTAL}$, pooled $N={n_runs_total}$ runs over actions "
-        f"{', '.join(ACTION_LABELS[a] for a in ACTIONS)})",
-        fontsize=10, y=1.10,
-    )
+    # Suptitle dropped — the LaTeX caption supplies the figure title.
     fig.tight_layout()
 
     FIG_OUT.parent.mkdir(parents=True, exist_ok=True)

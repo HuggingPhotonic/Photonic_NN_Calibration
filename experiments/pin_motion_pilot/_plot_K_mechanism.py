@@ -37,8 +37,19 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO))
-from src.viz import apply_publication_style, color_for  # noqa: E402
+sys.path.insert(0, str(REPO / "experiments" / "figures"))
+from _paper_style import apply_paper_style, ROLE_COLORS, PALETTE  # noqa: E402
+
+
+def color_for(role: str) -> str:
+    """Map legacy role names to the unified ROLE_COLORS / PALETTE entries."""
+    mapping = {
+        "fab":         ROLE_COLORS["FAB"],
+        "no":          ROLE_COLORS["NO"],
+        "threshold":   PALETTE["neutral_mid"],
+        "neutral_mid": PALETTE["neutral_mid"],
+    }
+    return mapping[role]
 
 K_DATA_ROOT = REPO / "_remote_data" / "pin_motion_v2_K_sweep"
 K5_DATA_ROOT = REPO / "_remote_data" / "pin_motion_v2_section25_W50"
@@ -134,8 +145,11 @@ def _panel_scatter(ax, cells: dict[tuple[int, int], list[list[dict]]]) -> None:
                    label=f"$K_\\mathrm{{GN}}={K}$")
     ax.set_xlabel(r"probe-fit  $-\mathcal{L}_{\mathrm{ELBO}}$  (lower = better)")
     ax.set_ylabel("MPJPE$_\\mathrm{cal}$ vs ground truth (m)")
-    ax.set_title("a   Decoupling: probe fit vs motion outcome",
-                 loc="left", fontweight="bold")
+    # Panel sub-label as inset (formal title comes from LaTeX caption).
+    ax.text(0.0, 1.02, "a   Decoupling: probe fit vs motion outcome",
+            transform=ax.transAxes,
+            fontsize=plt.rcParams['axes.titlesize'],
+            fontweight="bold", ha="left", va="bottom")
     ax.set_xscale("symlog", linthresh=1e-4)
 
 
@@ -162,8 +176,10 @@ def _panel_recovery(ax, cells: dict[tuple[int, int], list[list[dict]]]) -> None:
     ax.axhline(0.0, color=color_for("neutral_mid"), lw=0.6, ls=":")
     ax.set_xlabel("deployment window $w$")
     ax.set_ylabel(r"pooled $r_\mathrm{pred}(w)$")
-    ax.set_title("b   Recovery trajectory by $K_\\mathrm{GN}$",
-                 loc="left", fontweight="bold")
+    ax.text(0.0, 1.02, r"b   Recovery trajectory by $K_\mathrm{GN}$",
+            transform=ax.transAxes,
+            fontsize=plt.rcParams['axes.titlesize'],
+            fontweight="bold", ha="left", va="bottom")
     ax.set_xlim(0, W_TRUNC - 1)
 
 
@@ -195,8 +211,10 @@ def _panel_final_bars(ax,
     ax.set_xticks(x)
     ax.set_xticklabels([ACTION_LABELS[a] for a in ACTIONS], fontsize=8)
     ax.set_ylabel("MPJPE$_\\mathrm{cal}$ at $w=14$ (m)")
-    ax.set_title("c   Final-window error by action $\\times$ $K_\\mathrm{GN}$",
-                 loc="left", fontweight="bold")
+    ax.text(0.0, 1.02, r"c   Final-window error by action $\times$ $K_\mathrm{GN}$",
+            transform=ax.transAxes,
+            fontsize=plt.rcParams['axes.titlesize'],
+            fontweight="bold", ha="left", va="bottom")
 
 
 # ----------------------------------------------------------------------------
@@ -205,8 +223,7 @@ def _panel_final_bars(ax,
 
 
 def main() -> None:
-    apply_publication_style("paper")
-    mpl.rcParams.update({"axes.titlesize": 9, "legend.fontsize": 7.5})
+    apply_paper_style(font_size=9)
 
     if not K_DATA_ROOT.is_dir():
         raise FileNotFoundError(
@@ -238,10 +255,7 @@ def main() -> None:
                frameon=False, fontsize=7.5, handlelength=1.6,
                columnspacing=1.2)
 
-    fig.suptitle(
-        r"$K_\mathrm{GN}$ ablation: more inner-loop iterations improve probe fit but hurt motion",
-        fontsize=10, y=1.10,
-    )
+    # Suptitle dropped — figure title is supplied by the LaTeX caption.
     fig.tight_layout()
 
     FIG_OUT.parent.mkdir(parents=True, exist_ok=True)

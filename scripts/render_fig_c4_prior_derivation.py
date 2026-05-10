@@ -51,14 +51,14 @@ MRR_NPZ = FAB_DIR / "n_eff" / "mrr_prior_samples.npz"
 MRR_LUT_NPZ = FAB_DIR / "n_eff" / "neff_mapping_table.npz"
 MRR_CONFIG = FAB_DIR / "n_eff" / "mrr_prior_config.json"
 
-# Style — install the unified publication preset, then locally tighten the
+# Style — install the unified paper-style preset, then locally tighten the
 # label sizes for this six-panel composite (smaller-than-default to fit panels).
 import sys as _sys
 from pathlib import Path as _Path
-_sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
-from src.viz import apply_publication_style  # noqa: E402
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "experiments" / "figures"))
+from _paper_style import apply_paper_style  # noqa: E402
 
-apply_publication_style("paper")
+apply_paper_style(font_size=9)
 mpl.rcParams.update({
     # Six-panel composite -- shrink labels relative to single-panel preset
     "axes.labelsize": 7,
@@ -78,6 +78,14 @@ PANEL_LABEL_FS = 9
 def _panel_label(ax, txt: str) -> None:
     ax.text(-0.18, 1.05, txt, transform=ax.transAxes,
             fontsize=PANEL_LABEL_FS, fontweight="bold", ha="left", va="bottom")
+
+
+def _panel_caption(ax, txt: str) -> None:
+    """Panel descriptive caption — sits as inset above each axes (not a
+    formal title, since the LaTeX figure caption supplies the title)."""
+    ax.text(0.5, 1.02, txt, transform=ax.transAxes,
+            fontsize=mpl.rcParams['axes.titlesize'],
+            ha="center", va="bottom")
 
 
 def _draw_ellipses(ax, x0, y0, sx, sy, color="white") -> None:
@@ -124,7 +132,7 @@ def render_panel_a(ax) -> None:
     ax.set_ylim(max(lc_um.min(), Lc0_um - pad_Lc), min(lc_um.max(), Lc0_um + pad_Lc))
     ax.set_xlabel("Coupler gap g (nm)")
     ax.set_ylabel(r"Coupler length $L_c$ (µm)")
-    ax.set_title(r"varFDTD LUT $\theta_{cpl}(g, L_c)$")
+    _panel_caption(ax, r"varFDTD LUT $\theta_{cpl}(g, L_c)$")
     cb = plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     cb.set_label(r"$\theta_{cpl}$ (rad)", fontsize=6)
     cb.ax.tick_params(labelsize=5)
@@ -144,7 +152,7 @@ def render_panel_b(ax) -> None:
             label=fr"$\mathcal{{N}}({mu:.2f}, {sg:.3f}^2)$")
     ax.set_xlabel(r"$\theta$ sample (rad)")
     ax.set_ylabel("Density")
-    ax.set_title(fr"MZI splitting block: $\sigma_\theta = {sg:.3f}$ rad")
+    _panel_caption(ax, fr"MZI splitting block: $\sigma_\theta = {sg:.3f}$ rad")
     ax.legend(loc="upper left", frameon=False)
 
 
@@ -158,7 +166,7 @@ def render_panel_c(ax) -> None:
                label=r"Uniform$(-\pi, \pi)$")
     ax.set_xlabel(r"Wrapped phase $\varphi$ (rad)")
     ax.set_ylabel("Density")
-    ax.set_title(fr"MZI phase block: $\sigma_\varphi = \pi/\sqrt{{3}} \approx {sg:.2f}$ rad")
+    _panel_caption(ax, fr"MZI phase block: $\sigma_\varphi = \pi/\sqrt{{3}} \approx {sg:.2f}$ rad")
     ax.set_xticks([-math.pi, -math.pi/2, 0, math.pi/2, math.pi])
     ax.set_xticklabels([r"$-\pi$", r"$-\pi/2$", "0", r"$\pi/2$", r"$\pi$"])
     ax.legend(loc="lower left", frameon=False)
@@ -198,7 +206,7 @@ def render_panel_d(ax) -> None:
     ax.set_ylim(h0_nm - pad_h, h0_nm + pad_h)
     ax.set_xlabel("Waveguide width w (nm)")
     ax.set_ylabel("Waveguide height h (nm)")
-    ax.set_title(fr"MODE LUT $n_{{\mathrm{{eff}}}}(w,h)$ (smoothed, $\sigma_{{\mathrm{{LUT}}}}={sigma_lut:.1f}$)")
+    _panel_caption(ax, fr"MODE LUT $n_{{\mathrm{{eff}}}}(w,h)$ (smoothed, $\sigma_{{\mathrm{{LUT}}}}={sigma_lut:.1f}$)")
     cb = plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     cb.set_label(r"$n_{\mathrm{eff}}$", fontsize=6)
     cb.ax.tick_params(labelsize=5)
@@ -222,7 +230,7 @@ def render_panel_e(ax) -> None:
     ax.set_xlim(-half, half)
     ax.set_xlabel(r"Detuning $\Delta\lambda = \lambda_L - \lambda_{\mathrm{res}}$ (nm)")
     ax.set_ylabel("Density")
-    ax.set_title(fr"MRR detuning block: $\sigma_{{\Delta\lambda}} \approx {sg:.1f}$ nm  (FSR$\,\approx\,${fsr:.1f} nm)")
+    _panel_caption(ax, fr"MRR detuning block: $\sigma_{{\Delta\lambda}} \approx {sg:.1f}$ nm  (FSR$\,\approx\,${fsr:.1f} nm)")
     ax.legend(loc="upper left", frameon=False)
 
 
@@ -254,7 +262,7 @@ def render_panel_f(ax) -> None:
             label=fr"$\mathcal{{N}}({mu:.2f}, {sg:.2f}^2)$ rad")
     ax.set_xlabel(r"Round-trip phase deviation $\varphi_{\mathrm{rt}} - \varphi_{\mathrm{rt},0}$ (rad)")
     ax.set_ylabel("Density")
-    ax.set_title(fr"MRR tuning block: $\sigma_{{\varphi_{{\mathrm{{rt}}}}}} \approx {sg:.2f}$ rad")
+    _panel_caption(ax, fr"MRR tuning block: $\sigma_{{\varphi_{{\mathrm{{rt}}}}}} \approx {sg:.2f}$ rad")
     ax.legend(loc="upper left", frameon=False)
 
 

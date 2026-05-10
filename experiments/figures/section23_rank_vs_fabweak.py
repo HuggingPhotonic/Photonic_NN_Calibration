@@ -140,7 +140,8 @@ _banner(np.mean(y_iso),
         'isotropic\nFAB\n(matched-block)',
         PALETTE['neutral_mid'], '#EAEAEA')
 
-# (Welch t result moved to subtitle below — see fig.suptitle / fig.text below)
+# (Welch t result rendered as in-axes subtitle below — keeps numerical
+# annotations OUT of the data area without duplicating the LaTeX caption.)
 
 ax.set_xlabel(r'FAB$-$MM  cal accuracy gap at $w_\mathrm{end}$  (pp)', fontsize=11)
 ax.set_xlim(-0.08, 0.36)
@@ -150,13 +151,10 @@ ax.spines['bottom'].set_linewidth(1.4)
 ax.spines['left'].set_linewidth(1.4)
 ax.tick_params(axis='x', labelsize=10)
 
-# Title
-fig.suptitle('FAB anisotropy carries the structured-prior advantage only when\n'
-             'the architecture supports a $\\sigma_\\theta\\!\\ll\\!\\sigma_\\varphi$ block contrast',
-             fontsize=11, y=0.995)
-# Welch t + group means as subtitle (single line) — keeps numerical
-# annotations OUT of the data area entirely.
-fig.text(0.5, 0.91,
+# Welch t + group means as a small inset annotation above the plotting axes.
+# This is statistical metadata (p-value, effect size); the formal figure
+# title lives in the LaTeX caption.
+fig.text(0.5, 0.94,
          f'aniso mean +{aniso_mean*100:.1f} $\\pm$ {aniso_ci*100:.1f} pp  vs  '
          f'iso mean ${iso_mean*100:+.1f}\\pm$ {iso_ci*100:.1f} pp    '
          f'(Welch $t$ $p = {p_t:.3f}$, Cohen $d = {cohen_d:+.2f}$)',
@@ -178,11 +176,11 @@ ds_handles = [
                    linewidth=1.0, hatch='///', label='MNIST'),
 ]
 fig.legend(handles=arch_handles + ds_handles,
-           loc='upper center', bbox_to_anchor=(0.5, 0.875),
+           loc='upper center', bbox_to_anchor=(0.5, 0.99),
            ncol=6, fontsize=8.5, frameon=False, handlelength=1.6, columnspacing=1.4,
            handleheight=1.5)
 
-plt.tight_layout(pad=1.2, rect=[0, 0, 0.83, 0.78])
+plt.tight_layout(pad=1.2, rect=[0, 0, 0.83, 0.90])
 
 out_dir = Path('experiments/figures')
 out_dir.mkdir(parents=True, exist_ok=True)

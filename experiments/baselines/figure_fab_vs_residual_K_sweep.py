@@ -206,27 +206,25 @@ def plot(cells):
         ax.set_xlim(4, 55)
         ax.axhline(1.0, ls=":", c=PALETTE["neutral_mid"], lw=0.5, alpha=0.5)
         ax.axhline(0.0, ls=":", c=PALETTE["neutral_mid"], lw=0.4, alpha=0.4)
-        # Single-line title combining panel letter and cell name; sits at
-        # axes top so legend strip above is unobstructed.
-        ax.set_title(f"{letter}   {cell['label']}",
-                     loc="left", fontsize=10.5, fontweight="bold", pad=4)
+        # Panel letter + cell name as inset above each axes (not a formal
+        # title — the LaTeX caption supplies the figure title).
+        ax.text(0.0, 1.02, f"{letter}   {cell['label']}",
+                transform=ax.transAxes, fontsize=10.5,
+                fontweight="bold", ha="left", va="bottom")
 
     axes[0].set_ylabel("Recovery ratio  $r$")
     axes[0].set_ylim(-0.6, 1.15)
 
-    fig.suptitle("FAB Bayesian state inference vs two software-only output correctors",
-                 fontsize=10.5, fontweight="bold", y=0.97)
-
-    # Reserve the top strip for: suptitle (y=0.97) + legend (y=0.89) +
-    # panel titles inside the axes (which start at top=0.79).
-    fig.subplots_adjust(top=0.79, bottom=0.14, left=0.055, right=0.99,
+    # No suptitle — the LaTeX caption is the figure title. Reserve the top
+    # strip for the shared legend + panel-letter inset labels.
+    fig.subplots_adjust(top=0.84, bottom=0.14, left=0.055, right=0.99,
                         wspace=0.32)
 
-    # Single shared figure-level legend in the strip between suptitle and
-    # the panel-titled axes. Three entries, single horizontal row.
+    # Single shared figure-level legend at the top of the figure. Three
+    # entries, single horizontal row.
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="center",
-               bbox_to_anchor=(0.5, 0.89),
+               bbox_to_anchor=(0.5, 0.96),
                ncol=3, fontsize=9, frameon=False,
                handlelength=1.8, columnspacing=1.6)
     OUT.parent.mkdir(parents=True, exist_ok=True)

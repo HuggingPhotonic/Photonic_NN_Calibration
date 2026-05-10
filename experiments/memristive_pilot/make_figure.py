@@ -15,18 +15,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import matplotlib.pyplot as plt
 
+# ── Unified paper style (single source of truth) ─────────────────────────
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "experiments" / "figures"))
+from _paper_style import apply_paper_style, ROLE_COLORS, PALETTE  # noqa: E402
+
+apply_paper_style(font_size=9)
 
 COLOR = {
-    "ORACLE":  "#000000",
-    "DRIFTED": "#7f7f7f",
-    "FAB":     "#1f77b4",
-    "WEAK":    "#ff7f0e",
-    "NO_PRI":  "#d62728",
+    "ORACLE":  ROLE_COLORS["oracle"],     # near-black
+    "DRIFTED": ROLE_COLORS["drifted"],    # neutral grey
+    "FAB":     ROLE_COLORS["FAB"],        # Wong blue
+    "WEAK":    ROLE_COLORS["MM"],         # Wong orange
+    "NO_PRI":  ROLE_COLORS["NO"],         # Wong vermilion
 }
 LSTYLE = {
     "ORACLE":  "--",
@@ -82,8 +88,11 @@ def make_figure(traj_path: Path, out_path: Path) -> None:
     ax.set_ylabel("MNIST classification accuracy")
     ax.set_ylim(0.0, 1.0)
     ax.set_xlim(0, n_windows - 1)
-    ax.set_title("a. Memristive crossbar (PCM): cross-domain calibration", loc="left",
-                 fontsize=10)
+    # Panel sub-label as in-axes annotation; the formal title is the LaTeX caption.
+    ax.text(0.0, 1.02, "a  Memristive crossbar (PCM): cross-domain calibration",
+            transform=ax.transAxes,
+            fontsize=plt.rcParams['axes.titlesize'],
+            fontweight="bold", ha="left", va="bottom")
 
     # ---- Panel b: per-window weight L2 distance from W_ref (ignore ORACLE)
     ax = axes[1]
@@ -99,22 +108,18 @@ def make_figure(traj_path: Path, out_path: Path) -> None:
     ax.set_ylabel(r"$\|W_\mathrm{deployed} - W_\mathrm{ref}\|_F\ /\ \sqrt{N}$")
     ax.set_yscale("log")
     ax.set_xlim(0, n_windows - 1)
-    ax.set_title("b. Posterior shrinkage tracks $W_\\mathrm{ref}$", loc="left", fontsize=10)
+    ax.text(0.0, 1.02, r"b  Posterior shrinkage tracks $W_\mathrm{ref}$",
+            transform=ax.transAxes,
+            fontsize=plt.rcParams['axes.titlesize'],
+            fontweight="bold", ha="left", va="bottom")
 
-    # Layout: suptitle on row 1, shared legend on row 2 (below the title,
-    # above the panel titles), panels below. tight_layout is given enough
-    # top margin so the legend never collides with the data.
-    fig.suptitle(
-        f"Cross-domain demonstration: same FAB framework on a memristive PCM "
-        f"crossbar ($n={n_seeds}$ seeds, $K=${config.get('K')} probes/window, "
-        f"$\\Delta t=${config.get('delta_t')/86400:.0f}d/window).",
-        y=1.18, fontsize=10,
-    )
+    # Shared legend at the top of the figure — no suptitle (LaTeX caption
+    # supplies the figure title).
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.06),
                ncol=len(handles), frameon=False, fontsize=8.5,
                handlelength=1.8, columnspacing=1.4)
-    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.tight_layout(rect=[0, 0, 1, 0.97])
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=200, bbox_inches="tight")
