@@ -1,16 +1,16 @@
 \begin{table}[t]
 \centering
-\caption{Fraction of calibrations that reached the variational stopping criterion within the fixed step budget, for every combination of prior, transition model and signal-to-noise condition on the $N{=}51$-seed run. Each cell aggregates 51 seeds $\times$ 12 deployment windows ($= 612$ calibrations). The convergence threshold of $0.9$, and the requirement that the physics-informed prior meet it in at least five of the six cells while the uninformative prior fail it in at least three, were declared before the run. The shaded row marks the best-converging prior (FAB, which meets the threshold in all six cells); within that row the column-wise best convergence values are in bold. Abbreviations: FAB, fabrication-scale (physics-informed) prior; MM, moment-matched isotropic prior; NO, weakly informative isotropic prior at $4\times$ the FAB RMS width; Post.-relay, posterior-relay transition model; Physics-relay, physics-aware (Kalman) transition model; SNR, signal-to-noise ratio.}
+\caption[Convergence-gate fraction by prior $\times$ transition $\times$ SNR.]{\raggedright\sloppy Fraction of calibrations that reached the variational stopping criterion within the fixed step budget, for every combination of prior, transition model and signal-to-noise condition on the $N{=}50$-seed run. Each cell aggregates 50 seeds $\times$ 12 deployment windows ($= 600$ calibrations). The convergence threshold of $0.9$, and the requirement that the physics-informed prior meet it in at least five of the six cells while the uninformative prior fail it in at least three, were declared before the run. The shaded row marks the best-converging prior (FAB, which meets the threshold in all six cells); within that row the column-wise best convergence values are in bold. Prior labels (FAB / MM / WEAK), transition-model labels and SNR conventions follow Methods §\ref{subsec:identifiability}.}
 \label{tab:c4-gate}
-\begin{tabular}{@{}lrrrrrr@{}}
+\setlength{\tabcolsep}{3pt}{\footnotesize\begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 Prior & \makecell{Frozen\\hi-SNR} & \makecell{Frozen\\low-SNR} & \makecell{Post.-relay\\hi-SNR} & \makecell{Post.-relay\\low-SNR} & \makecell{Physics-relay\\hi-SNR} & \makecell{Physics-relay\\low-SNR} \\
 \midrule
 \rowcolor{winshade}Physics-informed (FAB) & $\mathbf{1.000}$ & $\mathbf{0.995}$ & $\mathbf{1.000}$ & $\mathbf{0.997}$ & $\mathbf{1.000}$ & $\mathbf{0.998}$ \\
-Moment-matched (MM) & 0.997 & 0.958 & 1.000 & 0.954 & 1.000 & 0.998 \\
-Weakly informative (NO) & 0.812 & 0.887 & 0.926 & 0.902 & 0.126 & 0.150 \\
+Moment-matched (MM) & 0.997 & 0.957 & 1.000 & 0.953 & 1.000 & 0.998 \\
+Weakly informative (WEAK) & 0.812 & 0.887 & 0.925 & 0.902 & 0.125 & 0.148 \\
 \midrule
-Cells $\geq 0.9$ & \multicolumn{6}{c}{FAB: 6/6 \quad MM: 6/6 \quad NO: 2/6} \\
+Cells $\geq 0.9$ & \multicolumn{6}{c}{FAB: 6/6 \quad MM: 6/6 \quad WEAK: 2/6} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}

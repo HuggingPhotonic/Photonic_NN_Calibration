@@ -53,7 +53,7 @@ def color_for(role: str) -> str:
         "oracle":      ROLE_COLORS["oracle"],
         "drifted":     ROLE_COLORS["drifted"],
         "fab":         ROLE_COLORS["FAB"],
-        "no":          ROLE_COLORS["NO"],
+        "no":          ROLE_COLORS["WEAK"],
         "clements":    ROLE_COLORS["Clements"],
         "reck":        ROLE_COLORS["Reck"],
         "mrr":         ROLE_COLORS["MRR"],
@@ -294,22 +294,24 @@ def main() -> None:
     _recovery_panel(axes[3], by_action_arrs)
 
     # Shared legends at the very top of the figure so no curve is occluded.
-    # Row 1 (panels a/b/c trajectory legend) — collected from panel a.
-    # Row 2 (panel d recovery legend) — collected from panel d.
+    # Two stacked rows (a/b/c trajectory legend on top, panel d recovery
+    # legend below) avoid the side-by-side collision the previous layout
+    # produced when many entries had to fit on one line.
     h_abc, l_abc = axes[0].get_legend_handles_labels()
     h_d,   l_d   = axes[3].get_legend_handles_labels()
-    leg_abc = fig.legend(h_abc, l_abc, loc="upper left",
-                         bbox_to_anchor=(0.02, 1.02), ncol=len(h_abc),
+    leg_abc = fig.legend(h_abc, l_abc, loc="upper center",
+                         bbox_to_anchor=(0.5, 1.06), ncol=len(h_abc),
                          frameon=False, fontsize=7.5,
-                         handlelength=1.6, columnspacing=1.2)
+                         handlelength=1.6, columnspacing=1.4)
     fig.add_artist(leg_abc)
-    fig.legend(h_d, l_d, loc="upper right",
-               bbox_to_anchor=(0.99, 1.02), ncol=len(h_d),
+    fig.legend(h_d, l_d, loc="upper center",
+               bbox_to_anchor=(0.5, 1.01), ncol=len(h_d),
                frameon=False, fontsize=7.0,
-               handlelength=1.4, columnspacing=0.9)
+               handlelength=1.4, columnspacing=1.0)
 
     # Suptitle dropped — the LaTeX caption supplies the figure title.
-    fig.tight_layout()
+    # Reserve top margin for the two-row legend.
+    fig.tight_layout(rect=[0, 0, 1, 0.94])
 
     FIG_OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(str(FIG_OUT) + ".pdf", bbox_inches="tight")

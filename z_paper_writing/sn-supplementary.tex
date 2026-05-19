@@ -24,9 +24,10 @@
 \usepackage{listings}%
 \usepackage[percent]{overpic}%
 \usepackage{placeins}%
-\usepackage{xr-hyper}%
-\externaldocument{sn-article}%
-% Defensive fallback for cold-cache / Overleaf builds (see comment in sn-article.tex)
+% xr-hyper would read sn-article.aux directly but its \read primitive can
+% fatal-error on the long figure-caption entries our .aux produces on some
+% TeXLive builds.  We rely instead on main_labels_snapshot.tex, regenerated
+% via regen_snapshots.py whenever sn-article.tex labels change.
 \InputIfFileExists{main_labels_snapshot.tex}{}{}%
 
 %% Theorem environments matched to the main paper so that S0 derivations
@@ -43,12 +44,37 @@
 \newtheorem{snthm}{Theorem}[section]
 \newtheorem{snlemma}[snthm]{Lemma}
 \newtheorem{sndef}[snthm]{Definition}
+\newtheorem{sncorollary}[snthm]{Corollary}
 
-\raggedbottom
-\setcounter{topnumber}{2}
+% -- Float placement parameters (typography tightening pass 2026-05-17) ----
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
 \renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.70}
 \renewcommand{\textfraction}{0.05}
-\renewcommand{\floatpagefraction}{0.9}
+\renewcommand{\floatpagefraction}{0.60}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\dblfloatpagefraction}{0.60}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{10pt plus 2pt minus 2pt}
+\raggedbottom
+
+% Allow extra inter-word stretch on paragraph lines that would otherwise overflow;
+% used by long table captions / Methods descriptions with dense citation ties.
+\setlength{\emergencystretch}{3em}
+\hbadness=10000% supplement is final-pass; underfull \hbox warnings are noise here
+\hfuzz=10pt% suppress hbox overflows under 10pt (page-frame slop only)
+\usepackage[final]{microtype}% character protrusion and font expansion for tight lines
+% caption package emits a benign "Unknown document class" warning under sn-jnl.cls;
+% silence the package's warning channel since sn-jnl handles caption defaults itself.
+\usepackage{silence}
+\WarningFilter{caption}{Unknown document class}
+\usepackage{caption}
+\captionsetup[table]{font=small,justification=raggedright,singlelinecheck=false}
 
 \newcommand{\paneltag}[1]{\noindent\textbf{#1}\par\vspace{0.2em}}
 
@@ -64,7 +90,7 @@
 
 \begin{document}
 
-\title[Supplementary Information]{Supplementary Information for:\\ A unified physics-informed Bayesian framework for online calibration of photonic neural networks}
+\title[Supplementary Information]{Supplementary Information for:\\ Physics-informed Bayesian calibration of photonic neural networks}
 
 \author*[1]{\fnm{Fan} \sur{Feng}}\email{feng.f1@aston.ac.uk}
 \author[1]{\fnm{Jaroslaw E.} \sur{Prilepsky}}\email{y.prylepskiy1@aston.ac.uk}
@@ -75,7 +101,24 @@
 
 \maketitle
 
-\noindent\textbf{Contents.} This Supplementary Information accompanies the main paper. It contains the prior-derivation provenance figures and the convergence/optimizer-budget tables that underpin the §2.4 identifiability claim (Section~\ref{secA1}); the step-by-step mathematical chain from the deployment-calibration problem statement to the posterior-to-control map and iterated-EKF guarantee (Supplementary Note~S0); the FAB prior derivation details (Supplementary Note~S1); the ELBO and iterated-EKF derivation (Supplementary Note~S2); the unified notation glossary (Section~\ref{supp:glossary}); and the Extended Data figures and tables referenced from the main paper.
+\noindent\textbf{Scope.} This Supplementary Information accompanies the main paper. It contains the prior-derivation provenance figures and the convergence/optimizer-budget tables that underpin the §2.4 identifiability claim (Section~\ref{secA1}); the step-by-step mathematical chain from the deployment-calibration problem statement to the posterior-to-control map and iterated-EKF guarantee (Section~\ref{sec:supp-derivation}); the FAB prior derivation details (Section~\ref{sec:supp-prior}); the ELBO and iterated-EKF algorithm pseudocode (Section~\ref{sec:supp-algorithms}); the unified notation glossary (Section~\ref{supp:glossary}); and the Extended Data figures and tables referenced from the main paper.
+
+% Force subsection-depth TOC so that S0.0--S0.6 appear; section* and subsection* in
+% _supp_body.tex carry \addcontentsline calls so the unnumbered Note S0 still appears.
+\setcounter{tocdepth}{2}
+\clearpage
+% Tighten TOC / list-of-figures / list-of-tables vertical spacing so the
+% three lists fit on as few pages as possible (Nature-portfolio supp norm).
+\begingroup
+\setlength{\parskip}{0pt}
+\renewcommand{\baselinestretch}{0.95}
+\tableofcontents
+\vspace{-0.5\baselineskip}
+\listoffigures
+\vspace{-0.5\baselineskip}
+\listoftables
+\endgroup
+\clearpage
 
 \input{_supp_body.tex}
 

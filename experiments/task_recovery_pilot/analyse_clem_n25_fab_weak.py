@@ -45,7 +45,7 @@ PRIOR_DIR = {
     "weak":    "weak",
     "noprior": "noprior",
 }
-PRIOR_LABEL = {"fab": "FAB", "weak": "MM", "noprior": "NO"}
+PRIOR_LABEL = {"fab": "FAB", "weak": "MM", "noprior": "WEAK"}
 
 # Reference: 16-mode Clements Fashion-MNIST FAB−Weak gap at σ=0.020.
 N16_BASELINE_DELTA = 0.272
@@ -242,7 +242,10 @@ def main() -> None:
     print(json.dumps(summary["n25_fashion"]["fab_minus_weak_late"], indent=2))
 
     # ── Figure ────────────────────────────────────────────────────────────
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.9), gridspec_kw={"width_ratios": [1.6, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(
+        2, 1, figsize=(5.2, 5.7),
+        gridspec_kw={"height_ratios": [1.25, 1.0]},
+    )
 
     win_arr = np.arange(fab_cal.shape[1])
 
@@ -252,43 +255,40 @@ def main() -> None:
     un_m, _ = _mean_ci(fab_un)
 
     ax1.plot(win_arr, or_m, ls="--", c=ROLE_COLORS["oracle"], lw=1.0, label="Trained-state ref.")
-    ax1.plot(win_arr, un_m, ls=":", c=ROLE_COLORS["drifted"], lw=1.0, label="Uncal (drifted)")
+    ax1.plot(win_arr, un_m, ls=":", c=ROLE_COLORS["drifted"], lw=1.0, label="drifted")
     ax1.fill_between(win_arr, fab_m - fab_ci, fab_m + fab_ci, alpha=0.20, color=ROLE_COLORS["FAB"])
     ax1.plot(win_arr, fab_m, color=ROLE_COLORS["FAB"], lw=1.8, label="FAB cal")
-    ax1.fill_between(win_arr, weak_m - weak_ci, weak_m + weak_ci, alpha=0.20, color=ROLE_COLORS["Weak"])
-    ax1.plot(win_arr, weak_m, color=ROLE_COLORS["Weak"], lw=1.8, label="MM cal")
+    ax1.fill_between(win_arr, weak_m - weak_ci, weak_m + weak_ci, alpha=0.20, color=ROLE_COLORS["MM"])
+    ax1.plot(win_arr, weak_m, color=ROLE_COLORS["MM"], lw=1.8, label="MM cal")
 
     if data["noprior"] is not None:
         np_cal = data["noprior"][0]
         n_w_np = int(np.sum(~np.isnan(np_cal).any(axis=0)))
         np_m, np_ci = _mean_ci(np_cal[:, :n_w_np])
         win_np = np.arange(n_w_np)
-        ax1.fill_between(win_np, np_m - np_ci, np_m + np_ci, alpha=0.20, color=ROLE_COLORS["No prior"])
+        ax1.fill_between(win_np, np_m - np_ci, np_m + np_ci, alpha=0.20, color=ROLE_COLORS["WEAK"])
         # Only flag truncation if noprior didn't reach the same horizon as FAB
         is_truncated = n_w_np < fab_cal.shape[1]
-        np_label = (f"NO (TIMEOUT @ w={n_w_np-1})" if is_truncated
-                    else "No prior cal")
-        ax1.plot(win_np, np_m, color=ROLE_COLORS["No prior"], lw=1.8, label=np_label)
+        np_label = (f"WEAK (TIMEOUT @ w={n_w_np-1})" if is_truncated
+                    else "WEAK cal")
+        ax1.plot(win_np, np_m, color=ROLE_COLORS["WEAK"], lw=1.8, label=np_label)
         if is_truncated:
-            ax1.axvline(n_w_np - 1, ls=":", c=ROLE_COLORS["No prior"], lw=0.8, alpha=0.6)
+            ax1.axvline(n_w_np - 1, ls=":", c=ROLE_COLORS["WEAK"], lw=0.8, alpha=0.6)
 
     ax1.set_xlabel("Deployment window")
     ax1.set_ylabel("Calibrated accuracy")
-    set_panel_label(ax1, "a")
-    # Move legend out of the data area to the top of the panel.
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02),
-               fontsize=7.0, frameon=False, ncol=5,
-               handlelength=1.4, handletextpad=0.4, columnspacing=0.9)
+    set_panel_label(ax1, "a", x=-0.12, y=1.06)
     ax1.set_ylim(0.0, 0.95)
     ax1.set_xlim(0, fab_cal.shape[1] - 1)
-    ax1.text(0.5, 0.78, "Trained-state ref. = 77.1%", transform=ax1.get_yaxis_transform(),
-             ha="left", va="bottom", fontsize=7.5, color=ROLE_COLORS["oracle"])
+    ax1.text(0.98, 0.88, "trained-state ref. = 77.1%",
+             transform=ax1.transAxes, ha="right", va="bottom",
+             fontsize=7.2, color=ROLE_COLORS["oracle"])
 
     # Panel b: paired Δ at terminal
     diffs = fab_term - weak_term
     diffs = diffs[~np.isnan(diffs)]
     pos = np.arange(diffs.size)
-    bar_color = [ROLE_COLORS["FAB"] if d > 0 else ROLE_COLORS["No prior"] for d in diffs]
+    bar_color = [ROLE_COLORS["FAB"] if d > 0 else ROLE_COLORS["WEAK"] for d in diffs]
     ax2.bar(pos, diffs, color=bar_color, alpha=0.85, edgecolor="black", linewidth=0.4)
     ax2.axhline(0, ls="-", c="black", lw=0.5)
     ax2.axhline(N16_BASELINE_DELTA, ls="--", c=ROLE_COLORS["theory"], lw=1.0,
@@ -300,13 +300,33 @@ def main() -> None:
     ax2.set_xticklabels([str(s) for s in pos], fontsize=7)
     ax2.set_xlabel("Drift seed")
     ax2.set_ylabel(r"$\Delta_{\mathrm{FAB-MM}}$ at $w=49$")
-    set_panel_label(ax2, "b")
-    # Move legend out of the bar/line area to the top of the panel.
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02),
-               fontsize=7.0, frameon=False, ncol=2,
-               handlelength=1.4, handletextpad=0.4, columnspacing=1.0)
+    set_panel_label(ax2, "b", x=-0.12, y=1.06)
 
-    fig.tight_layout()
+    h1, l1 = ax1.get_legend_handles_labels()
+    h2, l2 = ax2.get_legend_handles_labels()
+    handles, labels, seen = [], [], set()
+    for h, lab in [*zip(h1, l1), *zip(h2, l2)]:
+        if lab not in seen:
+            handles.append(h)
+            labels.append(lab)
+            seen.add(lab)
+    primary_labels = {"Trained-state ref.", "drifted", "FAB cal", "MM cal", "WEAK cal"}
+    primary = [(h, lab) for h, lab in zip(handles, labels) if lab in primary_labels]
+    references = [(h, lab) for h, lab in zip(handles, labels) if lab not in primary_labels]
+    fig.legend(
+        [h for h, _ in primary], [lab for _, lab in primary],
+        loc="upper center", bbox_to_anchor=(0.5, 1.00),
+        fontsize=6.8, frameon=False, ncol=len(primary),
+        handlelength=1.35, handletextpad=0.35, columnspacing=0.75,
+    )
+    fig.legend(
+        [h for h, _ in references], [lab for _, lab in references],
+        loc="upper center", bbox_to_anchor=(0.5, 0.965),
+        fontsize=6.8, frameon=False, ncol=len(references),
+        handlelength=1.35, handletextpad=0.35, columnspacing=0.9,
+    )
+
+    fig.tight_layout(rect=[0, 0, 1, 0.83])
     args.out_fig.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(str(args.out_fig) + ".pdf", bbox_inches="tight")
     fig.savefig(str(args.out_fig) + ".png", bbox_inches="tight", dpi=300)

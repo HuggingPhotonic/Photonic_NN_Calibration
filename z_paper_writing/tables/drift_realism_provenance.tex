@@ -1,0 +1,40 @@
+\begin{table}[htbp]
+\centering
+\caption[Physical-parameter provenance for the deployment model.]{\raggedright\sloppy \textbf{Physical-parameter provenance for the deployment model.} Every physical parameter entering the digital-twin deployment model, with its value and provenance. Manufacturer-specified geometric tolerances feed the fabrication-scale (FAB) prior; AR(1) decay coefficients are inferred from phase-shift correlation times measured on deployed silicon-photonic chips; per-window drift amplitudes are deliberately chosen as a stress test, $1.5$--$14\times$ above chip-level minute-cadence rates reported in the same literature (Extended Data Table~\ref{tab:published_drift_projection}); readout noise and thermal cross-talk are approximated. No parameter is characterised on a fabricated chip in this study; on-chip characterisation is the first deployment-pathway step (Section~\ref{subsec:limitations}). Provenance key: \emph{foundry spec} (manufacturer process tolerance), \emph{literature-inferred} (derived from a cited measurement), \emph{measured} (a directly reported chip measurement), \emph{this work} (a simulation parameter chosen for this study).}
+\label{tab:drift_realism}
+\setlength{\tabcolsep}{5pt}
+{\footnotesize
+\begin{tabular}{@{}p{0.30\linewidth} p{0.32\linewidth} p{0.31\linewidth}@{}}
+\toprule
+Parameter & Value / range & Provenance \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Fabrication tolerances --- FAB-prior inputs}} \\
+Coupler gap $\sigma_g$ & $10$~nm & foundry spec \\
+Coupler length $\sigma_{L_c}$ & $500$~nm & foundry spec \\
+MZI waveguide width $\sigma_w$ & $4$~nm & foundry spec \\
+MZI waveguide height $\sigma_h$ & $2$~nm & foundry spec \\
+Phase-shifter length $\sigma_{L_\mathrm{ps}}$ & $20$~nm & foundry spec \\
+MRR post-trim $\sigma_w,\,\sigma_h$ & $0.3$~nm & literature-inferred~\cite{atabaki2013accurate,schrauwen2008trimming} \\
+MRR post-trim $\sigma_{R_\mathrm{ring}}$ & $0.6$~nm & literature-inferred~\cite{atabaki2013accurate,schrauwen2008trimming} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\emph{Deployment drift kernel}} \\
+Per-window step $\sigma_{\theta,\mathrm{step}}$ & $0.020$~rad/window (swept $0.005$--$0.080$) & this work --- stress test \\
+External-phase step $\sigma_{\varphi,\mathrm{step}}$ & $5\,\sigma_{\theta,\mathrm{step}}$ & this work \\
+AR(1) decay $\rho_\mathrm{MZI}$ & $0.992$ & literature-inferred~\cite{milanizadeh2019canceling,cheng2020long} \\
+AR(1) decay $\rho_\mathrm{NL}$ & $0.905$ & literature-inferred~\cite{milanizadeh2019canceling,cheng2020long} \\
+Drift correlation length $\tau$ & $2.0$~windows & this work --- simulation config \\
+Cumulative drift, 50 windows & $\approx 0.14$~rad & this work --- $1.5$--$14\times$ above published \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\emph{Published reference drift rates --- comparison only, not model inputs}} \\
+Bandyopadhyay 2024 & $0.010$~rad cumulative & measured~\cite{bandyopadhyay2024single} \\
+Milanizadeh 2019 & $0.050$~rad cumulative & measured~\cite{milanizadeh2019canceling} \\
+Cheng 2020 & $0.092$~rad cumulative & measured, extrapolated~\cite{cheng2020long} \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\emph{Readout noise and thermal effects}} \\
+Observation noise $\sigma_\mathrm{obs}$ & $0.1$, i.i.d.\ Gaussian (fixed SNR per probe) & this work --- shot / thermal / $1/f$ not separated \\
+Thermal cross-talk, heater non-ideality & additive Gaussian on the control channel & this work --- approximated, not fully modelled \\
+Inter-block coupling & block-diagonal kernel, zero cross-correlation & modelling assumption --- negligible for this node \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

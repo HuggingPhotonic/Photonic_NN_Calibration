@@ -122,7 +122,7 @@ def render_metric(metric: str, out_png: Path, title_suffix: str = "") -> None:
                         color=COL_FAB, alpha=0.18, linewidth=0)
 
         ax.plot(x, m_npr, color=COL_NPR, lw=2.0,
-                label=f"NO_PRIOR  (n={cal_npr.shape[0]})")
+                label=f"WEAK  (n={cal_npr.shape[0]})")
         ax.fill_between(x, m_npr - ci_npr, m_npr + ci_npr,
                         color=COL_NPR, alpha=0.18, linewidth=0)
 
@@ -150,7 +150,7 @@ def render_metric(metric: str, out_png: Path, title_suffix: str = "") -> None:
         )
         txt = (f"w=49:\n"
                f"  FAB      = {final_fab:.3f}\n"
-               f"  NO_PRIOR = {final_npr:.3f}\n"
+               f"  WEAK = {final_npr:.3f}\n"
                f"  uncal    = {final_unc:.3f}\n"
                f"  Δ (FAB−NPR paired) = {paired_delta:+.3f}")
         ax.text(0.98, 0.45, txt, transform=ax.transAxes,

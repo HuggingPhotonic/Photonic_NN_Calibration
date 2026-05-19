@@ -24,6 +24,8 @@ def parse():
             continue
         # cleanup math: $...$ → numeric
         def num(s):
+            # strip LaTeX commands like \mathbf, \textbf, then math markers
+            s = re.sub(r"\\(mathbf|textbf|mathrm|emph|hl|good|warn)\{([^}]*)\}", r"\2", s)
             s = re.sub(r"[\$\\pm\s\{\}]", " ", s).strip()
             m = re.match(r"([+\-]?\d*\.?\d+)\s*([+\-]?\d*\.?\d+)?", s)
             if not m: return (None, None)
@@ -46,11 +48,11 @@ def parse():
             task=task,
             dataset=dataset,
             fab_recovery=fab_mean,
-            fab_ci95=fab_err,
+            fab_sd=fab_err,
             weak_recovery=weak_mean,
-            weak_ci95=weak_err,
+            weak_sd=weak_err,
             noprior_recovery=no_mean,
-            noprior_ci95=no_err,
+            noprior_sd=no_err,
             bonferroni_significant=bonf,
         ))
     return rows
@@ -59,7 +61,13 @@ def parse():
 def main():
     rows = parse()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"cells": rows, "n_cells": len(rows)}, indent=2))
+    payload = {
+        "_comment": "Per-cell recovery ratio r=(cal-drifted)/(ref-drifted) at w=49 under FAB / MM (weak / moment-matched) / NO (weakly informative no-prior) priors. Auto-generated from z_paper_writing/tables/cross_arch_recovery.tex via extract_cross_arch_summary.py. Values are mean ± 1 standard deviation across paired drift seeds.",
+        "stat_convention": "mean ± 1 standard deviation across paired seeds",
+        "cells": rows,
+        "n_cells": len(rows),
+    }
+    OUT.write_text(json.dumps(payload, indent=2))
     print(f"Wrote {OUT}")
     print(f"Parsed {len(rows)} cells:")
     for r in rows:

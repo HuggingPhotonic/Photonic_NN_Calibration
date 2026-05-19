@@ -124,6 +124,19 @@ def collect():
     return [{"label": cell["label"], "rows": collect_cell(cell)} for cell in CELLS]
 
 
+def _format_wilcoxon_strip(rows):
+    entries = []
+    for r in rows:
+        p = r.get("wilcoxon_p")
+        if p is None or not np.isfinite(p) or p >= 0.1:
+            continue
+        p_txt = "p<1e-3" if p < 0.001 else f"p={p:.3f}"
+        entries.append(f"K={r['K']}: {p_txt}")
+    if not entries:
+        entries = ["no p<0.1"]
+    return "Wilcoxon\nFAB > ridge\n" + "\n".join(entries)
+
+
 def plot(cells):
     apply_paper_style(font_size=9)
     # 3x1 vertical stack: each panel renders at full \linewidth (no
@@ -186,20 +199,6 @@ def plot(cells):
                 ax.fill_between(Ks[kk:kk+2], fab_recov[kk:kk+2], res_recov[kk:kk+2],
                                 alpha=0.08, color=PALETTE["neutral_mid"])
 
-        # Per-K p-value annotations — placed BELOW the lower of the curves
-        # to avoid overlap with the data envelope.
-        for r in rows:
-            K = r["K"]
-            p = r["wilcoxon_p"]
-            sig = ("p<10⁻³" if p < 0.001 else f"p={p:.3f}" if p < 0.1 else "")
-            if sig:
-                y_lower = min(r["fab_recov_mean"], r["res_recov_mean"],
-                              r.get("nn_recov_mean", float("inf")))
-                y_pos = y_lower - 0.09
-                ax.text(K, y_pos, sig, fontsize=6, ha="center", va="top",
-                        color=PALETTE["neutral_dark"],
-                        bbox=dict(boxstyle="round,pad=0.12", facecolor="white",
-                                  edgecolor="none", alpha=0.85))
         ax.set_xscale("log")
         ax.set_xticks(K_LIST)
         ax.set_xticklabels([str(K) for K in K_LIST])
@@ -215,13 +214,16 @@ def plot(cells):
         ax.text(1.0, 1.04, cell['label'], transform=ax.transAxes,
                 fontsize=9, fontweight="normal", ha="right", va="bottom",
                 color=PALETTE["neutral_dark"])
+        ax.text(1.03, 0.50, _format_wilcoxon_strip(rows),
+                transform=ax.transAxes, fontsize=6.5, ha="left", va="center",
+                linespacing=1.35, color=PALETTE["neutral_dark"])
         ax.set_ylabel("Recovery ratio  $r$")
         ax.set_ylim(-0.6, 1.15)
 
     # No suptitle — the LaTeX caption is the figure title. Reserve a slim
     # strip at the top for the shared legend.
-    fig.subplots_adjust(top=0.92, bottom=0.06, left=0.16, right=0.97,
-                        hspace=0.55)
+    fig.subplots_adjust(top=0.92, bottom=0.06, left=0.16, right=0.80,
+                        hspace=0.62)
 
     # Single shared figure-level legend at the top of the figure. Three
     # entries, single horizontal row.

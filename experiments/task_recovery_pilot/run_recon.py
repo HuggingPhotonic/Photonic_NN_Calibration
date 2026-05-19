@@ -36,9 +36,10 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 import torch
 import torch.nn.functional as F
@@ -291,12 +292,55 @@ def _postprocess_seed_json(
                 else (float(r["rmse_uncal"]) - float(r["rmse_cal"])) / gap
             )
             updated.append(r)
-    json_path.write_text(json.dumps(updated, indent=2))
+    # Atomic write: tmp + os.replace prevents a SIGKILL mid-write from
+    # leaving a truncated JSON on disk. The combination of (a) atomic
+    # write here and (b) the seed-scoped iteration in main() — see the
+    # race-safety note above the call site — together guarantee that
+    # post-process never corrupts a sibling task's seed file.
+    tmp_path = json_path.with_suffix(json_path.suffix + ".tmp")
+    tmp_path.write_text(json.dumps(updated, indent=2))
+    os.replace(tmp_path, json_path)
     print(f"[post] rewrote {json_path} (+rmse_/psnr_/ssim_)")
 
 
 def _find_output_jsons(run_args_out_dir: Path) -> list[Path]:
+    """Return all `seed_*.json` files in a directory, sorted.
+
+    NOTE: This is **race-unsafe** when multiple SLURM array tasks share
+    the same output directory: a task's post-process pass that iterates
+    every sibling can read another task's still-incrementally-written
+    seed file and overwrite the producer's later windows. Use
+    :func:`_resolve_self_seeds` + per-seed iteration in production
+    code. This helper is kept only for ad-hoc rewriting scripts run
+    outside the SLURM array context.
+    """
     return sorted(run_args_out_dir.glob("seed_*.json"))
+
+
+def _resolve_self_seeds(argv: list[str], cfg: dict) -> list[int]:
+    """Return the inclusive seed range this invocation will write.
+
+    Mirrors the resolution order in :mod:`experiments.task_recovery_pilot.run`:
+    CLI flags ``--seed-start`` / ``--seed-end`` override the config's
+    ``seeds.start`` / ``seeds.end``; both ends are inclusive.
+
+    Restricting post-processing to this range guarantees that the
+    post-process pass touches only files this task wrote, eliminating
+    the cross-task write race described in
+    :func:`_find_output_jsons`.
+    """
+
+    def _flag(name: str) -> Optional[str]:
+        if name in argv:
+            return argv[argv.index(name) + 1]
+        return None
+
+    seeds_cfg = cfg.get("seeds", {})
+    s_arg = _flag("--seed-start")
+    e_arg = _flag("--seed-end")
+    start = int(s_arg) if s_arg is not None else int(seeds_cfg["start"])
+    end = int(e_arg) if e_arg is not None else int(seeds_cfg["end"])
+    return list(range(start, end + 1))
 
 
 def _infer_out_dir_from_cfg_and_args(cfg_path: Path, argv: list[str]) -> Path | None:
@@ -396,8 +440,33 @@ def main() -> None:
         print(f"[post] could not locate output dir ({out_dir}); skip")
         return
 
-    for jp in _find_output_jsons(out_dir):
-        _postprocess_seed_json(jp, model=model, test_data=test_data, val_data=val_data)
+    # ----- race-safety note ------------------------------------------------
+    # The post-process pass MUST be restricted to the seeds this task wrote.
+    # Iterating every `seed_*.json` in `out_dir` (the old behaviour) creates
+    # a write race when multiple SLURM array tasks share the directory:
+    #   1. Task A finishes its main loop early and enters post-process.
+    #   2. Task B is still in the main loop, with its `seed_NNN.json`
+    #      sitting at <N_WINDOWS> records (incremental save after each
+    #      completed window).
+    #   3. Task A reads B's partial file, rewrites it with the same number
+    #      of records (now in the post-process schema), and writes back.
+    #   4. Task B's subsequent incremental save of the final window
+    #      gets clobbered by A's earlier rewrite — file is left short by
+    #      one window, and B's print statement still claims success.
+    # The fix: scope post-processing to the seed range this invocation
+    # owns, derived from the same CLI/config logic used by run.py. We
+    # also use atomic writes inside `_postprocess_seed_json` so a SIGKILL
+    # mid-write cannot leave a truncated JSON on disk.
+    # ----------------------------------------------------------------------
+    self_seeds = _resolve_self_seeds(argv, cfg)
+    for seed in self_seeds:
+        jp = out_dir / f"seed_{seed:03d}.json"
+        if not jp.exists():
+            print(f"[post] expected {jp} not found; skipping")
+            continue
+        _postprocess_seed_json(
+            jp, model=model, test_data=test_data, val_data=val_data
+        )
 
 
 if __name__ == "__main__":

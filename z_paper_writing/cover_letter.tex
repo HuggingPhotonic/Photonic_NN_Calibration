@@ -1,11 +1,11 @@
 \documentclass[11pt]{article}
-\usepackage[a4paper, margin=1in]{geometry}
+\usepackage[a4paper, hmargin=0.85in, vmargin=0.7in]{geometry}
 \usepackage{amssymb}
 \usepackage{hyperref}
 \usepackage{xcolor}
 \hypersetup{colorlinks=true, urlcolor=blue}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.6em}
+\setlength{\parskip}{0.3em}
 
 \begin{document}
 
@@ -13,38 +13,34 @@
 
 \hfill\today
 
-\bigskip
-
 Dear Editors,
 
-We are pleased to submit the enclosed manuscript, ``\textbf{Physics-informed Bayesian calibration of photonic neural networks under hardware deployment drift}'', for consideration as a Research Article in \emph{Nature Computational Science}.
+It is with great pleasure that we submit the enclosed manuscript, ``\textbf{Physics-informed Bayesian calibration of photonic neural networks}'', for your kind consideration as a Research Article in \emph{Nature Computational Science}.
 
-\textbf{Why this is a problem worth solving.} Photonic neural networks have crossed the demonstration threshold across MZI meshes, microring weight banks and hybrid photonic-convolutional networks; the open question is whether a digitally trained model survives translation onto imperfect hardware. Fabrication tolerances, slow phase drift, thermal cross-talk and readout noise displace the deployed device from its trained operating point and open a persistent accuracy gap. The field's current toolkit --- self-configuration circuits, noise-aware retraining, output-residual correction --- attacks symptoms rather than the underlying inverse problem of which physical state the deployed hardware actually realizes. A general, architecture-agnostic framework for recovering this state from limited probe observations did not exist.
+\textbf{The problem.} Photonic neural networks now run across MZI meshes, microring banks and hybrid networks, but a digitally trained model degrades once deployed: fabrication tolerances, phase drift, thermal cross-talk and readout noise displace the device from its trained operating point. Existing remedies --- self-configuration circuits, noise-aware retraining, output-residual correction --- treat symptoms rather than infer which physical state the hardware actually realizes, and no architecture-agnostic framework recovers that state from limited probe data.
 
-\textbf{What we contribute.} We recast deployment calibration as sequential Bayesian inference over the hidden photonic state, under a fabrication-informed prior built by Monte-Carlo propagation of geometric tolerances through a device-level electromagnetic digital twin. The same inference-and-control loop transfers across four photonic primitives (Clements/Reck MZI meshes, microring weight banks, hybrid photonic networks) and three task families (classification, reconstruction, sequential motion generation). It identifies a measurable mechanism --- alignment between the prior's block anisotropy and the unidentified subspace of the loss gradient --- that predicts when the structured prior helps. The same recipe transfers without architectural change to a memristive phase-change-memory crossbar.
+\textbf{Our contribution.} We recast deployment calibration as sequential Bayesian inference over the hidden photonic state, under a fabrication-informed prior built by Monte-Carlo propagation of geometric tolerances through a device-level electromagnetic digital twin. One calibration loop transfers across four photonic primitives and three task families (classification, reconstruction, sequential motion generation), and a rank-anisotropy diagnostic predicts in advance which configurations the structured prior helps. The contribution is computational rather than platform-specific --- a reusable inference substrate, not a per-platform engineering fix. \emph{Nature Computational Science} has quickly become the natural home for cross-disciplinary computational methods, and it is the journal we would be most honoured to see consider this work.
 
-\textbf{Why we believe this fits \emph{Nature Computational Science}.} The contribution is computational rather than platform-specific: a structured prior, a closed-loop inference-and-control cycle, and a rank-anisotropy diagnostic that predicts the prior's regime of utility. The framework reframes deployment reliability as a tractable Bayesian inverse problem with an explicit deployment envelope, addressable by methods rather than by platform-specific engineering. This is the kind of contribution \emph{Nature Computational Science} highlights: a method-paper that crosses subfields (Bayesian inference, photonic hardware, analog accelerators) and supplies a reusable computational substrate.
+\textbf{Boundaries.} We are explicit about scope. All validation uses a physics-grounded digital twin; fabricated-chip measurement is the stated next step. Five-axis model-mismatch stress tests delineate the deployment envelope --- the framework retains 77--99\% of its advantage under algorithmic non-idealities but collapses to baseline beyond a $\sim\!2\sigma$ fabrication-distribution shift, a measurable and disclosed limit.
 
-\textbf{What is honest about the boundaries.} Five-axis model-mismatch stress tests on the headline 16-mode Fashion-MNIST cell delineate the framework's deployment envelope. Under heavy-tailed drift, correlated readout noise and 8-bit actuator quantization, the framework retains 77--99\% of its advantage. Under a $+2\sigma$ shift between the deployed device's factory state and the prior, the advantage collapses to the no-prior baseline. We treat this collapse as a positive engineering finding rather than a method failure: the deployment envelope is measurable, narrow ($\sim\!2\sigma$) and translates into a chip-level measurement-program requirement (fabrication tolerances must be characterized to within $\sim\!2\sigma$ of the prior used at inference time). The manuscript is explicit about every other boundary: digital-twin platform with physical-hardware validation reserved for follow-up; three of twenty MSR-Action3D actions; $N\!=\!16$--$25$ mesh sizes with $N\!\gtrsim\!64$ as a posterior-approximation research direction.
+\textbf{Reproducibility.} The full reference implementation, Lumerical lookup tables, trained checkpoints, per-seed trajectories and source-data CSVs are provided to reviewers as an anonymized tarball, mirrored to GitHub and Zenodo at acceptance.
 
-\textbf{Reproducibility commitment.} The complete reference implementation, the Lumerical look-up tables, the trained classifier and reconstruction checkpoints, the per-seed deployment trajectories underlying every figure, the model-mismatch stress-test drivers, and source-data CSV files mapped to each figure panel and table cell are provided to reviewers as a single anonymized tarball ($\sim\!2.4$\,GB) via the journal's confidential file-exchange portal, rooted at the exact commit used for the published results. A \texttt{REPRODUCE.md} run-book and a Conda \texttt{environment.yml} support end-to-end replication. At acceptance, the same content will be mirrored to a public GitHub repository and archived at Zenodo.
-
-\textbf{Suggested referees.} We respectfully suggest the following non-conflicted referees with relevant expertise:
+\textbf{Suggested referees.} We suggest the following non-conflicted referees:
 \begin{itemize}
-\item \textbf{$\langle$reviewer 1 name, affiliation$\rangle$} --- expertise in photonic neural networks and silicon-photonic deployment.
-\item \textbf{$\langle$reviewer 2 name, affiliation$\rangle$} --- expertise in Bayesian inverse problems and physics-informed machine learning.
-\item \textbf{$\langle$reviewer 3 name, affiliation$\rangle$} --- expertise in analog accelerators and memristive deployment calibration.
+\setlength{\itemsep}{0pt}
+\item \textbf{$\langle$reviewer 1 name, affiliation$\rangle$} --- photonic neural networks and silicon-photonic deployment.
+\item \textbf{$\langle$reviewer 2 name, affiliation$\rangle$} --- Bayesian inverse problems and physics-informed machine learning.
+\item \textbf{$\langle$reviewer 3 name, affiliation$\rangle$} --- MZI-mesh self-configuration and on-chip photonic calibration.
 \end{itemize}
-\emph{[Action item before submission: replace the three angle-bracketed placeholders with real reviewer names and affiliations.]}
-We have no knowledge that these individuals are currently engaged in directly competing work or close personal relationships with any of the authors. We are also happy to defer entirely to your editorial judgement on referee selection.
+\emph{[Before submission: replace the three placeholders with real names.]} We are happy to defer to your editorial judgement on referee selection.
 
-\textbf{Declarations.} The manuscript is not under consideration elsewhere; the authors declare no competing interests; ethics approval is not applicable (no human subjects, no animal subjects); funding is acknowledged in the manuscript. A preprint will not be deposited until the editorial decision is reached, in line with \emph{Nature} portfolio policy.
+\textbf{Declarations.} The manuscript is not under consideration elsewhere; the authors declare no competing interests; ethics approval is not applicable; funding is acknowledged in the manuscript. No preprint will be deposited before the editorial decision, per \emph{Nature} portfolio policy.
 
-We thank you in advance for your consideration. We look forward to your editorial assessment.
+We are sincerely grateful to the editorial team for the care they give each submission, and we very much hope the manuscript will be found suitable for peer review and, ultimately, for publication in \emph{Nature Computational Science}. We would gladly supply any further material you may require, and we thank you warmly for your help and support.
 
 Yours sincerely,
 
-\bigskip
+\smallskip
 
 Feng Feng \\
 on behalf of all authors \\

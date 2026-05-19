@@ -509,6 +509,12 @@ def main():
                         help="task: MNIST or Fashion-MNIST (both 784->10 classes)")
     parser.add_argument("--device",
                         default="cuda" if torch.cuda.is_available() else "cpu")
+    parser.add_argument("--pretrained_ckpt", type=str, default=None,
+                        help="path to .pt with {W1, W2}; if set, skip pretrain and load")
+    parser.add_argument("--save_ckpt", type=str, default=None,
+                        help="if set (and --pretrained_ckpt not given), save {W1, W2} here after pretrain")
+    parser.add_argument("--pretrain_seed", type=int, default=None,
+                        help="seed torch+numpy before pretrain for repeatable W_ref")
     args = parser.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -518,9 +524,23 @@ def main():
           f"noise=(d={args.drift_scale},p={args.prog_noise_scale},r={args.read_noise_scale})")
 
     train_loader, x_test, y_test = load_dataset(args.device, args.dataset)
-    print("[memristive_pilot/P1] training digital reference MLP ...")
-    W1_ref, W2 = pretrain_mlp(train_loader, device=args.device,
-                              epochs=args.epochs, n_hidden=args.n_hidden)
+    if args.pretrained_ckpt:
+        ckpt = torch.load(args.pretrained_ckpt, map_location="cpu")
+        W1_ref, W2 = ckpt["W1"], ckpt["W2"]
+        if W1_ref.shape[0] != args.n_hidden:
+            raise ValueError(f"checkpoint n_hidden={W1_ref.shape[0]} != args.n_hidden={args.n_hidden}")
+        print(f"[memristive_pilot/P1] loaded checkpoint from {args.pretrained_ckpt}")
+    else:
+        print("[memristive_pilot/P1] training digital reference MLP ...")
+        if args.pretrain_seed is not None:
+            torch.manual_seed(args.pretrain_seed)
+            np.random.seed(args.pretrain_seed)
+        W1_ref, W2 = pretrain_mlp(train_loader, device=args.device,
+                                  epochs=args.epochs, n_hidden=args.n_hidden)
+        if args.save_ckpt:
+            Path(args.save_ckpt).parent.mkdir(parents=True, exist_ok=True)
+            torch.save({"W1": W1_ref, "W2": W2}, args.save_ckpt)
+            print(f"[memristive_pilot/P1] saved checkpoint to {args.save_ckpt}")
     digital_acc = evaluate_digital_mlp(W1_ref, W2, x_test, y_test)
     print(f"[memristive_pilot/P1] digital reference accuracy = {digital_acc:.4f}")
 

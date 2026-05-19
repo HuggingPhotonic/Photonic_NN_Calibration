@@ -1,0 +1,378 @@
+[
+  {
+    "name": "Fig1",
+    "group": "main",
+    "slug": "overview",
+    "claim": "Deployment drift motivates a fabrication-informed closed-loop Bayesian calibration framework.",
+    "note": "schematic-led composite; PDF source retained as the highest-fidelity available render",
+    "files": {
+      "pdf": "bundle/main/Fig1_overview/Fig1.pdf",
+      "png": "bundle/main/Fig1_overview/Fig1.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/fig1/FIG1_overview.pdf"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "manual_review_only_no_resize",
+    "png_status": "rasterized_from_pdf"
+  },
+  {
+    "name": "Fig2",
+    "group": "main",
+    "slug": "deployment_gap",
+    "claim": "Uncalibrated deployment drift causes recurring failure signatures across classification, reconstruction and motion generation.",
+    "note": "manual composite; no single generator exists in the kit",
+    "files": {
+      "pdf": "bundle/main/Fig2_deployment_gap/Fig2.pdf",
+      "png": "bundle/main/Fig2_deployment_gap/Fig2.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/fig1/FIG2.pdf"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "manual_review_only_no_resize",
+    "png_status": "rasterized_from_pdf"
+  },
+  {
+    "name": "Fig3",
+    "group": "main",
+    "slug": "identifiability",
+    "claim": "The FAB prior makes the posterior identifiable on the Clements mesh while controls fail in low-information regimes.",
+    "note": "",
+    "files": {
+      "pdf": "bundle/main/Fig3_identifiability/Fig3.pdf",
+      "png": "bundle/main/Fig3_identifiability/Fig3.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/fig_c4_s22_identifiability.pdf",
+      "png": "z_paper_writing/figures/fig_c4_s22_identifiability.png"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "size_ok",
+    "png_status": "source"
+  },
+  {
+    "name": "Fig4",
+    "group": "main",
+    "slug": "cross_arch_fashion",
+    "claim": "The calibration loop recovers most Fashion-MNIST deployment loss across four photonic primitives.",
+    "note": "SVG-first export; PDF derived from SVG for a complete review bundle",
+    "files": {
+      "pdf": "bundle/main/Fig4_cross_arch_fashion/Fig4.pdf",
+      "png": "bundle/main/Fig4_cross_arch_fashion/Fig4.png",
+      "svg": "bundle/main/Fig4_cross_arch_fashion/Fig4.svg"
+    },
+    "source_formats": {
+      "svg": "experiments/figures/section23_unified_recovery_fashion.svg",
+      "png": "experiments/figures/section23_unified_recovery_fashion.png"
+    },
+    "pdf_status": "converted_from_svg",
+    "pdf_size_status": "nature_fit_from_786.7x934.1_pt_to_545.8x648.0_pt",
+    "png_status": "source"
+  },
+  {
+    "name": "Fig5",
+    "group": "main",
+    "slug": "rank_anisotropy",
+    "claim": "FAB anisotropy helps when prior high-variance directions align with the unidentified subspace.",
+    "note": "compact mechanism summary with legend and statistical banner outside the data area",
+    "files": {
+      "pdf": "bundle/main/Fig5_rank_anisotropy/Fig5.pdf",
+      "png": "bundle/main/Fig5_rank_anisotropy/Fig5.png",
+      "svg": "bundle/main/Fig5_rank_anisotropy/Fig5.svg"
+    },
+    "source_formats": {
+      "svg": "experiments/figures/section23_rank_vs_fabweak_correlation.svg",
+      "png": "z_paper_writing/figures/section23_rank_vs_fabweak_correlation.png"
+    },
+    "pdf_status": "converted_from_svg",
+    "pdf_size_status": "size_ok",
+    "png_status": "source"
+  },
+  {
+    "name": "Fig6",
+    "group": "main",
+    "slug": "stability",
+    "claim": "The FAB-vs-MM advantage is stable to drift severity, probe density and realistic drift-rate comparisons.",
+    "note": "SVG-first export; PDF derived from SVG for a complete review bundle",
+    "files": {
+      "pdf": "bundle/main/Fig6_stability/Fig6.pdf",
+      "png": "bundle/main/Fig6_stability/Fig6.png",
+      "svg": "bundle/main/Fig6_stability/Fig6.svg"
+    },
+    "source_formats": {
+      "svg": "experiments/figures/section23_stability.svg",
+      "png": "z_paper_writing/figures/section23_stability.png"
+    },
+    "pdf_status": "converted_from_svg",
+    "pdf_size_status": "size_ok",
+    "png_status": "source"
+  },
+  {
+    "name": "Fig7",
+    "group": "main",
+    "slug": "w50_motion",
+    "claim": "IEKS calibration maintains pooled motion recovery across 50 dynamic-drift windows.",
+    "note": "",
+    "files": {
+      "pdf": "bundle/main/Fig7_w50_motion/Fig7.pdf",
+      "png": "bundle/main/Fig7_w50_motion/Fig7.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/section25_w50_trajectory.pdf",
+      "png": "z_paper_writing/figures/section25_w50_trajectory.png"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "size_ok",
+    "png_status": "source"
+  },
+  {
+    "name": "Fig8",
+    "group": "main",
+    "slug": "vi_ieks_diagnostic",
+    "claim": "The nonlinearity-ratio diagnostic separates VI-safe static drift from IEKS-required dynamic drift.",
+    "note": "",
+    "files": {
+      "pdf": "bundle/main/Fig8_vi_ieks_diagnostic/Fig8.pdf",
+      "png": "bundle/main/Fig8_vi_ieks_diagnostic/Fig8.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/vi_ieks_diagnostic.pdf",
+      "png": "z_paper_writing/figures/vi_ieks_diagnostic.png"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "size_ok",
+    "png_status": "source"
+  },
+  {
+    "name": "ExtendedDataFig1",
+    "group": "extended",
+    "slug": "fab_prior_derivation",
+    "claim": "Device-physics lookup tables induce the block-structured FAB prior used by the calibration loop.",
+    "note": "",
+    "files": {
+      "pdf": "bundle/extended/ExtendedDataFig1_fab_prior_derivation/ExtendedDataFig1.pdf",
+      "png": "bundle/extended/ExtendedDataFig1_fab_prior_derivation/ExtendedDataFig1.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/fig_c4_prior_derivation.pdf",
+      "png": "z_paper_writing/figures/fig_c4_prior_derivation.png"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "nature_fit_from_964.8x546.2_pt_to_698.4x395.4_pt",
+    "png_status": "source"
+  },
+  {
+    "name": "ExtendedDataFig2",
+    "group": "extended",
+    "slug": "prior_intuition",
+    "claim": "The FAB, MM and WEAK priors differ in block scale and seed-level posterior width.",
+    "note": "",
+    "files": {
+      "pdf": "bundle/extended/ExtendedDataFig2_prior_intuition/ExtendedDataFig2.pdf",
+      "png": "bundle/extended/ExtendedDataFig2_prior_intuition/ExtendedDataFig2.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/fig_c4_s22_intuition.pdf",
+      "png": "z_paper_writing/figures/fig_c4_s22_intuition.png"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "size_ok",
+    "png_status": "source"
+  },
+  {
+    "name": "ExtendedDataFig3",
+    "group": "extended",
+    "slug": "optimizer_steps",
+    "claim": "The FAB prior reaches the VI stopping criterion with fewer optimizer steps than controls.",
+    "note": "",
+    "files": {
+      "pdf": "bundle/extended/ExtendedDataFig3_optimizer_steps/ExtendedDataFig3.pdf",
+      "png": "bundle/extended/ExtendedDataFig3_optimizer_steps/ExtendedDataFig3.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/fig_c4_s22_steps.pdf",
+      "png": "z_paper_writing/figures/fig_c4_s22_steps.png"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "size_ok",
+    "png_status": "source"
+  },
+  {
+    "name": "ExtendedDataFig4a",
+    "group": "extended",
+    "slug": "per_arch_gap_mrr",
+    "claim": "MRR-bank classification shows the same uncalibrated drift signature as Fig. 2.",
+    "note": "manual panel from curated primitive-response and confusion-matrix assets",
+    "files": {
+      "pdf": "bundle/extended/ExtendedDataFig4a_per_arch_gap_mrr/ExtendedDataFig4a.pdf",
+      "png": "bundle/extended/ExtendedDataFig4a_per_arch_gap_mrr/ExtendedDataFig4a.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/ed_per_arch_a.pdf"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "manual_review_only_no_resize",
+    "png_status": "rasterized_from_pdf"
+  },
+  {
+    "name": "ExtendedDataFig4b",
+    "group": "extended",
+    "slug": "per_arch_gap_pin_class",
+    "claim": "PIN classification shows simultaneous primitive-response and confusion-matrix drift.",
+    "note": "manual panel from curated primitive-response and confusion-matrix assets",
+    "files": {
+      "pdf": "bundle/extended/ExtendedDataFig4b_per_arch_gap_pin_class/ExtendedDataFig4b.pdf",
+      "png": "bundle/extended/ExtendedDataFig4b_per_arch_gap_pin_class/ExtendedDataFig4b.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/ed_per_arch_b.pdf"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "manual_review_only_no_resize",
+    "png_status": "rasterized_from_pdf"
+  },
+  {
+    "name": "ExtendedDataFig4c",
+    "group": "extended",
+    "slug": "per_arch_gap_recon",
+    "claim": "MRR/Reck reconstruction drift distorts image structure and device-transfer curves.",
+    "note": "manual panel from curated reconstruction and transfer-curve assets",
+    "files": {
+      "pdf": "bundle/extended/ExtendedDataFig4c_per_arch_gap_recon/ExtendedDataFig4c.pdf",
+      "png": "bundle/extended/ExtendedDataFig4c_per_arch_gap_recon/ExtendedDataFig4c.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/ed_per_arch_c.pdf"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "manual_review_only_no_resize",
+    "png_status": "rasterized_from_pdf"
+  },
+  {
+    "name": "ExtendedDataFig4d",
+    "group": "extended",
+    "slug": "per_arch_gap_pin_motion",
+    "claim": "PIN motion-generation primitive responses separate from the zero-drift reference.",
+    "note": "manual panel from curated primitive-response assets",
+    "files": {
+      "pdf": "bundle/extended/ExtendedDataFig4d_per_arch_gap_pin_motion/ExtendedDataFig4d.pdf",
+      "png": "bundle/extended/ExtendedDataFig4d_per_arch_gap_pin_motion/ExtendedDataFig4d.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/ed_per_arch_d.pdf"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "manual_review_only_no_resize",
+    "png_status": "rasterized_from_pdf"
+  },
+  {
+    "name": "ExtendedDataFig5",
+    "group": "extended",
+    "slug": "memristive_k_sweep",
+    "claim": "The information-budget scaling sanity check shows the structured prior matters most when probes are scarce.",
+    "note": "",
+    "files": {
+      "pdf": "bundle/extended/ExtendedDataFig5_memristive_k_sweep/ExtendedDataFig5.pdf",
+      "png": "bundle/extended/ExtendedDataFig5_memristive_k_sweep/ExtendedDataFig5.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/memristive_K_sweep.pdf",
+      "png": "z_paper_writing/figures/memristive_K_sweep.png"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "size_ok",
+    "png_status": "source"
+  },
+  {
+    "name": "ExtendedDataFig6",
+    "group": "extended",
+    "slug": "cross_arch_mnist",
+    "claim": "The cross-architecture recovery ordering replicates on MNIST with smaller absolute gaps.",
+    "note": "SVG-first export; PDF derived from SVG for a complete review bundle",
+    "files": {
+      "pdf": "bundle/extended/ExtendedDataFig6_cross_arch_mnist/ExtendedDataFig6.pdf",
+      "png": "bundle/extended/ExtendedDataFig6_cross_arch_mnist/ExtendedDataFig6.png",
+      "svg": "bundle/extended/ExtendedDataFig6_cross_arch_mnist/ExtendedDataFig6.svg"
+    },
+    "source_formats": {
+      "svg": "experiments/figures/section23_unified_recovery_mnist.svg",
+      "png": "experiments/figures/section23_unified_recovery_mnist.png"
+    },
+    "pdf_status": "converted_from_svg",
+    "pdf_size_status": "nature_fit_from_786.7x934.1_pt_to_545.8x648.0_pt",
+    "png_status": "source"
+  },
+  {
+    "name": "ExtendedDataFig7",
+    "group": "extended",
+    "slug": "n25_scaling",
+    "claim": "The FAB-vs-MM advantage holds when the Clements mesh increases from 16 to 25 modes.",
+    "note": "",
+    "files": {
+      "pdf": "bundle/extended/ExtendedDataFig7_n25_scaling/ExtendedDataFig7.pdf",
+      "png": "bundle/extended/ExtendedDataFig7_n25_scaling/ExtendedDataFig7.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/clem_n25_fab_weak_acc_trajectory.pdf",
+      "png": "z_paper_writing/figures/clem_n25_fab_weak_acc_trajectory.png"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "size_ok",
+    "png_status": "source"
+  },
+  {
+    "name": "ExtendedDataFig8",
+    "group": "extended",
+    "slug": "kgn_mechanism",
+    "claim": "Over-iterating Gauss-Newton improves probe fit but worsens motion-relevant state recovery.",
+    "note": "",
+    "files": {
+      "pdf": "bundle/extended/ExtendedDataFig8_kgn_mechanism/ExtendedDataFig8.pdf",
+      "png": "bundle/extended/ExtendedDataFig8_kgn_mechanism/ExtendedDataFig8.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/section25_K_mechanism.pdf",
+      "png": "z_paper_writing/figures/section25_K_mechanism.png"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "size_ok",
+    "png_status": "source"
+  },
+  {
+    "name": "ExtendedDataFig9",
+    "group": "extended",
+    "slug": "eps_scan",
+    "claim": "Motion-recovery remains above the pre-registered threshold across the drift-scale sweep.",
+    "note": "",
+    "files": {
+      "pdf": "bundle/extended/ExtendedDataFig9_eps_scan/ExtendedDataFig9.pdf",
+      "png": "bundle/extended/ExtendedDataFig9_eps_scan/ExtendedDataFig9.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/section25_eps_scan.pdf",
+      "png": "z_paper_writing/figures/section25_eps_scan.png"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "size_ok",
+    "png_status": "source"
+  },
+  {
+    "name": "ExtendedDataFig10",
+    "group": "extended",
+    "slug": "software_correctors",
+    "claim": "Bayesian state inference dominates output-only correctors at deployment-realistic probe budgets.",
+    "note": "",
+    "files": {
+      "pdf": "bundle/extended/ExtendedDataFig10_software_correctors/ExtendedDataFig10.pdf",
+      "png": "bundle/extended/ExtendedDataFig10_software_correctors/ExtendedDataFig10.png"
+    },
+    "source_formats": {
+      "pdf": "z_paper_writing/figures/fab_vs_residual_K_sweep.pdf",
+      "png": "z_paper_writing/figures/fab_vs_residual_K_sweep.png"
+    },
+    "pdf_status": "source",
+    "pdf_size_status": "size_ok",
+    "png_status": "source"
+  }
+]

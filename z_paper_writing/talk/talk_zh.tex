@@ -1,0 +1,633 @@
+% !TEX program = xelatex
+% Build:  cd talk && latexmk -xelatex -interaction=nonstopmode talk_zh.tex
+%
+% 中文 presentation（6 部分结构：研究背景 / 研究意义 / 研究动机 / 研究方法 / 结果 / 未来工作）
+% 配套论文： sn-article.pdf (A unified physics-informed Bayesian framework for online
+%             calibration of photonic neural networks)
+%
+% 风格：每张幻灯片一个核心论点；复杂概念用「通俗」侧栏给一个生活化类比；
+% 颜色与论文图保持一致（Wong / Okabe-Ito CVD 安全配色）。
+
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% --- 中文支持 -------------------------------------------------------------
+\usepackage[fontset=mac]{ctex}      % macOS 默认字体；其它系统改 fontset=ubuntu / windows
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}                 % \rowcolor
+\usepackage{appendixnumberbeamer}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, fit, backgrounds, calc}
+
+% --- 主题与配色 -----------------------------------------------------------
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+% Wong / Okabe-Ito CVD 安全配色（与论文图色一致）
+\definecolor{FABblue}{HTML}{0072B2}
+\definecolor{FABblueDark}{HTML}{004D7A}
+\definecolor{MMorange}{HTML}{E69F00}
+\definecolor{NOred}{HTML}{D55E00}
+\definecolor{neutralgrey}{HTML}{6F6F6F}
+\definecolor{neutrallight}{HTML}{B0B0B0}
+\definecolor{neutralrule}{HTML}{D8D8D8}
+\definecolor{accentgreen}{HTML}{009E73}
+\definecolor{accentpurple}{HTML}{CC79A7}
+\definecolor{slidebg}{HTML}{FFFFFF}
+\definecolor{ink}{HTML}{2A2A2A}
+
+\setbeamercolor{structure}{fg=FABblue}
+\setbeamercolor{normal text}{fg=ink, bg=slidebg}
+\setbeamercolor{alerted text}{fg=NOred}
+\setbeamercolor{example text}{fg=accentgreen}
+\setbeamercolor{title}{fg=FABblueDark}
+\setbeamercolor{author}{fg=ink}
+\setbeamercolor{institute}{fg=neutralgrey}
+\setbeamercolor{date}{fg=neutralgrey}
+\setbeamercolor{frametitle}{fg=FABblueDark, bg=slidebg}
+\setbeamercolor{section in toc}{fg=ink}
+\setbeamercolor{subsection in toc}{fg=neutralgrey}
+\setbeamercolor{itemize item}{fg=FABblue}
+\setbeamercolor{itemize subitem}{fg=neutrallight}
+\setbeamercolor{enumerate item}{fg=FABblue}
+\setbeamercolor{block title}{fg=FABblueDark, bg=FABblue!8}
+\setbeamercolor{block body}{fg=ink, bg=FABblue!4}
+\setbeamercolor{block title alerted}{fg=NOred, bg=NOred!8}
+\setbeamercolor{block body alerted}{fg=ink, bg=NOred!4}
+\setbeamercolor{block title example}{fg=accentgreen, bg=accentgreen!10}
+\setbeamercolor{block body example}{fg=ink, bg=accentgreen!4}
+
+\setbeamerfont{title}{size=\Large, series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize, series=\mdseries, shape=\itshape}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\footnotesize, series=\mdseries, shape=\itshape}
+\setbeamerfont{footline}{size=\tiny}
+\setbeamerfont{block title}{series=\bfseries}
+
+\setbeamertemplate{itemize item}{\small$\bullet$}
+\setbeamertemplate{itemize subitem}{\scriptsize$\circ$}
+\setbeamertemplate{itemize subsubitem}{\tiny$\diamond$}
+
+% 简洁 frametitle，下方一条浅色细线
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth, leftskip=0.7cm, rightskip=0.7cm, sep=0pt]{frametitle}%
+    \vspace{0.45cm}%
+    {\usebeamerfont{frametitle}\insertframetitle\par}%
+    \ifx\insertframesubtitle\@empty\vspace{0.10cm}\else
+      {\usebeamerfont{framesubtitle}\color{neutralgrey}\insertframesubtitle\par}\vspace{0.05cm}%
+    \fi
+    \textcolor{neutralrule}{\rule{\paperwidth-1.4cm}{0.4pt}}\par
+    \vspace{-0.15cm}
+  \end{beamercolorbox}%
+}
+
+% Footer：左 = 报告标题缩写；中 = 当前 section；右 = 页码
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.34\paperwidth, ht=2.25ex, dp=1ex, leftskip=0.7cm]{}%
+      \color{neutrallight}\tiny Feng et al.\ — 光子 NN 在线校准
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.46\paperwidth, ht=2.25ex, dp=1ex, center]{}%
+      \color{neutralgrey}\tiny\insertsectionhead
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.20\paperwidth, ht=2.25ex, dp=1ex, rightskip=0.7cm]{}%
+      \hfill\color{neutrallight}\tiny\insertframenumber\,/\,\inserttotalframenumber
+    \end{beamercolorbox}}%
+  \vskip0pt%
+}
+
+% 自定义命令：通俗类比侧栏
+\newcommand{\popularblock}[1]{%
+  \begin{block}{\small\textit{通俗一点说}}\small #1\end{block}}
+
+% --- 元信息 ---------------------------------------------------------------
+\title{光子神经网络的在线校准}
+\subtitle{一个统一的物理先验贝叶斯框架}
+\author{Fan Feng \and Jaroslaw E. Prilepsky \and Pedro Freire \and Sergei K. Turitsyn}
+\institute{Aston Institute of Photonic Technologies (AiPT) \\ Aston University, UK}
+\date{\today}
+
+% =========================================================================
+\begin{document}
+
+% --- 0. 标题页 ------------------------------------------------------------
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+  \vspace{-0.5em}
+  \begin{center}
+  \footnotesize\color{neutralgrey}
+  配套论文：\textit{A unified physics-informed Bayesian framework for online
+  calibration of photonic neural networks}
+  \end{center}
+\end{frame}
+
+% --- 0. 目录 --------------------------------------------------------------
+\begin{frame}{目录}
+  \tableofcontents
+\end{frame}
+
+
+% =========================================================================
+\section{研究背景}
+% =========================================================================
+
+\begin{frame}{1.1\quad AI 的瓶颈不在算术，而在搬运}
+  \begin{itemize}
+    \item 神经网络推理 $\approx 90\%$ 是矩阵-向量乘 — 一个\emph{线性}操作。
+    \item 真正的能耗瓶颈：在内存与计算单元之间来回搬运数据（memory wall）。
+    \item 电子加速器再快，搬运成本不会消失。
+    \item \alert{光是物理上最便宜的"线性变换器"}：透镜、干涉、谐振都自动做线性叠加，且几乎不耗能。
+  \end{itemize}
+  \popularblock{好比把"算账"外包给"光的天然规则"——光经过一组分光器和移相器，输出强度直接就是矩阵乘的结果，不需要内存与计算单元之间的搬运。}
+\end{frame}
+
+\begin{frame}{1.2\quad 三类已上线的光子神经网络硬件}
+  \begin{columns}[t, onlytextwidth]
+    \column{0.32\linewidth}
+    \textbf{相干 MZI 网格}\\
+    \footnotesize Clements / Reck 拓扑 \\
+    用 Mach--Zehnder 干涉仪 + 移相器实现任意酉矩阵 $U(\theta,\varphi)$。
+    \column{0.32\linewidth}
+    \textbf{微环谐振器组（MRR）}\\
+    \footnotesize 利用波长选择性\\
+    每个微环负责一个权重；可在波分复用通道上并行加权求和。
+    \column{0.32\linewidth}
+    \textbf{混合光子网络（PIN）}\\
+    \footnotesize MZI + MRR 串联\\
+    干涉做线性、谐振做非线性 — 一颗芯片完成完整神经元。
+  \end{columns}
+  \vspace{0.5em}
+  \begin{block}{}
+    \footnotesize 这三类硬件目前均已发表过 Nature/Nat.~Photonics 实验论文（Shen 2017, Xu 2021, Feldmann 2021, Ashtiani 2022, Yan 2025\ldots） — \textbf{"能不能算"已经不是开放问题}。
+  \end{block}
+\end{frame}
+
+\begin{frame}{1.3\quad 真正剩下的开放问题：部署可靠性}
+  \framesubtitle{Whether a \emph{trained} model can still compute once embodied in \emph{imperfect} hardware}
+  \begin{itemize}
+    \item 训练好的光子模型不是一组数字 — 它是一个\textbf{物理工作点}（具体到每个移相器的电压、每个微环的温度）。
+    \item 把这个工作点写到硬件并维持住 — 这一步常常\emph{失败}。
+    \item 失败方式不像 GPU 那样"程序崩溃"，而是任务精度悄悄从 70\% 滑到 30\%。
+  \end{itemize}
+  \popularblock{把训好的模型"刻"到一块光芯片上，就像把乐谱"录"到一架真实的钢琴 — 钢琴会跑调、会变干变湿，乐谱不会，但听众听到的是钢琴。}
+\end{frame}
+
+\begin{frame}{1.4\quad 部署后的四个物理扰动通道}
+  \begin{columns}[t, onlytextwidth]
+    \column{0.5\linewidth}
+    \begin{enumerate}
+      \item \textbf{制造误差} — 光刻、刻蚀公差使每片芯片与设计有 $\sim$nm 量级偏差；
+      \item \textbf{热串扰} — 邻近移相器互相加热，每秒重新洗牌相位；
+      \item \textbf{慢漂移} — 移相器的折射率随时间缓慢变化（~min 时间常数）；
+      \item \textbf{读出噪声} — 光电探测器的散粒/热噪声限制可观测的精度。
+    \end{enumerate}
+    \column{0.5\linewidth}
+    \includegraphics[width=\linewidth]{../figures/fig1/FIG2.pdf}\\
+    \scriptsize\color{neutralgrey} Fig.~2 — 四个通道叠加，未校准的 Clements 分类精度 50 个窗口内由 $\sim$70\% 跌至 $\sim$30\%。
+  \end{columns}
+\end{frame}
+
+
+% =========================================================================
+\section{研究意义与重要性}
+% =========================================================================
+
+\begin{frame}{2.1\quad 为什么这是"卡住整个领域"的问题？}
+  \begin{itemize}
+    \item 实验室能做到 \alert{$\neq$} 实际能部署。
+    \item 部署可靠性正是阻挡光子 AI 走向产线 / 数据中心的一道墙。
+    \item 仅看一篇论文里某天的精度，不能反映长时部署后的能力。
+    \item \textbf{部署可靠性} = 光子 AI 能否走出实验室的硬约束。
+  \end{itemize}
+  \begin{block}{一句话}
+    把"不可靠的物理实现"和"训练好的模型"重新对齐，这件事本身决定了光子加速器能不能成为电子加速器的真正替代品。
+  \end{block}
+\end{frame}
+
+\begin{frame}{2.2\quad 已有方案的三类局限}
+  \begin{description}\setlength\itemsep{0.4em}
+    \item[训练时鲁棒化] 噪声感知训练、对抗训练、双自适应训练 — 提升模型对扰动的容忍度，但\emph{不识别}部署后的真实状态。
+    \item[运行时电路自校准] Miller-style self-config、热解耦、可重构相位补偿 — 强大，但\emph{绑定特定架构}（一种环网一种电路）。
+    \item[输出端修正] 在网络输出后接一个 ridge / MLP 校正器 — 看上去能恢复精度，但当探测预算不足时无法外推（数据不足→过拟合）。
+  \end{description}
+  \vspace{0.6em}
+  \begin{alertblock}{共同短板}
+    没有一种方法\emph{统一地}识别并恢复"硬件实际处于哪个物理状态"，并且做到\emph{跨架构可移植}。
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{2.3\quad 我们的研究意义：把缺口补上}
+  \begin{enumerate}
+    \item 提出一个\textbf{软件层}的统一校准框架 — 同一段代码，跨四种光子原语，无需重写；
+    \item 校准目标是\textbf{隐藏的物理状态} $z$，而不是把误差摊到输出层；
+    \item 把"何时这个框架有用"做成一个\textbf{先验可声明、事后可证伪}的判据（rank-anisotropy mechanism）；
+    \item 进一步外推到\emph{非}光子的模拟基底（PCM 阻变交叉条），验证方法的"基底无关性"。
+  \end{enumerate}
+  \begin{block}{对学术界与工程界的双重价值}
+    学术：把模拟硬件的部署校准统一到\emph{结构化贝叶斯反问题}的框架下。\\
+    工程：减轻"每片芯片都要单独写一套校准电路"的负担，让开发者关心算法而不是逐片调电路。
+  \end{block}
+\end{frame}
+
+
+% =========================================================================
+\section{研究动机}
+% =========================================================================
+
+\begin{frame}{3.1\quad 动机一：漂移是\emph{跨架构}的}
+  \begin{columns}[t, onlytextwidth]
+    \column{0.55\linewidth}
+    \begin{itemize}
+      \item Clements MZI、Reck MZI、MRR、PIN — 物理形态完全不同。
+      \item 但全部表现出"未校准时任务精度随时间持续下滑"的同一种现象。
+      \item Clements 50 个窗口后 $34\%$；MRR 漂移更慢但仍持续；PIN 在动态预测任务上误差累积 $\sim 18\times$。
+      \item 这不是"某一颗芯片不够稳定"，而是\textbf{一类系统级问题}。
+    \end{itemize}
+    \column{0.4\linewidth}
+    \includegraphics[width=\linewidth]{../figures/fig1/FIG2.pdf}\\
+    \scriptsize\color{neutralgrey} Fig.~2 — 三种架构、三种任务，精度都在掉。
+  \end{columns}
+  \vspace{0.4em}
+  \popularblock{所有不同型号的光子芯片，都共享同一个"老化"症状 — 那么药方也应该是同一个，而不是逐型号定制。}
+\end{frame}
+
+\begin{frame}{3.2\quad 动机二：贝叶斯是这件事的天然语言}
+  \begin{itemize}
+    \item 部署校准 = 在\emph{不确定性下}解\emph{欠定}的反问题：
+    \begin{itemize}
+      \item 观测：少量探测信号 $y_w$，且带噪；
+      \item 隐变量：高维器件状态 $z_w \in \mathbb{R}^d$；
+      \item 待求：在 $y_{1:w}$ 给定下的后验 $q(z_w \mid y_{1:w})$。
+    \end{itemize}
+    \item 这个问题从结构上和卫星定轨、地震反演、医学反演同构 — 都用贝叶斯。
+  \end{itemize}
+  \popularblock{像 GPS — 位置未知、信号有噪、卫星只能看到几颗 — 但贝叶斯能从"你过去的位置 + 当前少量观测"持续给出当前最可能的位置和不确定度。我们要做的，就是给光子芯片做一个 GPS。}
+\end{frame}
+
+\begin{frame}{3.3\quad 动机三：但通用先验不够 — 需要物理先验}
+  \begin{itemize}
+    \item 一个 16 模 Clements 含 $56$ 个相位参数，而典型探测预算只有 $8\sim 16$ 个独立观测方向。
+    \item \textbf{欠定 4--7 倍}：纯粹靠数据收敛不到唯一解。
+    \item 用"无先验"或"各向同性高斯先验"会让后验落到\emph{物理上不可能}的状态（例如制造工艺根本做不出的相位组合）。
+    \item 解决方案：从\textbf{制造容差}本身推导出一个"物理上更窄"的先验，缩小可行解空间。
+  \end{itemize}
+  \begin{exampleblock}{三个核心问题}
+    \begin{enumerate}
+      \item 能不能从制造工艺的容差，构建可计算的物理先验？
+      \item 能不能用\emph{同一套}推断 + 控制循环，跨四种架构？
+      \item 什么时候这种结构化先验真的有用，什么时候它没用？
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+
+% =========================================================================
+\section{研究方法}
+% =========================================================================
+
+\begin{frame}{4.1\quad 总体框架 — 三件事}
+  \begin{block}{Method I — 物理先验 (FAB prior)}
+    用 Lumerical 电磁仿真把"制造容差"传播为"参数 $z$ 的高斯分布"。
+  \end{block}
+  \begin{block}{Method II — 序列贝叶斯推断}
+    每个部署窗口：状态随机推进 → 注入 $K$ 个探测 → 计算后验。
+  \end{block}
+  \begin{block}{Method III — 后验驱动控制}
+    用后验均值生成移相器电压更新，把硬件"拉回"训练时的工作点。
+  \end{block}
+  \vspace{0.4em}
+  \popularblock{先告诉系统"出厂的偏差大概长什么样"（先验），然后让它"边看边修"（推断 + 控制）。}
+\end{frame}
+
+\begin{frame}{4.2\quad Method I — 从制造容差到物理先验}
+  \begin{columns}[t, onlytextwidth]
+    \column{0.55\linewidth}
+    \begin{enumerate}
+      \item 给定光刻/刻蚀几何容差 $(\Delta g, \Delta w, \Delta h)$；
+      \item Monte-Carlo 在器件级 varFDTD + MODE LUT 上传播；
+      \item 得到响应 $T(\lambda)$、$\varphi(\lambda)$ 的分布；
+      \item 进一步推回到状态 $z = [\boldsymbol{\theta}, \boldsymbol{\varphi}, \boldsymbol{r}]^\top$ 的高斯先验。
+    \end{enumerate}
+    \column{0.4\linewidth}
+    \includegraphics[width=\linewidth]{../figures/fig_c4_prior_derivation.pdf}\\
+    \scriptsize\color{neutralgrey} Fig.~1b — 制造尺度先验 $\Sigma_{\mathrm{FAB}}$。
+  \end{columns}
+  \vspace{0.5em}
+  \begin{block}{关键结构：块各向异性}
+    $\sigma_\theta = 0.095\ \mathrm{rad}$（内部分光角），$\sigma_\varphi = \pi/\sqrt{3} \approx 1.81\ \mathrm{rad}$（外部相位）— \textbf{$\sigma_\theta \ll \sigma_\varphi$}。
+  \end{block}
+  \popularblock{光刻能把"两个波导相切多少"管得很死，但管不住"两段波导走完后多长一段相位"。这种"管得严"和"管得松"的对比，被先验显式编码。}
+\end{frame}
+
+\begin{frame}{4.3\quad 三个核心方程}
+  \begin{block}{状态演化 + 观测 + 后验}
+  \[
+    \underbrace{z_{w+1} = z_w + u_w + \xi_w}_{\text{state}}, \quad
+    \underbrace{y_w = h(z_w, x_w) + \eta_w}_{\text{observation}}, \quad
+    \underbrace{q(z_w \mid y_{1:w}) \propto p(y_w \mid z_w)\,\pi^{-}_w(z_w)}_{\text{posterior}}
+  \]
+  \end{block}
+  \begin{block}{后验收缩控制（posterior-shrinkage control）}
+  \[
+    u_w^{(j)} = W^{(j)}\bigl(z_{\mathrm{ref}}^{(j)} - \mu_w^{(j)}\bigr), \qquad
+    W^{(j)} = \frac{(\sigma_{\mathrm{FAB}}^{(j)})^2}{(\sigma_{\mathrm{FAB}}^{(j)})^2 + \sigma_q^2}
+  \]
+  \end{block}
+  \begin{itemize}\small
+    \item $h(\cdot)$：光子前向地图（架构相关）；$\xi_w$：每窗口的随机漂移增量；
+    \item $W^{(j)}$：贝叶斯收缩权重 — 先验越宽、越相信观测；
+    \item 整个 loop \textbf{只有} $h(\cdot)$ 随架构改变，其它部分都不动。
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4.4\quad Method II — 推断引擎（两种 regime）}
+  \begin{columns}[t, onlytextwidth]
+    \column{0.5\linewidth}
+    \textbf{静态漂移 → 变分推断 (VI)}\\\smallskip
+    \footnotesize
+    Mean-field Gaussian $q = \mathcal{N}(\mu, \mathrm{diag}(\sigma^2))$\\
+    最大化 ELBO（Adam 优化）：
+    \[
+      \mathcal{L} = \mathbb{E}_q[\log p(y \mid z)] - \mathrm{KL}(q\,\|\,\pi^-)
+    \]
+    \column{0.5\linewidth}
+    \textbf{动态 + 强非线性 → 迭代 EKF}\\\smallskip
+    \footnotesize
+    Hessian-free Gauss--Newton + Levenberg--Marquardt：
+    \[
+      \bigl(J_k^\top \Sigma_{\mathrm{obs}}^{-1} J_k + \Sigma_w^{-,-1} + \mu_{\mathrm{LM}} I\bigr)\delta^{(k)} = \cdots
+    \]
+    在 $\cos/\sin$-折叠区取代 VI 的局部最优陷阱。
+  \end{columns}
+  \vspace{0.6em}
+  \popularblock{常规情况下用 VI（快、并行）；硬件已经"飘得很远、几何变得弯弯曲曲"时，用 EKF 一边走一边重新画切线，避免被局部最优困住。}
+\end{frame}
+
+\begin{frame}{4.5\quad 框架的"架构无关"性}
+  \begin{columns}[t, onlytextwidth]
+    \column{0.55\linewidth}
+    \begin{itemize}
+      \item Clements / Reck / MRR / PIN 各自只需提供：\\
+            \;\;(a) 状态向量 $z$ 的形状；\\
+            \;\;(b) 前向映射 $h(z, x)$；\\
+            \;\;(c) 哪些 $\Sigma_{\mathrm{FAB}}$ 块被激活。
+      \item 推断、控制、跨窗口中继（relay）— \textbf{完全共享}。
+      \item 代码层面：\texttt{ClementsCalibrator} / \texttt{ReckCalibrator} / \texttt{MRRBankCalibrator} / \texttt{PINHybridCalibrator}\\ 共享 \texttt{fit\_window} 接口。
+    \end{itemize}
+    \column{0.4\linewidth}
+    \includegraphics[width=\linewidth]{../figures/fig_c4_s22_intuition.png}\\
+    \scriptsize\color{neutralgrey} 同一 loop 跨 4 个原语，仅 $h(\cdot)$ 不同。
+  \end{columns}
+\end{frame}
+
+\begin{frame}{4.6\quad 关键诊断：rank-anisotropy mechanism}
+  \begin{itemize}
+    \item 任务似然的"曲率矩阵" $G_T = \mathbb{E}[\nabla\!\mathcal{L}\,\nabla\!\mathcal{L}^\top]$ 通常\textbf{低秩}（如 8/240）。
+    \item 似然解决不了的方向 — 我们称之为\textbf{未识别子空间}。
+    \item FAB 先验在哪些方向\emph{窄}（小 $\sigma$）由器件物理决定。
+    \item \alert{规则}：FAB 比无结构先验有正向增益 $\iff$ FAB 的紧方向与未识别子空间\textbf{重合}。
+  \end{itemize}
+  \begin{exampleblock}{这是一条\emph{先验声明、事后证伪}的可检验规则}
+    在每个架构-任务组合上，我们\emph{先}测 $G_T$ 的主方向 + 先验主方向，\emph{再}预测有没有增益 — 然后做实验对照。
+  \end{exampleblock}
+  \popularblock{先验的"紧"必须罩住似然的"盲区"。盲区在 A 方向，先验却在 B 方向窄，那就帮不上忙。}
+\end{frame}
+
+
+% =========================================================================
+\section{结果}
+% =========================================================================
+
+\begin{frame}{5.1\quad 结果一：跨架构恢复（Fashion-MNIST）}
+  \begin{columns}[t, onlytextwidth]
+    \column{0.45\linewidth}
+    \footnotesize
+    \begin{tabular}{lc}\toprule
+      架构 / 任务 & 恢复率 $r$ \\\midrule
+      Clements 16, class & $0.92 \pm 0.07$ \\
+      \rowcolor{accentgreen!10} \textbf{Reck 16, class} & $\mathbf{0.97 \pm 0.05}$ \\
+      Clements 16, recon & $0.95 \pm 0.03$ \\
+      Reck 16, recon & $0.94 \pm 0.03$ \\
+      MRR signed-hybrid, class & $0.29 \pm 0.22$ \\
+      PIN 4-class, class & $0.60 \pm 0.26$ \\\bottomrule
+    \end{tabular}
+    \\[0.4em]
+    \scriptsize $r = (\mathrm{cal}-\mathrm{drifted})/(\mathrm{ref}-\mathrm{drifted})$；$r=1$ 表示完全恢复。
+    \column{0.5\linewidth}
+    \includegraphics[width=\linewidth]{../figures/section23_unified_recovery_fashion.png}\\
+    \scriptsize\color{neutralgrey} Fig.~4 — 蓝色 FAB 在 50 个窗口都跟得住训练参考线。
+  \end{columns}
+  \begin{block}{}
+    9/9 配置中 7 个 FAB 比 NO 优势在 Bonferroni 校正后仍显著（$p<10^{-6}$）。
+  \end{block}
+\end{frame}
+
+\begin{frame}{5.2\quad 结果二：物理先验让后验"更可识别"}
+  \begin{columns}[t, onlytextwidth]
+    \column{0.55\linewidth}
+    \footnotesize
+    \begin{tabular}{lcc}\toprule
+      对照 & Cohen's $d$ ($h_\theta$) & $p$ \\\midrule
+      FAB vs MM, hi-SNR & $-10.11$ & $<10^{-15}$ \\
+      \rowcolor{accentgreen!10} \textbf{FAB vs MM, lo-SNR} & $\mathbf{-16.28}$ & $\mathbf{<10^{-15}}$ \\
+      FAB vs NO, hi-SNR & $-10.62$ & $<10^{-15}$ \\
+      Physics vs Frozen relay & $-1.95$ & $<10^{-15}$ \\\bottomrule
+    \end{tabular}\\[0.6em]
+    \footnotesize 51 seeds × 12 部署窗口 ×  6 预登记假设；Holm 校正下 \alert{6/6 显著}。\\
+    低 SNR 时 FAB 优势\emph{更大} — 数据弱时先验起作用。
+    \column{0.4\linewidth}
+    \includegraphics[width=\linewidth]{../figures/fig_c4_s22_identifiability.png}\\
+    \scriptsize\color{neutralgrey} Fig.~3 — 蓝色 FAB 后验显著比 MM/NO 紧。
+  \end{columns}
+  \popularblock{把同一组数据交给三种先验，FAB 把 56 维后验"收紧"且"对齐到真值"，这是只看输出修正法做不到的。}
+\end{frame}
+
+\begin{frame}{5.3\quad 结果三：rank-anisotropy 规则被验证}
+  \begin{columns}[t, onlytextwidth]
+    \column{0.55\linewidth}
+    \begin{itemize}
+      \item 8 个分类配置（4 架构 × 2 数据集）按"先验紧方向是否对齐似然盲区"分两组。
+      \item \textbf{对齐组}（Clements/Reck）：群均 $+21.6 \pm 6.9$ pp $\checkmark$
+      \item \textbf{不对齐组}（MRR/PIN）：群均 $-0.7 \pm 1.3$ pp（统计上为零）
+      \item Welch $t$-检验 $p=0.007$，Cohen's $d=4.4$ — 一条\emph{预登记}的规则被实证。
+    \end{itemize}
+    \column{0.4\linewidth}
+    \includegraphics[width=\linewidth]{../figures/section23_rank_vs_fabweak_correlation.png}\\
+    \scriptsize\color{neutralgrey} Fig.~5 — 对齐 vs 不对齐：增益分布完全不同。
+  \end{columns}
+  \begin{block}{方法论意义}
+    \emph{在}做实验之前预测"这个架构能不能从 FAB 先验受益" — 这是大多数后验校正方法做不到的。
+  \end{block}
+\end{frame}
+
+\begin{frame}{5.4\quad 结果四：部署条件鲁棒性（三轴扫描）}
+  \begin{columns}[t, onlytextwidth]
+    \column{0.55\linewidth}
+    \begin{itemize}
+      \item \textbf{漂移幅度} $\sigma_{\theta,\mathrm{step}}$：倒-U 形，峰值 $+26.5 \pm 8.4$ pp 在 $0.020$ rad/window；
+      \item \textbf{探测预算} $P\in\{50, ..., 1000\}$：FAB-MM gap 稳定 $+19$ 到 $+29$ pp；
+      \item \textbf{漂移核函数}：把独立增量换成 AR(1) 自相关 → 增益反而\emph{更大} ($+42.8 \pm 7.3$ pp)；
+      \item \textbf{网格规模} $N=25$（5×5 DCT-2D）：$+28.2 \pm 7.5$ pp，与 $N=16$ ($+27.2$) 一致。
+    \end{itemize}
+    \column{0.4\linewidth}
+    \includegraphics[width=\linewidth]{../figures/section23_stability.png}\\
+    \scriptsize\color{neutralgrey} Fig.~6 — 三个鲁棒性扫描。
+  \end{columns}
+  \vspace{0.3em}
+  \popularblock{说"我们的方法只在调参的最佳点工作"是不诚实的。这一系列扫描告诉你：在很宽的部署条件区间里，方法都顶得住。}
+\end{frame}
+
+\begin{frame}{5.5\quad 结果五：动态漂移下的连续 50 窗口（PIN 动作生成）}
+  \begin{columns}[t, onlytextwidth]
+    \column{0.55\linewidth}
+    \footnotesize
+    \begin{itemize}
+      \item 任务：MSR-Action3D 上 PIN 网络生成骨骼动作序列；50 个连续部署窗口（约模拟一小时持续漂移）；
+      \item 三个预登记假设全部通过 Holm 校正：
+      \begin{itemize}\footnotesize
+        \item H1：MPJPE$_\mathrm{cal}$ < MPJPE$_\mathrm{uncal}$，三动作 Cohen's $d \in \{1.01, 3.40, 1.11\}$；
+        \item H2：池化 pred-recovery $+0.383$ \texttt{[+0.345, +0.422]} > $0.30$ $\checkmark$
+        \item H3：终窗口 motion-recovery $+0.548$ $\checkmark$
+      \end{itemize}
+      \item 没有"晚窗口崩溃"，斜率比未校准慢 $2.5\times$。
+    \end{itemize}
+    \column{0.4\linewidth}
+    \includegraphics[width=\linewidth]{../figures/section25_w50_trajectory.png}\\
+    \scriptsize\color{neutralgrey} Fig.~7 — 蓝色校准轨迹保持稳定。
+  \end{columns}
+\end{frame}
+
+\begin{frame}{5.6\quad 结果六：跨基底外推 — PCM 阻变交叉条}
+  \begin{columns}[t, onlytextwidth]
+    \column{0.55\linewidth}
+    \begin{itemize}
+      \item 平台：IBM aihwkit 模拟的 PCM (phase-change memory) 交叉条 — 与光子\emph{完全不同}的物理；
+      \item MNIST 分类：FAB $89.3 \pm 0.5\%$ vs 未校准 $86.6 \pm 0.5\%$ vs 数字参考 $92.7\%$；
+      \item \textbf{关闭部署 gap 的 44\%}；
+      \item 跨任务 Fashion-MNIST：$\Delta = +6.5 \pm 0.7$ pp；3-层 MLP：$\Delta = +8.5 \pm 1.1$ pp；
+      \item 对方法的实质修改\emph{只有}：把 $h(\cdot)$ 换成 ReLU mask + Woodbury 闭式更新。
+    \end{itemize}
+    \column{0.4\linewidth}
+    \includegraphics[width=\linewidth]{../figures/memristive_demo.png}\\
+    \scriptsize\color{neutralgrey} Fig.~8 — PCM 上 FAB（蓝）紧贴数字参考线。
+  \end{columns}
+  \begin{block}{}
+    "Substrate-agnostic"：方法不绑定光子，只要部署状态能从训练目标偏离、且制造容差可表征。
+  \end{block}
+\end{frame}
+
+\begin{frame}{5.7\quad 结果七：与软件 baseline 的对比 — 状态推断不可被替代}
+  \begin{columns}[t, onlytextwidth]
+    \column{0.55\linewidth}
+    \begin{itemize}
+      \item \textbf{vs Ridge 输出回归}：在 $K=5/10$ 探测下，FAB 多关 $+17$ 到 $+26$ pp；
+      \item \textbf{vs 残差 MLP 校正器}（隐层 8）：在每个 $K$ 上，FAB 多 $+17$ 到 $+22$ pp；
+      \item \textbf{vs MAP-anchor 消融}（去掉后验 $\sigma$ 自适应探测）：FAB 恢复率 $0.90$ vs MAP $0.64$，差 $+25.7$ pp；
+      \item 在数据稀缺区（小 $K$），FAB 的优势最大。
+    \end{itemize}
+    \column{0.4\linewidth}
+    \includegraphics[width=\linewidth]{../figures/fab_vs_residual_K_sweep.pdf}\\
+    \scriptsize\color{neutralgrey} 软件 baseline 跟不上 FAB（数据稀缺时差距尤其大）。
+  \end{columns}
+  \popularblock{修输出（ridge / MLP）= 把\emph{症状}盖住；推断状态（FAB）= 找到\emph{病灶}。当数据稀缺时，前者就显出局限。}
+\end{frame}
+
+\begin{frame}{5.8\quad 结果汇总（一页带走）}
+  \begin{block}{三件已完成的事}
+    \begin{enumerate}
+      \item \emph{Mechanism-explained.}\quad
+        rank-anisotropy 给出"何时有效"的可证伪规则。
+      \item \emph{Architecture-agnostic.}\quad
+        同一 loop 跨 4 个光子原语 + 1 个非光子基底，验证 7 项预登记假设全部通过。
+      \item \emph{Bayesian advantage is structural, not numerical.}\quad
+        在低数据预算下比 ridge / MLP / MAP 多关 $17$--$86$ pp 的 deployment gap。
+    \end{enumerate}
+  \end{block}
+  \begin{block}{一条统一原则（贯穿整篇论文）}
+    \emph{Deployment calibration succeeds when the physics-informed prior covers the parameter directions the likelihood cannot resolve}, and the rank-anisotropy diagnostic predicts this alignment \alert{before} any calibration is run.
+  \end{block}
+\end{frame}
+
+
+% =========================================================================
+\section{未来工作}
+% =========================================================================
+
+\begin{frame}{6.1\quad 当前结论的边界}
+  \begin{itemize}
+    \item \textbf{网格规模} $N \le 25$ 已验证（约 1500 参数）；产线芯片在 $N \gtrsim 64$（>4000 参数）。
+    \begin{itemize}\footnotesize
+      \item 瓶颈不是先验，而是 VI 几何：full-cov VI 是 $\mathcal{O}(N^4)$，mean-field 又会丢掉 $\mathcal{O}(N)$ 的列拓扑相关。
+      \item 需要：能尊重 Clements 列拓扑结构的变分族（block-diagonal aligned / low-rank-plus-diagonal / amortized encoder）。
+    \end{itemize}
+    \item \textbf{硬件回路尚未闭合} — 当前在 calibrated digital twin 上运行；
+    \begin{itemize}\footnotesize
+      \item 真硬件还有：执行器迟滞、有限分辨率/转换速率、shot/thermal/$1/f$ 读出噪声；
+      \item 这些每一个都对应一个可外推的延伸 — 但需要在分钟级漂移率下测得增量统计。
+    \end{itemize}
+  \end{itemize}
+  \begin{block}{诚实的边界声明}
+    在 $\sim 2\sigma$ 制造容差对齐内，框架对算法层面的非理想稳健（Student-$t_3$ 漂移、AR(1) 读出、8-bit DAC）；超出 $\sim 2\sigma$ 时优势退化到无先验 baseline。
+  \end{block}
+\end{frame}
+
+\begin{frame}{6.2\quad 未来方向 — 架构-先验协同设计}
+  \begin{itemize}
+    \item 当前 rank-anisotropy 是\emph{诊断}：给定架构 + 任务，预测先验有没有用。
+    \item 反问题：给定任务 + 制造工艺，\textbf{设计一个新的光子架构}使其未识别子空间被 FAB 主方向覆盖。
+    \item 数学上：这是在"架构流形"上做一个微分几何优化 — 我们提供了梯度协方差度量 + FAB 推导，但闭合优化循环留作开放问题。
+  \end{itemize}
+  \begin{exampleblock}{为什么这值得做}
+    硬件设计阶段就把"先验可校准性"作为目标 — 让出厂的芯片天然好校准 — 而不是事后补救。
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{6.3\quad 路线图}
+  \begin{enumerate}
+    \item \textbf{硬件实测闭环}：在校准过的 PIC 上跑同一套 calibrator；与 Bandyopadhyay 2024 / Cheng 2020 的分钟级漂移测量对比。
+    \item \textbf{Scaling}：发布 $N=64,128$ 的 VI 几何研究 — 含 amortized encoder + low-rank-plus-diagonal。
+    \item \textbf{在线微调}（fine-tuning）：把 per-window 的梯度步嵌入推断 loop — 需要保证训练-部署边界仍然可识别。
+    \item \textbf{协同设计}：和工艺线合作，在 5×5 / 8×8 网格上做"易校准"原型设计。
+    \item \textbf{多任务联合校准}：同一硬件、多个下游任务交替探测 — 让信息通道更宽。
+  \end{enumerate}
+  \begin{block}{}
+    所有方向都建立在一条主线之上：把"部署可靠性"从\emph{运维问题}提升为\emph{第一性方法论}。
+  \end{block}
+\end{frame}
+
+
+% =========================================================================
+\section*{结语}
+% =========================================================================
+
+\begin{frame}{三句话总结}
+  \begin{block}{Premise（前提）}
+    光子神经网络已经能算；阻碍它走进生产的，是 \emph{deployment reliability}。
+  \end{block}
+  \begin{block}{Method（方法）}
+    把部署校准重述为\emph{物理先验下的序列贝叶斯状态推断} — 一段代码、四种原语、一种非光子基底、三类任务都通过。
+  \end{block}
+  \begin{block}{Mechanism（机理）}
+    Rank-anisotropy 给出"何时这个框架有效"的可证伪规则；这是它能在审稿中守住的第一道防线。
+  \end{block}
+\end{frame}
+
+\begin{frame}[plain,noframenumbering]
+  \begin{center}
+    \vspace{1em}
+    {\Large 谢谢聆听}\\[0.5em]
+    {\color{neutralgrey}\small 配套论文 + 代码 + 数据：详见提交版 sn-article 的 Code/Data availability}\\[1.0em]
+    {\footnotesize\color{neutralgrey}
+      Aston Institute of Photonic Technologies (AiPT)\\
+      Aston University, Birmingham, UK\\[0.5em]
+      \texttt{feng.f1@aston.ac.uk}\quad\texttt{s.k.turitsyn@aston.ac.uk}}
+  \end{center}
+\end{frame}
+
+\end{document}

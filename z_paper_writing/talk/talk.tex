@@ -1,0 +1,1171 @@
+% !TEX program = xelatex
+% Build:  latexmk -xelatex -interaction=nonstopmode talk.tex
+%
+% High-level pitch deck — Physics-informed Bayesian calibration of PNNs
+% Companion paper:  sn-article.pdf  (Nature Computational Science submission)
+%
+% Style: one idea per slide. Problem-first framing. Piano analogy used only
+% as labelled "Intuition" sidebars where it earns its place.
+
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage{fontspec}
+\setmainfont{Helvetica Neue}[Scale=MatchLowercase, Ligatures=TeX]
+\setsansfont{Helvetica Neue}[Scale=MatchLowercase, Ligatures=TeX]
+\setmonofont{Menlo}[Scale=MatchLowercase]
+\usepackage{amsmath, amssymb}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{appendixnumberbeamer}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, fit, backgrounds, calc}
+
+% ---------------------------------------------------------------------------
+% Theme
+% ---------------------------------------------------------------------------
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+% Wong / Okabe-Ito CVD-safe palette (matches paper figures)
+\definecolor{FABblue}{HTML}{0072B2}
+\definecolor{FABblueDark}{HTML}{004D7A}
+\definecolor{MMorange}{HTML}{E69F00}
+\definecolor{NOred}{HTML}{D55E00}
+\definecolor{neutralgrey}{HTML}{6F6F6F}
+\definecolor{neutrallight}{HTML}{B0B0B0}
+\definecolor{neutralrule}{HTML}{D8D8D8}
+\definecolor{accentgreen}{HTML}{009E73}
+\definecolor{accentpurple}{HTML}{CC79A7}
+\definecolor{slidebg}{HTML}{FFFFFF}
+\definecolor{ink}{HTML}{2A2A2A}
+
+\setbeamercolor{structure}{fg=FABblue}
+\setbeamercolor{normal text}{fg=ink, bg=slidebg}
+\setbeamercolor{alerted text}{fg=NOred}
+\setbeamercolor{example text}{fg=accentgreen}
+\setbeamercolor{title}{fg=FABblueDark}
+\setbeamercolor{author}{fg=ink}
+\setbeamercolor{institute}{fg=neutralgrey}
+\setbeamercolor{date}{fg=neutralgrey}
+\setbeamercolor{frametitle}{fg=FABblueDark, bg=slidebg}
+\setbeamercolor{itemize item}{fg=FABblue}
+\setbeamercolor{itemize subitem}{fg=neutrallight}
+\setbeamercolor{enumerate item}{fg=FABblue}
+\setbeamercolor{block title}{fg=FABblueDark, bg=FABblue!8}
+\setbeamercolor{block body}{fg=ink, bg=FABblue!4}
+\setbeamercolor{block title alerted}{fg=NOred, bg=NOred!8}
+\setbeamercolor{block body alerted}{fg=ink, bg=NOred!4}
+\setbeamercolor{block title example}{fg=accentgreen, bg=accentgreen!10}
+\setbeamercolor{block body example}{fg=ink, bg=accentgreen!4}
+
+\setbeamerfont{title}{size=\Large, series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize, series=\mdseries, shape=\itshape}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\footnotesize, series=\mdseries, shape=\itshape}
+\setbeamerfont{footline}{size=\tiny}
+\setbeamerfont{block title}{series=\bfseries}
+
+\setbeamertemplate{itemize item}{\small$\bullet$}
+\setbeamertemplate{itemize subitem}{\scriptsize$\circ$}
+\setbeamertemplate{itemize subsubitem}{\tiny$\diamond$}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth, leftskip=0.7cm, rightskip=0.7cm, sep=0pt]{frametitle}%
+    \vspace{0.45cm}%
+    {\usebeamerfont{frametitle}\insertframetitle\par}%
+    \ifx\insertframesubtitle\@empty\else
+      {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}%
+        \color{neutralgrey}\insertframesubtitle\par}%
+    \fi
+    \vspace{0.18cm}%
+    {\color{FABblue}\rule{\dimexpr\paperwidth-1.4cm\relax}{0.6pt}}\par
+    \vspace{0.05cm}%
+  \end{beamercolorbox}%
+}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=0.55\paperwidth, ht=2.4ex, dp=1.0ex, leftskip=0.7cm]{footline}%
+      \usebeamerfont{footline}\color{neutralgrey}%
+      \ifnum\insertframenumber=1\else\insertshorttitle\nobreak\hspace{0.5em}$\cdot$\hspace{0.5em}\insertsection\fi%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.45\paperwidth, ht=2.4ex, dp=1.0ex, rightskip=0.7cm]{footline}%
+      \usebeamerfont{footline}\color{neutralgrey}\hfill\insertframenumber\,/\,\inserttotalframenumber%
+    \end{beamercolorbox}%
+  }%
+  \vspace{2pt}%
+}
+
+\setbeamertemplate{blocks}[default]
+\addtobeamertemplate{block begin}{}{\vspace{-0.2em}}
+\addtobeamertemplate{block end}{\vspace{-0.2em}}{}
+
+\AtBeginSection[]{%
+  \begin{frame}[plain,noframenumbering]
+    \centering
+    \vfill
+    {\color{neutralgrey}\footnotesize\sffamily\MakeUppercase{\inserttitle}}\par\medskip
+    {\color{neutrallight}\rule{0.18\paperwidth}{0.6pt}}\par\bigskip
+    {\color{FABblueDark}\bfseries\Huge\insertsectionhead}\par
+    \vfill
+  \end{frame}%
+}
+
+\setlength{\leftmargini}{1.2em}
+\setlength{\leftmarginii}{1.2em}
+
+\newcommand{\hl}[1]{\textcolor{FABblue}{\textbf{#1}}}
+\newcommand{\warn}[1]{\textcolor{NOred}{\textbf{#1}}}
+\newcommand{\good}[1]{\textcolor{accentgreen}{\textbf{#1}}}
+\newcommand{\unit}[1]{{\footnotesize\itshape\textcolor{neutralgrey}{#1}}}
+\renewcommand{\note}[1]{{\footnotesize\textcolor{neutralgrey}{#1}}}
+\newenvironment{tight}{\begin{itemize}\setlength{\itemsep}{0.30em}\setlength{\parskip}{0pt}}{\end{itemize}}
+\newenvironment{tighter}{\begin{itemize}\setlength{\itemsep}{0.10em}\setlength{\parskip}{0pt}}{\end{itemize}}
+\newenvironment{tightenum}{\begin{enumerate}\setlength{\itemsep}{0.25em}\setlength{\parskip}{0pt}}{\end{enumerate}}
+
+\newenvironment{intuition}[1][Intuition]{%
+  \begin{block}{\itshape #1}\footnotesize}{\end{block}}
+
+% Big single-statement frame (centred, large text — used for the "stakes" slides)
+\newcommand{\bigclaim}[1]{%
+  \vfill
+  \begin{center}
+  \parbox{0.85\paperwidth}{\centering\Large #1}
+  \end{center}
+  \vfill
+}
+
+% ---------------------------------------------------------------------------
+\title[Physics-informed Bayesian Calibration of PNNs]
+      {Physics-informed Bayesian Calibration\\ of Photonic Neural Networks}
+\subtitle{An architecture-agnostic, software-portable framework}
+\author[Feng et al.]
+       {Fan Feng \\ \footnotesize Jaroslaw E. Prilepsky \,$\cdot$\, Pedro Freire \,$\cdot$\, Sergei K. Turitsyn}
+\institute[AiPT, Aston]{Aston Institute of Photonic Technologies, Aston University}
+\date{\today}
+
+\begin{document}
+
+% ===========================================================================
+% Title slide
+% ===========================================================================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain,noframenumbering]
+\vspace*{0.4cm}
+\begin{center}
+{\color{neutralgrey}\footnotesize\sffamily NATURE COMPUTATIONAL SCIENCE \,$\cdot$\, SUBMISSION DRAFT}
+\par\bigskip
+{\color{neutrallight}\rule{0.40\paperwidth}{0.4pt}}
+\par\medskip
+{\usebeamerfont{title}\usebeamercolor[fg]{title}%
+\textbf{Physics-informed Bayesian Calibration}\\[2pt]
+\textbf{of Photonic Neural Networks}}
+\par\medskip
+{\usebeamerfont{subtitle}\color{neutralgrey}An architecture-agnostic, software-portable framework}
+\par\bigskip
+{\color{neutrallight}\rule{0.18\paperwidth}{0.4pt}}
+\par\bigskip
+{\normalsize\textbf{Fan Feng}\par
+\footnotesize\color{neutralgrey}Jaroslaw E. Prilepsky\,$\cdot$\,Pedro Freire\,$\cdot$\,Sergei K. Turitsyn}
+\par\medskip
+{\footnotesize\color{neutralgrey}Aston Institute of Photonic Technologies, Aston University}
+\par\bigskip
+{\footnotesize\color{neutrallight}\today}
+\end{center}
+\end{frame}
+}
+
+% ===========================================================================
+% PROLOGUE — Why this work matters
+% ===========================================================================
+\section{Prologue — Why this matters}
+
+% --- Slide: the macro stake -----------------------------------------------
+\begin{frame}{The energy wall in front of AI}
+\framesubtitle{Why we even need a new substrate}
+\bigclaim{%
+\textbf{AI compute demand grows $\sim 10\times$ per year.}\\[6pt]
+\color{neutralgrey}
+On electronic hardware, the bottleneck is no longer arithmetic ---\\
+it is moving data between memory and compute.}
+\note{\centering Further architectural gains require co-designing the algorithm with a different physics.}
+\end{frame}
+
+% --- Slide: photonic computing as the physical alternative ----------------
+\begin{frame}{Optics performs the linear layer for free}
+\framesubtitle{The physical primitives already work}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\textbf{What is special about light}
+\begin{tight}
+\item Interference performs $W\mathbf{x}$ at line rate, in the analog domain
+\item No data movement; no clock; no operating system overhead
+\item Reported \good{$\sim 100\times$ speed-up}, \good{$10$--$100\times$ energy reduction} \unit{[Shen 2017; Feldmann 2021; Bandyopadhyay 2024]}
+\end{tight}
+
+\medskip
+Coherent meshes, microring banks, photonic tensor cores: \\
+\hl{the hardware exists today}.
+
+\column{0.45\textwidth}
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+\node[draw=neutrallight, line width=0.4pt, rounded corners=2pt, fill=neutralgrey!12,
+      minimum width=4.4cm, minimum height=0.95cm, align=center] (g)
+      {\textbf{Electronic accelerator}};
+\node[below=0.6mm of g, font=\scriptsize, neutralgrey, align=center]
+      {ALU\,$\leftrightarrow$\,memory shuffling};
+\node[draw=FABblue, line width=0.5pt, rounded corners=2pt, fill=FABblue!15,
+      below=18mm of g, minimum width=4.4cm, minimum height=0.95cm, align=center] (p)
+      {\textbf{Photonic accelerator}};
+\node[below=0.6mm of p, font=\scriptsize, neutralgrey, align=center]
+      {$W\mathbf{x}$ as one interference event};
+\draw[->, >=Latex, line width=0.6pt, FABblue]
+     (g) -- node[right=1mm, font=\scriptsize, FABblue]{physical substitution} (p);
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% --- Slide: the catch -----------------------------------------------------
+\begin{frame}{So why is photonic AI not in production yet?}
+\framesubtitle{The reliability gap that follows from physical embodiment}
+\bigclaim{%
+A trained photonic network is \warn{not} a saved file. \\[6pt]
+\color{neutralgrey}
+It is a \emph{physical operating point}: angles, phases, resonances. \\
+That state \warn{drifts continuously} after deployment.}
+\end{frame}
+
+% --- Slide: the performance cliff -----------------------------------------
+\begin{frame}{The cliff between lab and field}
+\framesubtitle{The same model, before and after deployment}
+\centering
+\begin{columns}[c,onlytextwidth]
+\column{0.40\textwidth}
+\textbf{Lab demonstration}\\[2pt]
+\hspace*{1em}{\Large\good{$\approx 98\%$}} accuracy
+
+\bigskip
+\textbf{After 50 windows of drift}\\[2pt]
+\hspace*{1em}{\Large\warn{$\approx 30\%$}} accuracy
+
+\bigskip
+\note{Same chip, same model, same task — only minutes apart.}
+
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth, height=0.68\textheight, keepaspectratio]{../figures/fig1/FIG2.pdf}
+
+\note{\scriptsize Fig.~2: uncalibrated trajectories on three task families.}
+\end{columns}
+\end{frame}
+
+% --- Slide: this is a class of problems -----------------------------------
+\begin{frame}{Not a single-chip bug — a class of problems}
+\framesubtitle{Same failure mode across architectures and substrates}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\textbf{The same gap appears under}
+\begin{tight}
+\item \hl{Mach-Zehnder meshes} (Clements, Reck)
+\item \hl{Microring resonator banks}
+\item \hl{Hybrid photonic networks} (MZI + MRR)
+\item \hl{Memristive crossbars} (PCM, beyond photonics)
+\end{tight}
+
+\bigskip
+The bottleneck is not in any one chip.\\
+It is in \hl{how analog AI hardware}\\
+\hl{relates to its trained reference}.
+
+\column{0.45\textwidth}
+\begin{block}{What we need is a \emph{principle}, not a patch}
+\footnotesize
+A fix that solves \warn{one chip} is engineering. \\
+A principle that solves \good{a class of analog substrates} is methodology.
+\end{block}
+
+\smallskip
+\note{If photonic AI is to scale, deployment reliability has to be addressed at the methodology layer.}
+\end{columns}
+\end{frame}
+
+% --- Slide: our claim in one screen ---------------------------------------
+\begin{frame}{Our contribution: a portable software framework}
+\framesubtitle{Hardware reliability $\to$ portable software inverse problem}
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=6mm,
+  every node/.style={rounded corners=2pt, draw=neutrallight, line width=0.4pt,
+                     align=center, minimum height=0.85cm, font=\footnotesize}]
+\node[fill=neutralgrey!12, minimum width=4cm] (a1) {Per-platform self-calibration\\ hardware circuits};
+\node[right=8mm of a1, fill=NOred!10, minimum width=4cm] (a2) {Software output-residual\\ correctors};
+\node[below=6mm of $(a1)!.5!(a2)$, fill=FABblue!15, minimum width=8.5cm,
+      draw=FABblue, line width=0.5pt] (b)
+     {\textbf{Architecture-agnostic Bayesian framework}\\[1pt]
+      \scriptsize prior + inference + control \,(software, plug-in)};
+\draw[->, >=Latex, neutralgrey] (a1) -- (b);
+\draw[->, >=Latex, neutralgrey] (a2) -- (b);
+\node[below=6mm of b, fill=accentgreen!12, minimum width=10cm,
+      draw=accentgreen, line width=0.5pt] (c)
+     {\good{Validated on four photonic architectures + a memristive PCM substrate}};
+\draw[->, >=Latex, neutralgrey] (b) -- (c);
+\end{tikzpicture}
+
+\vspace{0.6em}
+\note{One inference loop. One physics-informed prior recipe. Replace the forward map and the prior numerics — everything else transfers.}
+\end{frame}
+
+% --- Slide: outline -------------------------------------------------------
+\begin{frame}{Roadmap}
+\framesubtitle{Four parts, one throughline}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\begin{tightenum}
+\item \textbf{Motivation} \,\note{— why deployment drift is the bottleneck}
+\item \textbf{Method} \,\note{— prior $\cdot$ inference $\cdot$ control}
+\item \textbf{Empirical results} \,\note{— five photonic + one memristive experiment}
+\item \textbf{Discussion} \,\note{— boundaries, value, future}
+\end{tightenum}
+
+\medskip
+\note{The throughline: every methodological choice is constrained by what the data physically can and cannot tell us about the deployed device.}
+
+\column{0.45\textwidth}
+\centering
+\begin{tikzpicture}[node distance=4mm, font=\scriptsize,
+  every node/.style={rounded corners=2pt, draw=neutrallight, line width=0.4pt,
+                     minimum height=6mm, font=\scriptsize}]
+\node[fill=FABblue!10, minimum width=1.7cm] (P) {Prior};
+\node[fill=MMorange!18, right=of P, minimum width=1.7cm] (D) {Probes};
+\node[fill=FABblue!22, below=5mm of $(P)!.5!(D)$, minimum width=2.1cm] (Q) {\strut Posterior};
+\node[fill=accentgreen!18, below=5mm of Q, minimum width=2.1cm] (U) {Control $u_w$};
+\draw[->, >=Latex, neutralgrey] (P) -- (Q);
+\draw[->, >=Latex, neutralgrey] (D) -- (Q);
+\draw[->, >=Latex, neutralgrey] (Q) -- (U);
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ===========================================================================
+\section{Part I — The deployment-drift problem}
+% ===========================================================================
+
+% --- 1.1 What "deployed" means --------------------------------------------
+\begin{frame}{1.1\quad The trained model lives in physical hardware}
+\framesubtitle{Weights are angles, phases and resonances --- not bytes}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\textbf{In a digital network}
+\begin{tight}
+\item Weights are numbers in DRAM
+\item Inference reads them on demand
+\item State is invariant once saved
+\end{tight}
+
+\medskip
+\textbf{In a photonic network}
+\begin{tight}
+\item Weights are tunable phase shifters, splitting angles, ring resonances
+\item Inference is light propagating through the configured mesh
+\item State is the \hl{physical operating point of the chip}
+\end{tight}
+
+\column{0.45\textwidth}
+\centering
+\begin{tikzpicture}[font=\tiny, node distance=1.5mm]
+\foreach \i in {0,1,2,3}{
+  \foreach \j in {0,1,2}{
+    \node[draw=FABblue, line width=0.4pt, rounded corners=1pt,
+          fill=FABblue!15, minimum width=8mm, minimum height=4.5mm]
+          at (\i*1.0, -\j*0.65) {MZI};
+  }
+}
+\end{tikzpicture}
+
+\smallskip
+\note{One MZI cell carries two parameters; an 8-mode Clements mesh has 28 cells, i.e.\ a latent state $z \in \mathbb{R}^{56}$.}
+\end{columns}
+\end{frame}
+
+% --- 1.2 Drift mechanisms -------------------------------------------------
+\begin{frame}{1.2\quad Four physical channels move the chip away from training}
+\framesubtitle{Drift sources and their cumulative effect on accuracy}
+\begin{columns}[T,onlytextwidth]
+\column{0.44\textwidth}
+\begin{tighter}
+\item \warn{Fabrication variability} --- each chip born off-target
+\item \warn{Thermal cross-talk} --- adjacent heaters perturb each other
+\item \warn{Phase-shifter ageing} --- slow drift, hours to days
+\item \warn{Readout noise} --- shot/electronic detector noise
+\end{tighter}
+
+\smallskip
+State evolves window by window:
+\[
+z_{w+1} = z_w + u_w + \xi_w, \;\xi_w \!\sim\! \mathcal{N}(0, \Sigma_\mathrm{drift})
+\]
+
+\note{\scriptsize Without a closed-loop calibrator, $z_w$ diverges from $z_\mathrm{ref}$ continuously.}
+
+\column{0.56\textwidth}
+\centering
+\includegraphics[width=\linewidth, height=0.60\textheight, keepaspectratio]{figures_pptx/fig1_panel_7.pdf}
+\end{columns}
+\end{frame}
+
+% --- 1.3 Drift translates into task-level failure -------------------------
+\begin{frame}{1.3\quad Drift translates into task-level failure}
+\framesubtitle{Across classification, reconstruction, and sequential motion}
+\begin{columns}[T,onlytextwidth]
+\column{0.45\textwidth}
+\begin{tabular}{@{}p{0.55\linewidth}r@{\;\,}r@{}}
+\toprule
+\textbf{Task} & \textbf{Ref.} & \textbf{w=49} \\
+\midrule
+Clements MNIST class.\ (\%) & 98 & \warn{34} \\
+Clements recon.\ (RMSE, $\times$ref.) & 1.0 & \warn{2.34} \\
+PIN motion (frame err.) & 0.006 & \warn{0.10} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\note{Same uncalibrated drift kernel; only the architecture and task differ. The cliff is universal.}
+
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth, height=0.66\textheight, keepaspectratio]{../figures/fig1/FIG2.pdf}
+
+\note{\scriptsize Fig.~2: trajectories on (a) classification, (b) reconstruction, (c) motion.}
+\end{columns}
+\end{frame}
+
+% --- 1.4 The probe-budget constraint --------------------------------------
+\begin{frame}{1.4\quad Why retraining on the chip is not an option}
+\framesubtitle{The constraints that shape the problem}
+\begin{tight}
+\item \warn{No labelled data} at deployment --- the user did not bring 60\,000 MNIST images to the chip
+\item \warn{No gradients} --- analog hardware does not expose backpropagation
+\item \warn{No time} --- drift evolves on the scale of minutes; retraining takes hours
+\item \warn{Severely limited probes} --- a calibrator can inject $\sim 16$ test inputs per window before stealing inference budget
+\end{tight}
+
+\bigskip
+\begin{block}{The shape of the problem}
+\footnotesize Calibration must be \good{label-free}, \good{on-chip}, \good{probe-efficient}, and run \good{at the deployment time-scale}. Anything else is a different problem.
+\end{block}
+\end{frame}
+
+% --- 1.5 The math: 56 vs 16 ----------------------------------------------
+\begin{frame}{1.5\quad The math is underdetermined by design}
+\framesubtitle{$K = 16$ probes vs.\ $d = 56$ unknowns}
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+\node[draw=NOred, line width=0.5pt, rounded corners=2pt, fill=NOred!10,
+      minimum width=4.6cm, minimum height=1.25cm, align=center] (Q)
+    {\warn{Latent dimension: $d = 56$}\\[1pt]
+     \tiny\color{neutralgrey}28 splitting angles $\theta$ + 28 external phases $\varphi$};
+\node[draw=FABblue, line width=0.5pt, rounded corners=2pt, fill=FABblue!10,
+      right=2.0cm of Q, minimum width=4.6cm, minimum height=1.25cm, align=center] (D)
+    {\hl{Observation dimension: $K = 16$}\\[1pt]
+     \tiny\color{neutralgrey}probe responses per window};
+\node[below=6mm of $(Q)!0.5!(D)$, font=\footnotesize, align=center]
+    {16 measurements $\to$ 56 unknowns\\[1pt]
+     \warn{data alone cannot identify $z$}};
+\draw[->, >=Latex, line width=0.7pt, FABblueDark] (Q) -- (D);
+\end{tikzpicture}
+
+\bigskip
+\textbf{Why this $K$?} The linearised Jacobian at $z_\mathrm{ref}$ has rank $\approx 8$. Beyond $K \approx 16$ probes the identifiable subspace saturates --- adding probes only steals inference budget.
+
+\medskip
+\note{The constraint is information-theoretic, not engineering. We will need extra structure to fill the remaining $d - \mathrm{rank}(J)$ directions.}
+\end{frame}
+
+% --- 1.6 Existing approaches and the gap ---------------------------------
+\begin{frame}{1.6\quad What has been tried, and what is missing}
+\framesubtitle{Three families of work, one missing capability}
+\begin{tight}
+\item \textbf{Training-time robustness}: noise-aware training, dual adaptive training, residual calibration\\
+      {\scriptsize\itshape\textcolor{neutralgrey}{Mourgias-Alexandris+, \emph{Nat.\ Commun.}\ 2022;
+              Zheng+, \emph{Nat.\ Mach.\ Intell.}\ 2023;
+              Xiao+, \emph{Opt.\ Express}\ 2025;
+              Zhou+, \emph{Opt.\ Express}\ 2025}}\\
+      \note{tolerate generic noise; assume a fixed deployment distribution.}
+\item \textbf{Per-platform runtime control}: self-configuring meshes, thermal-decoupling, recursive calibration\\
+      {\scriptsize\itshape\textcolor{neutralgrey}{Miller, \emph{Photon.\ Res.}\ 2013;
+              Milanizadeh+, \emph{J.\ Lightwave Technol.}\ 2019;
+              P\'erez-L\'opez+, \emph{Nat.\ Commun.}\ 2020;
+              Xu+, \emph{Nat.\ Photon.}\ 2022;
+              Teofilovi\'c+, \emph{J.\ Lightwave Technol.}\ 2024;
+              Bandyopadhyay+, \emph{Nat.\ Photon.}\ 2024}}\\
+      \note{tied to a platform; do not transfer.}
+\item \textbf{Software output-residual correctors}: ridge / MLP residuals on logits\\
+      {\scriptsize\itshape\textcolor{neutralgrey}{Zheng+, \emph{Nat.\ Mach.\ Intell.}\ 2023;
+              Xiao+, \emph{Opt.\ Express}\ 2025; benchmarked in \S2.3}}\\
+      \note{modify the output, never identify the physical state.}
+\end{tight}
+
+\smallskip
+\begin{block}{The gap}
+\footnotesize
+A \hl{single software framework} that
+(i) \emph{recovers the latent device state},
+(ii) \emph{transfers across architectures}, and
+(iii) \emph{operates within deployment-realistic probe budgets}.
+\end{block}
+\end{frame}
+
+% ===========================================================================
+\section{Part II — Method}
+% ===========================================================================
+
+% --- 2.1 Setting / framing (was 2.1 + 2.2) ------------------------------
+\begin{frame}{2.1\quad Calibration as sequential Bayesian state inference}
+\framesubtitle{Posterior $\propto$ likelihood $\times$ relayed prior, window by window}
+\textbf{Quantities at every window $w$}
+\begin{tight}
+\item $z_w \in \mathbb{R}^d$ --- latent device state (phases, splittings, $\Delta\lambda$, $\ldots$)
+\item $y_w \in \mathbb{R}^{K\cdot d_y}$ --- probe responses, $y_w = h(z_w, x_w) + \eta_w$
+\item $\pi_w^{-}$ --- prior at window $w$, relayed from the previous posterior
+\end{tight}
+
+\bigskip
+\begin{equation*}
+\underbrace{q(z_w \mid y_{1:w})}_{\text{posterior}} \;\propto\;
+\underbrace{p(y_w \mid z_w)}_{\text{likelihood (\S2.4)}} \cdot
+\underbrace{\pi_w^{-}(z_w)}_{\text{prior (\S2.3)}}, \qquad
+\pi_{w+1}^{-} = \text{relay}\bigl(\pi_w^{+}, \text{drift (\S2.2)}\bigr)
+\end{equation*}
+
+\smallskip
+\begin{block}{Specifying the calibrator}
+\footnotesize
+\hl{Five ingredients}: drift model (\S2.2), prior (\S2.3), likelihood (\S2.4), inference (\S2.6), control (\S2.7) --- combined into one window-by-window loop (\S2.8).
+\end{block}
+\end{frame}
+
+% --- 2.2 Drift dynamics (S0.1) ----------------------------------------
+\begin{frame}{2.2\quad Drift dynamics: state and belief share one kernel}
+\framesubtitle{Stationary AR(1) governs the device; Kalman predict relays our belief}
+
+\textbf{1. World model} --- state evolves under a stationary AR(1) kernel
+\[
+\delta_{w+1} = \rho\,\delta_w + u_w + \xi_w, \qquad \xi_w \sim \mathcal{N}\!\bigl(0,\,(1{-}\rho^2)\,\Sigma_\mathrm{drift}\bigr)
+\]
+{\scriptsize $\delta_w {\equiv} z_w{-}z_\mathrm{ref}$ residual, $u_w$ control, $\xi_w$ drift noise. \hl{Block-wise $\rho$ from published chip $\tau$}: $\rho_\theta{=}0.992$ ($\tau{\approx}120\,w$, splitting), $\rho_\varphi{=}0.905$ ($\tau{\approx}10\,w$, phase).}
+
+\begin{center}
+\includegraphics[width=0.88\linewidth, height=0.34\textheight, keepaspectratio]{figures_pptx/drift_illustration.pdf}
+\end{center}
+
+\textbf{2. Belief propagation} --- Kalman predict (``relay''):\;
+$\mu_{w+1}^{-}{=}\rho\,(\mu_w{-}z_\mathrm{ref})+z_\mathrm{ref}+u_w$,\;
+$\Sigma_{w+1}^{-}{=}\rho^2\Sigma_w+(1{-}\rho^2)\Sigma_\mathrm{drift}$.
+
+{\scriptsize Same kernel on $\mathcal{N}(\mu_w,\Sigma_w)$. Posterior \hl{precision accumulates}; drift erodes it only by $(1{-}\rho^2)\Sigma_\mathrm{drift}$ per step.}
+\end{frame}
+
+% --- 2.3 FAB prior (S0.2) --------------------------------------------
+\begin{frame}{2.3\quad The FAB prior: structured by fabrication physics}
+\framesubtitle{Block-anisotropic Gaussian from manufacturer tolerances}
+\begin{columns}[T,onlytextwidth]
+\column{0.52\textwidth}
+\textbf{Construction in one line}\\
+\scriptsize Monte-Carlo push forward of foundry process distribution through the device-physics lookup, moment-match a Gaussian.
+
+\smallskip
+\normalsize\textbf{Three priors compared}
+\begin{tighter}
+\item \hl{FAB}: block-anisotropic, physics-informed
+\item \hl{MM}: moment-matched isotropic (same $\mathrm{tr}\Sigma$, structure erased)
+\item \hl{NO}: improper-flat ("no prior knowledge")
+\end{tighter}
+
+\smallskip
+\textbf{Anisotropy result \unit{(MZI)}}
+\[
+\sigma_\theta = 0.095\,\mathrm{rad}, \quad \sigma_\varphi = \pi/\sqrt{3} \approx 1.81\,\mathrm{rad}
+\]
+\scriptsize $\theta$ pinned by sub-wavelength coupler gap; $\varphi$ wraps mod $2\pi$ $\to$ near-uniform. \hl{Ratio $\sim$1{:}19, set by physics, not tuning}.
+
+\column{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth, height=0.66\textheight, keepaspectratio]{figures_pptx/fig1_panel_8.pdf}
+\end{columns}
+\end{frame}
+
+% --- 2.4 Likelihood (S0.3) -------------------------------------------
+\begin{frame}{2.4\quad Likelihood: probes measure the forward map}
+\framesubtitle{$y_w = h(z_w, x_w) + \eta_w$, Gaussian read noise}
+\textbf{The likelihood}
+\[
+p(y_w \mid z_w) = \mathcal{N}\bigl(y_w;\, h(z_w; x_{1:K}),\, \sigma_\mathrm{obs}^2\,I\bigr)
+\]
+\scriptsize $h$ is the architecture-specific photonic simulator; replacing $h$ is the only thing that changes between Clements / Reck / MRR / PIN / PCM.
+
+\bigskip
+\normalsize\textbf{Linearisation around iterate $\hat z$ (used by IEKS)}
+\[
+h(z) \approx h(\hat z) + J(\hat z)\,(z - \hat z) \;\Rightarrow\; \tilde p(\tilde y \mid z) = \mathcal{N}\bigl(\tilde y;\, J\,z,\, \sigma_\mathrm{obs}^2\,I\bigr)
+\]
+\scriptsize Pseudo-observation $\tilde y = y - h(\hat z) + J\hat z$ makes the surrogate likelihood linear-Gaussian.
+
+\bigskip
+\begin{block}{Why this matters}
+\footnotesize
+$h$ is \hl{the only architecture-specific component} in the entire framework. \\
+Same prior, same inference, same control --- only $h$ varies.
+\end{block}
+\end{frame}
+
+% --- 2.5 Identifiability + outcome (S0.2.5 + visual) ----------------
+\begin{frame}{2.5\quad Identifiability: prior covers what data cannot}
+\framesubtitle{The rank-anisotropy mechanism, and its outcome in one picture}
+\begin{columns}[T,onlytextwidth]
+\column{0.40\textwidth}
+\textbf{The mechanism}\\
+\scriptsize Along $\ker(J)$ (directions the likelihood cannot resolve), the posterior is determined entirely by the prior.
+
+\smallskip
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Block & Data signal & Prior \\
+\midrule
+$\theta$ & \warn{weak} & \good{tight} \\
+$\varphi$ & \good{strong} & \warn{loose} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\textbf{Operational rule}\\
+\scriptsize FAB prior is tight \hl{precisely where the likelihood is weak}. Isotropic priors lose this alignment.
+
+\column{0.60\textwidth}
+\centering
+\includegraphics[width=\linewidth, height=0.72\textheight, keepaspectratio]{figures_pptx/fig1_panel_11.pdf}
+\end{columns}
+\end{frame}
+
+% --- 2.6 Inference engines (S0.4) -----------------------------------
+\begin{frame}{2.6\quad Inference: approximating the posterior $p(z_w \mid y_w)$}
+\framesubtitle{Two engines, both produce $\mathcal{N}(\mu_w,\Sigma_w)$; a mechanical switch picks one per window}
+
+\textbf{Goal.} Combine likelihood (\S 2.4) and relayed prior (\S 2.2--2.3) into a tractable Gaussian posterior:
+\[
+\mathcal{N}(\mu_w, \Sigma_w) \;\approx\; p(z_w \mid y_w) \;\propto\; \underbrace{p(y_w \mid z_w)}_{\text{likelihood}}\;\underbrace{\pi_w^{-}(z_w)}_{\text{relayed prior}}
+\]
+{\scriptsize $h$ is nonlinear ($\cos/\sin$) $\Rightarrow$ the exact posterior is intractable. Both engines below produce the same Gaussian \emph{target} $\mathcal{N}(\mu_w, \Sigma_w)$; they differ only in \emph{how} that approximation is obtained.}
+
+\smallskip
+\begin{columns}[T,onlytextwidth]
+\column{0.50\textwidth}
+\textbf{Variational inference (VI)} \,---\, minimise $\mathrm{KL}(q\,\|\,p)$
+\begin{tighter}
+\item Mean-field family $q = \mathcal{N}(\mu, \mathrm{diag}\,\sigma^2)$
+\item Maximise ELBO by Adam, $\sim$300--2000 steps
+\item Cheap, parallelisable, accurate when smooth
+\end{tighter}
+
+\column{0.50\textwidth}
+\textbf{Iterated EKS (IEKS)} \,---\, linearise $\to$ exact Gaussian
+\begin{tighter}
+\item Linearise $h$ at $\hat z$, closed-form Kalman update
+\item $K_\mathrm{GN}{=}5$ Gauss--Newton + LM damping, CG-solved
+\item Climbs to nearest mode under cos/sin folding
+\end{tighter}
+\end{columns}
+
+\smallskip
+\centering
+\begin{tikzpicture}[font=\small, node distance=4mm,
+  every node/.style={rounded corners=2pt, draw=neutrallight, line width=0.4pt,
+                     minimum height=0.85cm, align=center}]
+\node[fill=FABblue!10, minimum width=3cm] (a) {$\sigma_\varphi^{\mathrm{post}} < \pi$};
+\node[right=of a, fill=accentgreen!12, minimum width=1.6cm, font=\small\bfseries] (av) {VI};
+\node[fill=NOred!10, minimum width=3.5cm, right=2cm of av] (b) {$\sigma_\varphi^{\mathrm{post}} \ge \pi$ (folded)};
+\node[right=of b, fill=accentgreen!12, minimum width=1.6cm, font=\small\bfseries] (bi) {IEKS};
+\draw[->, >=Latex, neutralgrey] (a) -- (av);
+\draw[->, >=Latex, neutralgrey] (b) -- (bi);
+\end{tikzpicture}
+\end{frame}
+
+% --- 2.7 Control (S0.5) ---------------------------------------------
+\begin{frame}{2.7\quad Control: posterior-shrinkage}
+\framesubtitle{Action magnitude scales with posterior precision}
+\textbf{The control law}
+\[
+u_w = -\,\alpha\, S_w\,(\mu_w - z_\mathrm{ref}), \qquad
+S_w = \Sigma_\mathrm{prior}\,(\Sigma_\mathrm{prior} + \Sigma_w)^{-1}
+\]
+
+\smallskip
+\textbf{Behaviour}
+\begin{tighter}
+\item Tight posterior ($\Sigma_w \!\to\! 0$): $S_w \!\to\! I$ \,$\Rightarrow$\, \good{full pullback}
+\item Wide posterior ($\Sigma_w \!\gg\! \Sigma_\mathrm{prior}$): $S_w \!\to\! 0$ \,$\Rightarrow$\, \good{cautious step}
+\item $\alpha \in (0,1]$: trust-region multiplier, $\alpha<1$ under strong nonlinearity
+\end{tighter}
+
+\bigskip
+\begin{intuition}
+\emph{Driving in fog.} Clear visibility (tight posterior) admits aggressive steering; reduced visibility (wide posterior) calls for cautious motion. \hl{Confidence drives action}.
+\end{intuition}
+
+\smallskip
+\note{\scriptsize MMSE-optimal under the Gaussian conjugate model $\delta_w \sim \mathcal{N}(0, \Sigma_\mathrm{prior})$, $\hat\delta_w \sim \mathcal{N}(\delta_w, \Sigma_w)$.}
+\end{frame}
+
+% --- 2.8 Synthesis: one closed-loop window (S0.6) -------------------
+\begin{frame}{2.8\quad The closed loop, end to end}
+\framesubtitle{One window: relay $\to$ probe $\to$ infer $\to$ control $\to$ drift}
+\centering
+\includegraphics[width=0.96\linewidth, height=0.54\textheight, keepaspectratio]{figures_pptx/fig1_panel_10.pdf}
+
+\smallskip
+\textbf{Engineering bottom line}
+\begin{tighter}
+\item No retraining, no labels, no platform-tied circuitry
+\item One window per minute; probes consume $\approx 0.016\%$ of inference budget
+\item \hl{To port to a new architecture: swap only $h(z,x)$ and the prior numerics}
+\end{tighter}
+\end{frame}
+
+% ===========================================================================
+\section{Part III — Empirical results}
+% ===========================================================================
+
+% --- 3.0 Validation scope at a glance ----------------------------------
+\begin{frame}{Validation scope at a glance}
+\framesubtitle{Four photonic architectures $+$ one memristive substrate, three task families}
+\centering
+\includegraphics[width=0.92\linewidth, height=0.46\textheight, keepaspectratio]{figures_pptx/fig1_panel_9.pdf}
+
+\smallskip
+\begin{columns}[T,onlytextwidth]
+\column{0.50\textwidth}
+\textbf{Ablations \& baselines}
+\begin{tighter}
+\item Priors: FAB / MM / NO \,$\cdot$\, Inference: VI / IEKS / EKF
+\item Baselines: MAP, ridge / MLP output-residual; drifts: Brownian / AR(1) / $t_3$
+\end{tighter}
+
+\column{0.50\textwidth}
+\textbf{Statistical rigour}
+\begin{tighter}
+\item 16 cells, 5--51 seeds each; \hl{Holm + Bonferroni (48 pair tests, $\alpha=0.05$)}
+\item Confirmatory: $N{=}51$ static, $N{=}30$ dynamic
+\end{tighter}
+
+\end{columns}
+\note{\scriptsize\textbf{Compute}: Aston Nandi (16$\times$A100); $\sim$3{,}500+ paired calibrations.}
+\end{frame}
+
+% --- 3.1 Drift universality (Fig 2) -------------------------------------
+\begin{frame}{3.1\quad Result 1 --- Drift is universal across architectures}
+\framesubtitle{Same uncalibrated cliff in classification, reconstruction, motion}
+\begin{columns}[T,onlytextwidth]
+\column{0.50\textwidth}
+\textbf{Design}
+\begin{tighter}
+\item Four architectures $\times$ three task families
+\item 50 deployment windows, fixed drift kernel
+\end{tighter}
+
+\smallskip
+\textbf{Findings}
+\begin{tighter}
+\item Clements MNIST: $98\% \to 34\%$
+\item Clements reconstruction RMSE: $\to 2.34\times$ ref.
+\item PIN motion: frame error $\uparrow$ one decade
+\end{tighter}
+
+\smallskip
+\hl{$\to$ Drift is a cross-architecture, cross-task systems bottleneck.}
+
+\column{0.50\textwidth}
+\centering
+\includegraphics[width=\linewidth, height=0.72\textheight, keepaspectratio]{../figures/fig1/FIG2.pdf}
+
+\smallskip
+{\scriptsize\textit{a, classification (confusion drifts); b, reconstruction (digit loses identity); c, motion (frame error rises one decade).}}
+\end{columns}
+\end{frame}
+
+% --- 3.2 Identifiability (Fig 3) ----------------------------------------
+\begin{frame}{3.2\quad Result 2 --- A tighter, more accurate posterior}
+\framesubtitle{Pre-registered tests on $N = 51$ seeds (Fig.~3)}
+\begin{columns}[T,onlytextwidth]
+\column{0.45\textwidth}
+\textbf{Design}
+\begin{tighter}
+\item FAB \,vs.\ moment-matched (MM) \,vs.\ weakly informative (NO)
+\item Three pre-registered Holm-corrected tests
+\end{tighter}
+
+\smallskip
+\textbf{Findings}
+\begin{tighter}
+\item Convergence: \hl{FAB 100\%} vs.\ MM 96\% vs.\ \warn{NO 12--15\%}
+\item Tighter $\sigma_\theta$ posterior on \hl{51/51 seeds}
+\item Cohen's $d \in [-10, -16]$
+\end{tighter}
+
+\smallskip
+\hl{$\to$ The physics-informed prior is load-bearing --- without it, 85\% of calibrations fail to converge.}
+
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth]{../figures/fig_c4_s22_identifiability.png}
+
+\smallskip
+{\scriptsize\textit{a--b, posterior entropy $h_\theta$ at high / low SNR; c, RMS $\theta$ residual; d, convergence rate vs admissibility threshold.}}
+\end{columns}
+\end{frame}
+
+% --- 3.3 Cross-architecture (Fig 4) -----------------------------------
+\begin{frame}{3.3\quad Result 3 --- The framework transfers across four photonic architectures}
+\framesubtitle{Cross-architecture recovery on Fashion-MNIST (Fig.~4)}
+\begin{columns}[T,onlytextwidth]
+\column{0.40\textwidth}
+\textbf{Design}
+\begin{tighter}
+\item 16 configurations \scriptsize(4 arch $\times$ 2 datasets $\times$ 2 tasks)
+\item 5--12 paired drift seeds per cell; 50 windows each
+\item 3 priors $\times$ 16 cells \,$=$\, \hl{48 cell-pair tests} (Bonferroni-corrected)
+\item Plus ablations: MAP-vs-Bayesian; output-residual ridge; residual MLP \scriptsize(Extended Data Fig.~S10)
+\end{tighter}
+
+\smallskip
+\textbf{FAB recovery ratio} \scriptsize $r=(\mathrm{cal}-\mathrm{drifted})/(\mathrm{ref}-\mathrm{drifted})$
+\begin{tighter}
+\item Clements class / Fashion: \good{0.92}
+\item Reck class / Fashion: \good{0.97}
+\item Clements recon / Fashion: \good{0.95}
+\item MRR / PIN: 0.44--0.94
+\end{tighter}
+
+\smallskip
+\textbf{Bonferroni-significant} on 9/9 nontrivial-gap configurations.
+
+\smallskip
+\hl{$\to$ One unchanged loop closes 92--97\% of the gap on MZI meshes; 44--94\% on MRR/PIN.}
+
+\column{0.60\textwidth}
+\centering
+\includegraphics[width=0.94\linewidth, height=0.72\textheight, keepaspectratio]{../figures/section23_unified_recovery_fashion.png}
+
+\smallskip
+{\scriptsize\textit{Rows: Clements / Reck / MRR / PIN. Columns: classification | reconstruction. FAB (blue) tracks the trained-state reference (dashed); MM (orange) / NO (red) trail.}}
+\end{columns}
+\end{frame}
+
+% --- 3.4 Mechanism (Fig 5) -------------------------------------------
+\begin{frame}{3.4\quad Result 4 --- We can predict \emph{when} the framework wins}
+\framesubtitle{Rank-anisotropy alignment as a falsifiable rule (Fig.~5)}
+\begin{columns}[T,onlytextwidth]
+\column{0.50\textwidth}
+\textbf{The operational predicate}
+\begin{tighter}
+\item Compute $G_T = \mathbb{E}[\nabla L \nabla L^\top]$ at $z_\mathrm{ref}$
+\item Test whether the leading eigen-subspace lies inside the FAB \hl{$\sigma_\theta \ll \sigma_\varphi$ block}
+\end{tighter}
+
+\smallskip
+\textbf{Two configuration classes}
+\begin{tighter}
+\item \good{Aligned} (Clements / Reck): FAB$-$MM gap mean \,$+21.6 \pm 6.9$\,pp
+\item \warn{Misaligned} (MRR / PIN): FAB$-$MM gap mean \,$-0.7 \pm 1.3$\,pp
+\end{tighter}
+
+\smallskip
+\hl{Welch $t$: $d = +4.4$, $p = 0.007$}.
+
+\column{0.50\textwidth}
+\centering
+\includegraphics[width=\linewidth]{../figures/section23_rank_vs_fabweak_correlation.png}
+
+\smallskip
+{\scriptsize\textit{Top: aligned configurations (Clements / Reck), FAB$-$MM gap mean $+21.6$\,pp. Bottom: misaligned (MRR / PIN), $-0.7$\,pp.}}
+
+\smallskip
+\hl{$\to$ A predictive, falsifiable rule for when calibration helps --- declared before the experiment.}
+\end{columns}
+\end{frame}
+
+% --- 3.5 Robustness (Fig 6) ------------------------------------------
+\begin{frame}{3.5\quad Result 5 --- Robust across deployment regimes}
+\framesubtitle{Drift, probe budget, kernel form (Fig.~6)}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth]{../figures/section23_stability.png}
+
+\smallskip
+{\scriptsize\textit{a, drift severity sweep (inverted-U around $\sigma=0.020$). b, probe-pool sweep (gap invariant). c, cumulative drift vs published chip rates.}}
+
+\column{0.45\textwidth}
+\textbf{Three sweeps} \unit{(Clements 16-mode, Fashion-MNIST)}
+\begin{tighter}
+\item \hl{Drift severity} $\sigma_{\theta,\mathrm{step}} \in [0.005, 0.080]$ \scriptsize(5 levels $\times$ 8 paired seeds)\\
+      $\to$ inverted-U, peak at $0.020$
+\item \hl{Probe pool} $P \in [50, 1000]$ \scriptsize(5 sizes $\times$ 12 seeds)\\
+      $\to$ FAB$-$MM gap invariant
+\item \hl{Kernel}: AR(1) replaces Brownian \scriptsize(12 seeds)\\
+      $\to$ gap \warn{grows} to $+42.8$\,pp
+\end{tighter}
+
+\smallskip
+\textbf{Total}: \hl{$\sim$ 1{,}400 paired calibrations} on this figure alone.
+
+\smallskip
+\textbf{Vs.\ published chip drift} \scriptsize Bandyopadhyay 2024 / Milanizadeh 2019 / Cheng 2020 — standard $\sigma$ is $1.5$--$14\times$ \hl{more aggressive}.
+
+\smallskip
+\hl{$\to$ Standard $\sigma$ is a stress test; at chip-realistic drift, FAB recovers within $2$\,pp of reference.}
+\end{columns}
+\end{frame}
+
+% --- 3.6 Dynamic 50 windows (Fig 7) ----------------------------------
+\begin{frame}{3.6\quad Result 6 --- It holds under one hour of continuous drift}
+\framesubtitle{50-window dynamic regime, IEKS inference (Fig.~7)}
+\begin{columns}[T,onlytextwidth]
+\column{0.45\textwidth}
+\textbf{Design}
+\begin{tighter}
+\item PIN motion generation, MSR-Action3D
+\item 3 actions $\times$ 10 seeds = 30 runs
+\item AR(1) drift, 50 deployment windows
+\item Inference: \hl{IEKS}
+\item Pre-registered $\mathrm{PASS}_{T1} = 0.30$
+\end{tighter}
+
+\smallskip
+\textbf{Findings}
+\begin{tighter}
+\item Pooled $r_\mathrm{pred} = +0.383$ \scriptsize(95\% CI [0.345, 0.422])
+\item $r_\mathrm{motion}|_{w=49} = +0.548$
+\item Plateau over $w \in [5, 49]$: \hl{$+0.53 \pm 0.03$}
+\item No late-window collapse
+\end{tighter}
+
+\smallskip
+\hl{$\to$ Framework holds over the full 50-window horizon with no per-window re-tuning.}
+
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth]{../figures/section25_w50_trajectory.png}
+
+\smallskip
+{\scriptsize\textit{a--c, per-window MPJPE / FID / diversity trajectories. d, pooled recovery fraction with PASS$_{T1}=0.30$ threshold (dashed).}}
+\end{columns}
+\end{frame}
+
+% --- 3.7 Cross-substrate (Fig 8) ------------------------------------
+\begin{frame}{3.7\quad Result 7 --- Transferable \emph{beyond photonics}}
+\framesubtitle{Memristive PCM crossbar, IBM aihwkit (Fig.~8)}
+\begin{columns}[T,onlytextwidth]
+\column{0.54\textwidth}
+\textbf{Design}
+\begin{tighter}
+\item 2-layer MLP $784{\to}16{\to}10$, layer 1 on PCM tile (12{,}544 weights)
+\item Per-cell anisotropic prior \scriptsize $\sigma_{ij} \propto |W_{1,\mathrm{ref}}|(1+|\log(t/t_0)|)$
+\item Iterated ReLU-mask linearisation (replaces IEKS)
+\item 50 windows, $K = 64$ probes, 5 paired drift seeds
+\end{tighter}
+
+\smallskip
+\textbf{Stress tests}
+\begin{tighter}
+\item $K$-budget sweep $K \in \{32{,}64{,}128{,}256{,}512\}$ \scriptsize($\to$ info ceiling, Fig.~S5)
+\item Fashion-MNIST cross-task; 3-layer MLP variant
+\end{tighter}
+
+\smallskip
+\textbf{Findings (MNIST)}
+\begin{tighter}
+\item FAB \good{89.3\,\%} \,vs.\ uncal.\ 86.6\,\% \,vs.\ digital ref.\ 92.7\,\%
+\item Recovers \good{44\,\%} of gap; FAB$-$weak $= +4.9$\,pp ($p<10^{-3}$)
+\item 3-layer variant strengthens: FAB$-$weak $= +8.5$\,pp
+\end{tighter}
+
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=\linewidth]{../figures/memristive_demo.png}
+
+\smallskip
+{\scriptsize\textit{a, per-window accuracy (FAB tracks reference; no-prior near chance). b, posterior residual (FAB tight; no-prior diverges by orders of magnitude).}}
+
+\smallskip
+\hl{$\to$ Rank-anisotropy mechanism transfers to a non-photonic substrate; FAB is a methodological principle, not a photonics by-product.}
+\end{columns}
+\end{frame}
+
+% ===========================================================================
+\section{Part IV — Discussion}
+% ===========================================================================
+
+% --- 4.1 Information ceiling --------------------------------------------
+\begin{frame}{4.1\quad What this contribution actually is}
+\framesubtitle{When the framework wins, when it does not}
+\textbf{Geometric bound on information}
+\[
+\mathrm{rank}_{90\%}(J) \;\approx\; \min\!\left(K \cdot n_\mathrm{out},\; N_\mathrm{params}\right).
+\]
+
+\bigskip
+\begin{tight}
+\item \hl{$K$ small} (deployment-realistic): the data resolves few directions; the prior fills the rest. \good{This is where FAB's value is largest.}
+\item \hl{$K$ large}: the likelihood saturates the identifiable subspace; FAB$-$MM gap $\to 0$.
+\end{tight}
+
+\bigskip
+\begin{block}{The honest framing}
+\footnotesize
+FAB is \warn{not a universal accelerator}. \\
+Its advantage is \hl{concentrated in the data-scarce regime that characterises real deployment}. \\
+This is the regime that matters for production.
+\end{block}
+\end{frame}
+
+% --- 4.2 Deployment envelope -----------------------------------------
+\begin{frame}{4.2\quad The envelope of validity is measurable}
+\framesubtitle{Five stress axes — what breaks first?}
+\centering
+\begin{tabular}{@{}p{0.42\textwidth} p{0.50\textwidth}@{}}
+\toprule
+\textbf{Stress axis} & \textbf{Gap retention} \\
+\midrule
+Drift Student-$t_3$ & 99\,\% \,\good{(robust)} \\
+Readout AR(1) noise & 85\,\% \\
+8-bit DAC quantisation & 77\,\% \\
+\hl{LUT bias $+2\sigma$} & \warn{11\,\%} \,(prior-vs-fab mismatch) \\
+Combined worst-case & 9\,\% \\
+\bottomrule
+\end{tabular}
+
+\bigskip
+\begin{block}{Reading}
+\footnotesize
+Algorithmic non-idealities preserve \good{$\geq 77\%$} of the FAB advantage; \\
+fabrication-distribution mismatch \warn{collapses to $11\%$}. \\
+$\to$ Production deployment requires per-batch LUT recalibration.
+\end{block}
+\end{frame}
+
+% --- 4.3 Big-picture contribution ------------------------------------
+\begin{frame}{4.3\quad Methodological contribution}
+\framesubtitle{Three first-principles steps}
+\begin{tightenum}\setlength{\itemsep}{0.8em}
+\item \textbf{A push-forward prior.}\\
+\note{Map fabrication-tolerance distributions \emph{through device physics} into the latent device space. The prior is a learnt structural object, not a regulariser knob.}
+
+\item \textbf{Sequential Bayesian state inference paired with posterior-shrinkage control.}\\
+\note{Treat hardware reliability as an inverse problem under uncertainty. Update belief; act on belief; measure again.}
+
+\item \textbf{The rank-anisotropy diagnostic.}\\
+\note{A falsifiable, architecture-independent rule that predicts when the framework helps — \emph{before} running the experiment.}
+\end{tightenum}
+
+\bigskip
+\begin{block}{Why these are general}
+\footnotesize
+Each step lifts off photonics: any analog substrate with \emph{characterisable fabrication tolerances} and a \emph{differentiable forward map} fits the same template — including PCM memristors (§3.7).
+\end{block}
+\end{frame}
+
+% --- 4.4 Why this work matters at the field scale --------------------
+\begin{frame}{4.4\quad Implications for the analog-AI field}
+\framesubtitle{Hardware reliability $\to$ portable software inverse problem}
+\bigclaim{%
+We move \warn{deployment reliability} \\
+from a \warn{per-chip engineering problem} \\
+to a \good{tractable, portable software inverse problem}.}
+\note{\centering A class of problems is replaced by one principle. Different hardware $\to$ different forward map and prior numerics, same loop.}
+\end{frame}
+
+% --- 4.5 Limitations and outlook -------------------------------------
+\begin{frame}{4.5\quad Limitations and outlook}
+\framesubtitle{Honest scope}
+\begin{columns}[T,onlytextwidth]
+\column{0.50\textwidth}
+\textbf{Current boundaries}
+\begin{tighter}
+\item Mesh size $N \gtrsim 64$: variational geometry challenge in high-D posteriors
+\item \warn{No real-chip closed loop yet} — all evaluation is simulator-based
+\item Stationary fabrication assumption — long-horizon ageing not yet modelled
+\item Drift $1/f$ tails (hour--day scale) require chip measurements not yet available
+\end{tighter}
+
+\column{0.50\textwidth}
+\textbf{Outlook}
+\begin{tighter}
+\item Scalable posteriors: low-rank Laplace, amortised VI, normalising flows
+\item \hl{Closed-loop validation} on silicon-photonic hardware
+\item Other analog substrates: spintronic, ferroelectric memcomputing
+\item \emph{Architecture--prior co-design}: anisotropy alignment as a mesh-design constraint
+\end{tighter}
+\end{columns}
+
+\bigskip
+\begin{block}{Honest scope}
+\footnotesize
+This work delivers a \hl{software-portable methodology}, not a complete production stack. \\
+Real-chip closed-loop validation is the next milestone.
+\end{block}
+\end{frame}
+
+% ===========================================================================
+\section*{Take-home}
+% ===========================================================================
+
+\begin{frame}{Three sentences}
+\framesubtitle{What to remember}
+\vspace{0.3em}
+\begin{enumerate}\setlength{\itemsep}{0.9em}
+\item {\large\hl{The prior is structural, not regularisation.}}\\[1pt]
+{\footnotesize\color{neutralgrey}
+A fabrication-derived, anisotropic prior fills the directions the likelihood cannot resolve. This complementarity is the framework's load-bearing element.}
+
+\item {\large\hl{Choose the inference engine by the posterior landscape.}}\\[1pt]
+{\footnotesize\color{neutralgrey}
+Variational inference for smooth posteriors; the iterated extended Kalman smoother for cos/sin-folded regimes where the posterior becomes multi-modal.}
+
+\item {\large\hl{Architecture portability is a first-class engineering target.}}\\[1pt]
+{\footnotesize\color{neutralgrey}
+Replacing the forward map and prior numerics is sufficient to transfer the loop across four photonic architectures and a memristive substrate.}
+\end{enumerate}
+
+\vspace{0.6em}
+\centering
+{\color{FABblueDark}\rule{0.4\paperwidth}{0.4pt}}\par\smallskip
+{\small\color{FABblueDark}\itshape Hardware reliability $\to$ portable software inverse problem.}
+\end{frame}
+
+% ===========================================================================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain,noframenumbering]
+\vfill
+\begin{center}
+{\color{neutralgrey}\footnotesize\sffamily THANK YOU FOR LISTENING}\par\bigskip
+{\color{neutrallight}\rule{0.40\paperwidth}{0.4pt}}\par\bigskip
+{\Huge\bfseries\color{FABblueDark}Questions?}\par\bigskip
+{\color{neutrallight}\rule{0.18\paperwidth}{0.4pt}}\par\bigskip
+{\footnotesize\color{neutralgrey}
+Paper draft \,\,\,\, \texttt{sn-article.pdf}\\[2pt]
+Walkthrough \,\, \texttt{docs/calibration\_intuitive\_guide.md}\\[2pt]
+Math tutorial \,\, \texttt{docs/calibration\_math\_tutorial.md}}
+\end{center}
+\vfill
+\end{frame}
+}
+
+\end{document}

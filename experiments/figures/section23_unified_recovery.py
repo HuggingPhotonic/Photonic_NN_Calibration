@@ -7,7 +7,7 @@ validation / smoke runs).
 
 Naming convention (uniform across panels):
   - "FAB" (blue):   physics-informed prior   (FAB / PHY / fab_scale arms)
-  - "NO (weakly informative)" (red): unstructured baseline   (NO_PRIOR / FROZ / no_prior)
+  - "WEAK (weakly informative)" (red): unstructured baseline   (NO_PRIOR / FROZ / no_prior)
   - "Oracle" (black dashed): task at z_ref (counterfactual pristine state)
   - "Drifted" (gray dotted): task at z_uncal (no calibration)
 
@@ -349,7 +349,7 @@ def _load_arm(cfg_arm, metric: str, schema: str = "list") -> dict[str, np.ndarra
 
 COL_FAB  = PALETTE['blue']           # physics-informed (hero) — Wong blue
 COL_WEAK = PALETTE['orange']         # moment-matched isotropic — Wong orange
-COL_NPR  = PALETTE['vermilion']      # no prior / unstructured  — Wong vermilion
+COL_NPR  = PALETTE['vermilion']      # WEAK weakly-informative prior — Wong vermilion
 COL_UNC  = PALETTE['grey']           # drifted (uncalibrated)
 COL_ORA  = PALETTE['black']          # oracle
 
@@ -407,8 +407,8 @@ def _draw_panel(ax, fab, weak, npr, metric: str, *, show_legend: bool = False):
 
     for arm, color, label in (
         (fab,  COL_FAB,  "FAB"),
-        (weak, COL_WEAK, "Weak prior (moment-matched isotropic)"),
-        (npr,  COL_NPR,  "NO (weakly informative)"),
+        (weak, COL_WEAK, "MM (moment-matched isotropic)"),
+        (npr,  COL_NPR,  "WEAK (weakly informative)"),
     ):
         if not arm:
             continue
@@ -513,13 +513,19 @@ def render_grid(dataset: str, archs: tuple[str, ...], out_png: Path):
 
     # Single shared legend just under the suptitle, horizontally arranged.
     if first_handles:
-        # Reorder so that "drifted" sits between oracle and the cal arms,
-        # but lead with oracle for visual hierarchy.
+        # Fixed semantic order: reference, uncalibrated baseline, then priors.
         order = []
         labels_lower = [l.lower() for l in first_labels]
-        for key in ("oracle", "drifted", "fab", "weak", "no prior"):
+        legend_keys = (
+            ("trained-state", "oracle"),
+            ("drifted", "uncalibrated"),
+            ("fab",),
+            ("mm", "moment-matched"),
+            ("weak", "weakly informative"),
+        )
+        for keys in legend_keys:
             for i, l in enumerate(labels_lower):
-                if key in l and i not in order:
+                if any(key in l for key in keys) and i not in order:
                     order.append(i); break
         # Append any leftover that didn't match.
         for i in range(len(first_labels)):
@@ -575,7 +581,7 @@ def render_recovery_bars(summaries: list, out_png: Path):
     ax.barh(y,     weak_m, height=bw, color=COL_WEAK, alpha=0.92,
             xerr=weak_e, capsize=3, label="MM (moment-matched isotropic)")
     ax.barh(y + bw, npr_m, height=bw, color=COL_NPR, alpha=0.92,
-            xerr=npr_e, capsize=3, label="NO (weakly informative)")
+            xerr=npr_e, capsize=3, label="WEAK (weakly informative)")
 
     ax.axvline(1.0, color="k", ls="--", lw=0.8, alpha=0.6)
     ax.axvline(0.0, color="k", ls="-",  lw=0.6, alpha=0.5)

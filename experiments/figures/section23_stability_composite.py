@@ -32,7 +32,7 @@ SIGMAS = [(0.005, "sig005"), (0.010, "sig010"), (0.020, "sig020"),
           (0.040, "sig040"), (0.080, "sig080")]
 PROBES = [50, 100, 250, 500, 1000]
 PRIORS = ["fab", "weak", "noprior"]
-LABEL  = {"fab": "FAB", "weak": "MM", "noprior": "NO"}
+LABEL  = {"fab": "FAB", "weak": "MM", "noprior": "WEAK"}
 
 SIGMA_BASE = Path("outputs/clem_sigma_sweep_remote")
 PROBE_BASE = Path("outputs/clem_probe_sweep_fashion_remote")
@@ -61,8 +61,11 @@ def load_probe(prior: str, P: int) -> np.ndarray:
                          f"gaingrid_1p0/vifamily_blockdiag/adapt_probes_P{P}_sel-greedy/w50")
 
 
-# ---------- compose figure (3 horizontal panels = double-column Nature width) ----------
-fig, axes = plt.subplots(1, 3, figsize=(9.0, 3.6))
+# ---------- compose figure (3 vertical panels = full-width panels) ----------
+fig, axes = plt.subplots(
+    3, 1, figsize=(5.8, 8.4),
+    gridspec_kw={"hspace": 0.66},
+)
 
 # ── Panel a: σ_step inverted-U ────────────────────────────────────────────
 ax = axes[0]
@@ -119,14 +122,17 @@ y_lo = min(deltas.min() - max(ci_d) - 0.02, -0.02)
 y_hi = max(deltas.max() + max(ci_d) + 0.02, 0.05)
 ax.set_ylim(y_lo, y_hi)
 
-# Peak annotation — anchored at upper-right of panel a's axes; text grows
-# LEFTWARD (ha='right'), so it stays inside panel a and never crosses into
-# panel b. Per nature-figure SKILL.md "no occlusion" rule.
+# Peak marker — value-only label at upper-LEFT of panel a, where the
+# inverted-U is far below (σ=0.005, Δ≈0). Per nature-figure SKILL.md
+# Rule 1: no statistical results (p-values, σ-conditions) inside the
+# data envelope; those live in the LaTeX caption. We keep the single
+# Δ peak number, attached to the peak with a leader line.
 i_peak = int(np.nanargmax(deltas))
-ax.annotate(f'peak $\\Delta=+{deltas[i_peak]:.2f}$\n($\\sigma={sig_vals[i_peak]:.3f}$, $p={p_vals[i_peak]:.0e}$)',
+ax.annotate(f'peak $\\Delta=+{deltas[i_peak]:.2f}$',
             xy=(sig_vals[i_peak], deltas[i_peak]),
-            xytext=(0.97, 0.97), textcoords='axes fraction',
-            fontsize=plt.rcParams['font.size'] - 1, ha='right', va='top',
+            xytext=(0.04, 0.97), textcoords='axes fraction',
+            fontsize=plt.rcParams['font.size'] - 0.5, ha='left', va='top',
+            color=PALETTE['neutral_dark'],
             arrowprops=dict(arrowstyle='-', color=PALETTE['neutral_mid'], lw=0.7))
 
 # ── Panel b: probe-pool flat ─────────────────────────────────────────────
@@ -173,12 +179,8 @@ ax.text(0.5, 1.02, r'probe-pool sweep   $\sigma_\theta{=}0.020$, 12 seeds',
 ax.set_xticks(PROBES)
 ax.set_xticklabels([str(p) for p in PROBES])
 ax.set_ylim(-0.02, 0.40)
-ax.text(0.5, 0.08,
-        f"all 5 $P$: paired $p<10^{{-3}}$\nmean $\\Delta = +0.23 \\pm 0.04$",
-        transform=ax.transAxes, ha='center', va='bottom',
-        fontsize=plt.rcParams['font.size'] - 0.5,
-        bbox=dict(facecolor='white', edgecolor=PALETTE['neutral_mid'],
-                  alpha=0.92, pad=4, linewidth=0.8))
+# Per Rule 1: statistical summary moved to LaTeX caption.
+# Panel reads cleanly with only the data, error bars and per-seed swarm.
 
 # ── Panel c: drift trace overlay ──────────────────────────────────────────
 ax = axes[2]
@@ -227,11 +229,18 @@ for letter, ax_ in zip('abc', axes):
     set_panel_label(ax_, letter, fontsize=12)
 
 # Shared legend at the top of the figure (above panel-condition annotations).
-# No suptitle — figure title is in the LaTeX caption.
-standard_legend(fig, panel_c_handles, panel_c_labels, ncol=5, y=1.02)
+# No suptitle — figure title is in the LaTeX caption. Split into two centered
+# rows so the full-width 3x1 layout does not squeeze or left-align legend text.
+sim_h, sim_l = panel_c_handles[:2], panel_c_labels[:2]
+ref_h, ref_l = panel_c_handles[2:], panel_c_labels[2:]
+fig.legend(sim_h, sim_l, loc='upper center', bbox_to_anchor=(0.5, 0.995),
+           ncol=2, fontsize=8.0, frameon=False, handlelength=1.6,
+           columnspacing=1.3)
+fig.legend(ref_h, ref_l, loc='upper center', bbox_to_anchor=(0.5, 0.965),
+           ncol=3, fontsize=8.0, frameon=False, handlelength=1.6,
+           columnspacing=1.1)
 
-plt.tight_layout(pad=1.4, rect=[0, 0, 1, 0.96])
-plt.subplots_adjust(wspace=0.50)  # bigger gap between panels — prevents
-                                   # panel a annotation from visually crowding panel b
+fig.subplots_adjust(top=0.88, bottom=0.07, left=0.17, right=0.97,
+                    hspace=0.70)
 
 save_figure(fig, 'experiments/figures/section23_stability')

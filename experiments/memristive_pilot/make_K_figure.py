@@ -37,16 +37,16 @@ COLOR = {
     "ORACLE":  ROLE_COLORS['oracle'],
     "DRIFTED": ROLE_COLORS['drifted'],
     "FAB":     ROLE_COLORS['FAB'],
-    "WEAK":    ROLE_COLORS['Weak'],
-    "NO_PRI":  ROLE_COLORS['No prior'],
+    "WEAK":    ROLE_COLORS['MM'],
+    "NO_PRI":  ROLE_COLORS['WEAK'],
     "BOUND":   PALETTE['green'],
 }
 LABEL = {
-    "ORACLE":  "ideal state",
-    "DRIFTED": "no calibration",
+    "ORACLE":  "trained-state ref.",
+    "DRIFTED": "drifted",
     "FAB":     "FAB",
-    "WEAK":    "weak prior",
-    "NO_PRI":  "no prior",
+    "WEAK":    "MM",
+    "NO_PRI":  "WEAK",
 }
 MARKER = {
     "ORACLE":  "s",
@@ -130,9 +130,9 @@ def main():
     ax.set_xticks(args.K_values)
     ax.set_xticklabels([str(K) for K in args.K_values])
     ax.set_xlabel("probe budget $K$ per window")
-    ax.set_ylabel("terminal-window accuracy ($w\!=\!49$)")
-    ax.text(-0.22, 1.12, "a", transform=ax.transAxes,
-            fontsize=12, fontweight="bold", ha="left", va="top")
+    ax.set_ylabel(r"terminal-window accuracy ($w\!=\!49$)")
+    ax.text(-0.20, 1.07, "a", transform=ax.transAxes,
+            fontsize=12, fontweight="bold", ha="left", va="bottom")
     ax.set_ylim(0.0, 1.0)
 
     # Panel b: recovery ratio vs K with info-theoretic ceiling overlay
@@ -140,17 +140,17 @@ def main():
     ax.errorbar(args.K_values, recovery_means, yerr=recovery_sems,
                 color=COLOR["FAB"], marker="o", capsize=3, linewidth=1.6,
                 markersize=6,
-                label="FAB recovery ratio $r$ (empirical)")
+                label="FAB recovery $r$")
     ax.plot(args.K_values, info_bound,
             color=COLOR["BOUND"], linestyle="--", linewidth=1.5,
-            label="rank fraction $K\\!\\cdot\\!n_\\mathrm{out}/N_\\mathrm{params}$ (info ceiling)")
+            label="rank ceiling")
     ax.set_xscale("log", base=2)
     ax.set_xticks(args.K_values)
     ax.set_xticklabels([str(K) for K in args.K_values])
     ax.set_xlabel("probe budget $K$ per window")
     ax.set_ylabel("recovery / identifiable fraction")
-    ax.text(-0.22, 1.12, "b", transform=ax.transAxes,
-            fontsize=12, fontweight="bold", ha="left", va="top")
+    ax.text(-0.20, 1.07, "b", transform=ax.transAxes,
+            fontsize=12, fontweight="bold", ha="left", va="bottom")
     ax.set_ylim(0.0, 1.05)
     ax.axhline(1.0, linestyle=":", color="k", alpha=0.3)
 
@@ -166,10 +166,10 @@ def main():
             handles.append(h)
             labels.append(lab)
             seen.add(lab)
-    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.06),
-               ncol=len(handles), frameon=False, fontsize=7.5,
-               handlelength=1.8, columnspacing=1.2)
-    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.04),
+               ncol=len(handles), frameon=False, fontsize=7.0,
+               handlelength=1.6, columnspacing=0.9)
+    fig.tight_layout(rect=[0, 0, 1, 0.93])
     args.out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.out, dpi=200, bbox_inches="tight")
     fig.savefig(args.out.with_suffix(".pdf"), bbox_inches="tight")

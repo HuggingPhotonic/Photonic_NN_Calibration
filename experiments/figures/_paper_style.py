@@ -44,7 +44,7 @@ ROLE_COLORS = {
     'Weak':           PALETTE['orange'],     # legacy alias for MM
     'No prior':       PALETTE['vermilion'],  # legacy alias for NO
     'MM':             PALETTE['orange'],     # moment-matched isotropic prior
-    'NO':             PALETTE['vermilion'],  # weakly informative isotropic prior
+    'WEAK':             PALETTE['vermilion'],  # weakly informative isotropic prior
     'oracle':         PALETTE['black'],
     'drifted':        PALETTE['grey'],
     'theory':         PALETTE['black'],

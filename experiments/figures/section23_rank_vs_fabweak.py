@@ -27,15 +27,16 @@ from _paper_style import (
 apply_paper_style(font_size=9)
 
 POINTS = [
-    # (arch_short, dataset, FAB-MM Δ, n_paired, fab_anisotropic)
+    # (arch_short, dataset, FAB-MM Δ in raw acc points at w=49, n_paired, fab_anisotropic)
+    # Refreshed 2026-05-17 from strict n=12 alignment across all 8 class cells.
     ("Clem", "Fashion", +0.293, 12, True),
-    ("Clem", "MNIST",   +0.207,  5, True),
+    ("Clem", "MNIST",   +0.190, 12, True),
     ("Reck", "Fashion", +0.125, 12, True),
     ("Reck", "MNIST",   +0.239, 12, True),
-    ("MRR",  "Fashion", -0.009,  5, False),
-    ("MRR",  "MNIST",   -0.002,  5, False),
+    ("MRR",  "Fashion", -0.021, 12, False),
+    ("MRR",  "MNIST",   -0.006, 12, False),
     ("PIN",  "Fashion", -0.024, 12, False),
-    ("PIN",  "MNIST",   +0.008,  5, False),
+    ("PIN",  "MNIST",   +0.018, 12, False),
 ]
 ARCH_FULL = {
     "Clem": "Clements 16-mode",

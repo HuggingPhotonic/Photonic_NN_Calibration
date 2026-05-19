@@ -49,7 +49,7 @@ apply_paper_style(font_size=9)
 
 # ── Paths ────────────────────────────────────────────────────────────────
 REPO_ROOT = HERE.parent.parent
-DATA_DIR = REPO_ROOT / "outputs" / "clements_c4_n60"
+DATA_DIR = REPO_ROOT / "outputs" / "clements_c4_n60_50seed"
 OUT_BASE = REPO_ROOT / "z_paper_writing" / "figures" / "fig_c4_s22_intuition"
 
 # ── Schema constants ─────────────────────────────────────────────────────
@@ -57,7 +57,7 @@ PRIORS: Tuple[str, str, str] = ("fabrication_scale", "weak_gaussian", "no_prior"
 PRIOR_LABEL = {
     "fabrication_scale": "FAB",
     "weak_gaussian":     "MM",
-    "no_prior":          "NO",
+    "no_prior":          "WEAK",
 }
 PRIOR_COLOR = {
     "fabrication_scale": PALETTE["blue"],       # FAB
@@ -144,28 +144,33 @@ def panel_prior_shape(ax) -> None:
     ax.plot(idx, mm_sigma, color=PALETTE["orange"], lw=1.6, ls="--",
             label="MM", zorder=3)
     ax.plot(idx, no_sigma, color=PALETTE["vermilion"], lw=1.6, ls=":",
-            label="NO", zorder=3)
+            label="WEAK", zorder=3)
 
     # Vertical separator at the theta/phi boundary
     ax.axvline(N_THETA - 0.5, color=PALETTE["neutral_dark"], lw=0.8, ls="-",
                alpha=0.45, zorder=1)
 
-    # Block annotations sit just below the top of the plot frame
-    y_top = NO_SIGMA * 1.06
-    ax.text(N_THETA / 2 - 0.5, y_top * 0.92,
+    # Block annotations sit ABOVE the NO line at the top of the frame, with
+    # extra headroom so the text never collides with the dotted NO trace.
+    y_top = NO_SIGMA * 1.32
+    y_label = NO_SIGMA * 1.16  # comfortably above WEAK line, below frame top
+    ax.text(N_THETA / 2 - 0.5, y_label,
             r"$\theta$ block (splitting angles)",
-            ha="center", va="top", fontsize=7.5,
+            ha="center", va="center", fontsize=7.5,
             color=PALETTE["neutral_dark"])
-    ax.text(N_THETA + N_PHI / 2 - 0.5, y_top * 0.92,
+    ax.text(N_THETA + N_PHI / 2 - 0.5, y_label,
             r"$\varphi$ block (external phases)",
-            ha="center", va="top", fontsize=7.5,
+            ha="center", va="center", fontsize=7.5,
             color=PALETTE["neutral_dark"])
 
     ax.set_xlim(-0.5, N_PARAMS - 0.5)
     ax.set_ylim(0.0, y_top)
     ax.set_xlabel("parameter index")
     ax.set_ylabel(r"prior $\sigma$ (rad)")
-    ax.legend(loc="center left", bbox_to_anchor=(0.02, 0.55),
+    # Legend in the lower-left corner: well below FAB-phi line (1.81) and
+    # block labels above. Anchored low so it shares no vertical band with
+    # the block-name annotations.
+    ax.legend(loc="lower left", bbox_to_anchor=(0.02, 0.18),
               frameon=False, handlelength=2.2)
 
 
@@ -189,7 +194,7 @@ def panel_seed_scatter(ax, sigma: Dict[str, Dict[int, float]]) -> None:
                zorder=3)
     # NO cluster
     ax.scatter(x_no, y_no, s=22, color=PALETTE["vermilion"], alpha=0.85,
-               edgecolor="white", linewidth=0.4, label="NO (vs FAB)",
+               edgecolor="white", linewidth=0.4, label="WEAK (vs FAB)",
                zorder=3)
 
     # Identity line covers the union of both axes
@@ -244,7 +249,7 @@ def main() -> None:
     print(
         f"  prior constants: FAB sigma_theta={FAB_SIGMA_THETA}, "
         f"FAB sigma_phi={FAB_SIGMA_PHI:.4f}, "
-        f"MM sigma={MM_SIGMA:.4f}, NO sigma={NO_SIGMA:.4f}"
+        f"MM sigma={MM_SIGMA:.4f}, WEAK sigma={NO_SIGMA:.4f}"
     )
 
     fig = build_figure(records)

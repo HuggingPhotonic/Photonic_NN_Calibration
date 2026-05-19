@@ -72,7 +72,7 @@ def main():
     stats = aggregate_eps_scan()
     eps_vals = sorted(stats.keys())
 
-    fig, ax = plt.subplots(figsize=(5.4, 3.6))
+    fig, ax = plt.subplots(figsize=(5.8, 3.6))
 
     means = [stats[e]["mean"] for e in eps_vals]
     lo = [stats[e]["ci_lo"] for e in eps_vals]
@@ -91,21 +91,19 @@ def main():
 
     # Per-action faint dots — one legend entry per action
     action_marker = {1: "o", 5: "^", 15: "s"}
-    action_label  = {1: "wave", 5: "clap", 15: "step"}
+    action_label  = {1: "wave", 5: "punch", 15: "kick"}
     for act, marker in action_marker.items():
         xs = [e for e in eps_vals if act in stats[e]["per_action"]]
         ys = [stats[e]["per_action"][act] for e in xs]
         ax.scatter(
             xs, ys, marker=marker, s=24, alpha=0.55,
             color=PALETTE["neutral_mid"], zorder=2,
-            label=f"per-action ({action_label[act]})",
+            label=action_label[act],
         )
 
-    # PASS threshold — label far right, well above the line, no overlap
-    ax.axhline(0.30, color=PALETTE["neutral_mid"], ls="--", lw=1.0, zorder=1)
-    ax.text(
-        34, 0.31, r"$\mathrm{PASS}_{T1}=0.30$",
-        fontsize=8, color=PALETTE["neutral_mid"], ha="right", va="bottom",
+    ax.axhline(
+        0.30, color=PALETTE["neutral_mid"], ls="--", lw=1.0, zorder=1,
+        label=r"$\mathrm{PASS}_{T1}=0.30$",
     )
 
     # ε=20 callout — below CI lower bound, no curve crossing
@@ -131,13 +129,17 @@ def main():
     ax.set_ylim(0.20, 0.66)
     ax.set_xlabel(r"drift scale $\varepsilon$ (multiples of $\sigma_\mathrm{obs}$)")
     ax.set_ylabel(r"pooled $\mathrm{pred}_\mathrm{rec}$")
-    # Move legend out of the data area to the top of the axes.
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), fontsize=7,
-              frameon=False, handlelength=1.4, handletextpad=0.4, ncol=4,
-              columnspacing=1.2)
+    handles, labels = ax.get_legend_handles_labels()
+    order = [0, 4, 1, 2, 3]
+    fig.legend(
+        [handles[i] for i in order], [labels[i] for i in order],
+        loc="upper center", bbox_to_anchor=(0.5, 0.99), fontsize=7,
+        frameon=False, handlelength=1.25, handletextpad=0.35, ncol=5,
+        columnspacing=0.75,
+    )
     ax.grid(axis="y", alpha=0.25, lw=0.5)
 
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.88])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(str(OUT) + ".png", dpi=300, bbox_inches="tight")
     fig.savefig(str(OUT) + ".pdf", bbox_inches="tight")

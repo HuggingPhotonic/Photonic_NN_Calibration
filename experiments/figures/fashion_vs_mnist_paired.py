@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fashion-MNIST vs MNIST paired ablation — supplementary generality figure.
 
-Claim: the FAB-prior lift (FAB − NO_PRIOR, paired per seed) replicates when
+Claim: the FAB-prior lift (FAB − WEAK, paired per seed) replicates when
 we swap the classification task from MNIST to Fashion-MNIST, with all other
 axes (mesh, drift, probes, VI, RNG primes) held fixed.
 
@@ -106,7 +106,7 @@ def cell_stats(dataset: str, arch: str) -> dict:
 
 stats = {(d, a): cell_stats(d, a) for d in ("mnist", "fashion") for a in ("clem", "reck")}
 
-print("\n=== Fashion-MNIST vs MNIST  —  paired FAB − NO_PRIOR @ w=50 ===")
+print("\n=== Fashion-MNIST vs MNIST  —  paired FAB − WEAK @ w=50 ===")
 print(f"{'dataset':>10s}  {'arch':>5s}  {'n':>3s}  {'FAB mean':>10s}  {'NPR mean':>10s}  {'paired Δ':>10s}  {'±CI95':>8s}")
 for (d, a), s in stats.items():
     print(f"{d:>10s}  {a:>5s}  {s['n']:>3d}  "
@@ -115,7 +115,7 @@ for (d, a), s in stats.items():
 
 # ---- figure ------------------------------------------------------------
 fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.6))
-fig.suptitle("Generality test — FAB − NO_PRIOR paired lift transfers from MNIST to Fashion-MNIST",
+fig.suptitle("Generality test — FAB − WEAK paired lift transfers from MNIST to Fashion-MNIST",
              fontsize=12, y=0.99)
 
 colours = {"mnist": "#2a6fba", "fashion": "#c74a4a"}
@@ -137,7 +137,7 @@ for ax, arch in zip(axes, ("clem", "reck")):
     bars = ax.bar(xs, ys, 0.55, yerr=cis, capsize=6, color=cols,
                   edgecolor="k", linewidth=0.6, alpha=0.88)
     ax.axhline(0, color="k", lw=1)
-    ax.set_ylabel("acc_cal(FAB) − acc_cal(NO_PRIOR), paired")
+    ax.set_ylabel("acc_cal(FAB) − acc_cal(WEAK), paired")
     ax.set_title(f"{'Clements (composite, blockdiag + P500)' if arch == 'clem' else 'Reck (composite, meanfield + P500)'}")
     # Annotate values
     for x, m, c in zip(xs, ys, cis):

@@ -3,7 +3,7 @@
 
 Two panels (Clements / Reck). Each panel plots w=0..49 with:
   - FAB acc_cal           : mean ± 95% CI (paired across 12 seeds)
-  - NO_PRIOR acc_cal      : mean ± 95% CI
+  - WEAK acc_cal      : mean ± 95% CI
   - acc_uncal             : mean ± 95% CI (prior-independent, drifts freely)
   - oracle                : constant horizontal line (ideal ceiling)
 
@@ -71,7 +71,7 @@ for k, (cal, unc, oracle) in data.items():
     print(f"{k}  n_seeds={cal.shape[0]}  oracle={oracle:.3f}")
 
 fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.8), sharey=True)
-fig.suptitle("Fashion-MNIST §2.3 ablation — calibration holds, NO_PRIOR and uncal drift",
+fig.suptitle("Fashion-MNIST §2.3 ablation — calibration holds, WEAK and uncal drift",
              fontsize=12, y=0.99)
 
 COL_FAB = "#2a6fba"      # blue
@@ -103,8 +103,8 @@ for ax, arch in zip(axes, ("clem", "reck")):
     ax.plot(x, m_fab, color=COL_FAB, lw=2.0, label=f"FAB  (n={cal_fab.shape[0]})")
     ax.fill_between(x, m_fab - ci_fab, m_fab + ci_fab, color=COL_FAB, alpha=0.18, linewidth=0)
 
-    # NO_PRIOR cal
-    ax.plot(x, m_npr, color=COL_NPR, lw=2.0, label=f"NO_PRIOR  (n={cal_npr.shape[0]})")
+    # WEAK cal
+    ax.plot(x, m_npr, color=COL_NPR, lw=2.0, label=f"WEAK  (n={cal_npr.shape[0]})")
     ax.fill_between(x, m_npr - ci_npr, m_npr + ci_npr, color=COL_NPR, alpha=0.18, linewidth=0)
 
     # uncal (shared)
@@ -126,7 +126,7 @@ for ax, arch in zip(axes, ("clem", "reck")):
     final_unc = m_unc[-1]
     txt = (f"w=49:\n"
            f"  FAB      = {final_fab:.3f}\n"
-           f"  NO_PRIOR = {final_npr:.3f}\n"
+           f"  WEAK = {final_npr:.3f}\n"
            f"  uncal    = {final_unc:.3f}\n"
            f"  Δ (FAB−NPR paired) = "
            f"{(cal_fab[:, -1] - cal_npr[:cal_fab.shape[0], -1]).mean():+.3f}")

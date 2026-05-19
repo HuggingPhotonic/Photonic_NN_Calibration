@@ -1,17 +1,17 @@
-\begin{table}[!htbp]
+\begin{table}[htbp]
 \centering
-\caption{\textbf{Model-mismatch retention on the 16-mode Clements--Fashion-MNIST configuration with adaptive-probe selection (Section~\ref{subsec:architectures} headline setup).} Each row reports a mismatch axis added on top of the baseline pipeline. The FAB-versus-no-prior paired terminal-window accuracy gap $\Delta$ is measured at $w\!=\!49$ with $N\!=\!5$ paired drift seeds and an identical adaptive-probe pool (seed 1234). Significance is the one-sided Wilcoxon test (FAB $>$ no-prior). Retention is $\Delta_{\text{condition}} / \Delta_{\text{baseline}}$; values $\geq 50\%$ indicate the FAB advantage survives the axis. Axis definitions: \emph{drift student-$t_3$}, heavy-tailed noise in place of the baseline Gaussian; \emph{readout AR(1) $\tau\!=\!2$}, observation noise correlated across windows; \emph{quantize 8-bit}, 8-bit DAC quantization on every committed control increment; \emph{LUT bias $+2\sigma$}, systematic shift of the deployed device's factory state $z_\mathrm{ref}$ that the calibrator's prior does not see; \emph{combined worst-case}, all four axes activated simultaneously. The pattern --- robustness to algorithmic non-idealities (drift, readout, quantization) and sensitivity to fab-distribution mismatch (LUT bias) --- replicates on the MNIST sidecar configuration (Extended Data Table~\ref{tab:sprint2_mismatch_mnist}).}
+\caption[Model-mismatch retention (Fashion-MNIST).]{\textbf{Model-mismatch retention on the 16-mode Clements--Fashion-MNIST configuration with adaptive-probe selection (Section~\ref{subsec:architectures} headline setup).} Each row reports a mismatch axis added on top of the baseline pipeline. The FAB-versus-no-prior paired terminal-window accuracy gap $\Delta$ is measured at $w\!=\!49$ with $N\!=\!5$ paired drift seeds and an identical adaptive-probe pool (seed 1234). Significance is the one-sided Wilcoxon test (FAB $>$ no-prior). Retention is $\Delta_{\text{condition}} / \Delta_{\text{baseline}}$; values $\geq 50\%$ indicate the FAB advantage survives the axis. Axis definitions: \emph{drift student-$t_3$}, heavy-tailed noise in place of the baseline Gaussian; \emph{readout AR(1) $\tau\!=\!2$}, observation noise correlated across windows; \emph{quantize 8-bit}, 8-bit DAC quantization on every committed control increment; \emph{LUT bias $+2\sigma$}, systematic shift of the deployed device's factory state $z_\mathrm{ref}$ that the calibrator's prior does not see; \emph{combined worst-case}, all four axes activated simultaneously. The pattern --- robustness to algorithmic non-idealities (drift, readout, quantization) and sensitivity to fab-distribution mismatch (LUT bias) --- replicates on the MNIST sidecar configuration (Extended Data Table~\ref{tab:sprint2_mismatch_mnist}). At $N=5$ the one-sided Wilcoxon signed-rank test has a resolution floor near $p\approx0.022$; the identical $p$-values across the surviving axes therefore indicate each axis clears the floor test rather than a graded significance.}
 \label{tab:sprint2_mismatch_fashion}
-\begin{tabular}{lcccccc}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-Mismatch axis & $n$ & FAB acc & noprior acc & $\Delta$ & Wilcoxon $p$ & retention \\
+Mismatch axis & $n$ & FAB acc & no-prior acc & $\Delta$ & Wilcoxon $p$ & retention \\
 \midrule
-baseline & 5 & 0.623 & 0.186 & $+0.437\pm0.043$ & 0.022 & 100\% \\
-lut\_bias\_2sigma & 5 & 0.259 & 0.209 & $+0.050\pm0.034$ & 0.112 & 11\% \\
-drift\_studentT3 & 5 & 0.660 & 0.229 & $+0.431\pm0.031$ & 0.022 & 99\% \\
-quantize\_8bit & 5 & 0.559 & 0.223 & $+0.337\pm0.091$ & 0.022 & 77\% \\
-readout\_AR1\_tau2 & 5 & 0.634 & 0.261 & $+0.373\pm0.048$ & 0.022 & 85\% \\
-combined\_worstcase & 5 & 0.243 & 0.205 & $+0.038\pm0.032$ & 0.112 & 9\% \\
+Baseline & 5 & 0.623 & 0.186 & $+0.437\pm0.043$ & 0.022 & 100\% \\
+Drift student-$t_3$ & 5 & 0.660 & 0.229 & $+0.431\pm0.031$ & 0.022 & 99\% \\
+Readout AR(1) $\tau{=}2$ & 5 & 0.634 & 0.261 & $+0.373\pm0.048$ & 0.022 & 85\% \\
+Quantize 8-bit & 5 & 0.559 & 0.223 & $+0.337\pm0.091$ & 0.022 & 77\% \\
+\rowcolor{winshade}LUT bias $+2\sigma$ & 5 & 0.259 & 0.209 & $+0.050\pm0.034$ & 0.112 & \textbf{11\%} \\
+Combined worst-case & 5 & 0.243 & 0.205 & $+0.038\pm0.032$ & 0.112 & \textbf{9\%} \\
 \bottomrule
 \end{tabular}
 \end{table}

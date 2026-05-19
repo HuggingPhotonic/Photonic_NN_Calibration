@@ -1,17 +1,17 @@
-\begin{table}[!htbp]
+\begin{table}[htbp]
 \centering
-\caption{\textbf{Model-mismatch retention on the 16-mode Clements--MNIST configuration --- cross-dataset replication of Extended Data Table~\ref{tab:sprint2_mismatch_fashion}.} The FAB-versus-no-prior paired terminal-window accuracy gap $\Delta$ is measured at $w\!=\!49$ with $N\!=\!5$ paired seeds; one LUT-bias seed remained incomplete at data freeze, so $n\!=\!4$ on that row. Axis definitions follow Extended Data Table~\ref{tab:sprint2_mismatch_fashion}. The retention pattern matches Fashion. The drift, readout-noise and 8-bit DAC quantization axes preserve $\geq 92\%$ of the FAB advantage. The LUT-bias axis collapses retention to $14\%$, reproducing the Fashion sensitivity to fabrication-distribution mismatch.}
+\caption[Model-mismatch retention (MNIST).]{\textbf{Model-mismatch retention on the 16-mode Clements--MNIST configuration --- cross-dataset replication of Extended Data Table~\ref{tab:sprint2_mismatch_fashion}.} The FAB-versus-no-prior paired terminal-window accuracy gap $\Delta$ is measured at $w\!=\!49$ with $N\!=\!5$ paired seeds. Axis definitions follow Extended Data Table~\ref{tab:sprint2_mismatch_fashion}. The retention pattern matches Fashion. The drift, readout-noise and 8-bit DAC quantization axes preserve $\geq 92\%$ of the FAB advantage. The LUT-bias axis collapses retention to $13\%$, reproducing the Fashion sensitivity to fabrication-distribution mismatch. The same $N=5$ Wilcoxon resolution-floor caveat as Extended Data Table~\ref{tab:sprint2_mismatch_fashion} applies; all rows clear the $p=0.022$ floor.}
 \label{tab:sprint2_mismatch_mnist}
-\begin{tabular}{lcccccc}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-Mismatch axis & $n$ & FAB acc & noprior acc & $\Delta$ & Wilcoxon $p$ & retention \\
+Mismatch axis & $n$ & FAB acc & no-prior acc & $\Delta$ & Wilcoxon $p$ & retention \\
 \midrule
-baseline & 5 & 0.712 & 0.215 & $+0.496\pm0.028$ & 0.022 & 100\% \\
-lut\_bias\_2sigma & 4 & 0.230 & 0.160 & $+0.070\pm0.018$ & 0.034 & 14\% \\
-drift\_studentT3 & 5 & 0.641 & 0.145 & $+0.496\pm0.080$ & 0.022 & 100\% \\
-quantize\_8bit & 5 & 0.651 & 0.194 & $+0.458\pm0.066$ & 0.022 & 92\% \\
-readout\_AR1\_tau2 & 5 & 0.619 & 0.161 & $+0.458\pm0.078$ & 0.022 & 92\% \\
-combined\_worstcase & 5 & 0.176 & 0.134 & $+0.042\pm0.011$ & 0.022 & 8\% \\
+Baseline & 5 & 0.712 & 0.215 & $+0.496\pm0.028$ & 0.022 & 100\% \\
+Drift student-$t_3$ & 5 & 0.641 & 0.145 & $+0.496\pm0.080$ & 0.022 & 100\% \\
+Readout AR(1) $\tau{=}2$ & 5 & 0.619 & 0.161 & $+0.458\pm0.078$ & 0.022 & 92\% \\
+Quantize 8-bit & 5 & 0.651 & 0.194 & $+0.458\pm0.066$ & 0.022 & 92\% \\
+\rowcolor{winshade}LUT bias $+2\sigma$ & 5 & 0.228 & 0.161 & $+0.067\pm0.014$ & 0.022 & \textbf{13\%} \\
+Combined worst-case & 5 & 0.176 & 0.134 & $+0.042\pm0.011$ & 0.022 & 8\% \\
 \bottomrule
 \end{tabular}
 \end{table}

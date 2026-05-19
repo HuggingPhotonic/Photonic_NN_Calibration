@@ -1,14 +1,14 @@
 \begin{table}[t]
 \centering
-\caption{Number of gradient updates used by the variational optimizer before it reached the stopping criterion, restricted to cells that converged. The physics-informed prior (shaded row) requires fewer updates than either control, which rules out the alternative explanation that its narrower posterior arises from additional optimization work. Effect sizes and $p$-values come from a paired Wilcoxon signed-rank test~\cite{wilcoxon1945individual} on per-seed mean step counts in the frozen, high signal-to-noise cell; $d$ is Cohen's $d$. Q1 and Q3 are the first and third quartiles of the step-count distribution within each row. Abbreviations: FAB, fabrication-scale (physics-informed) prior; SNR, signal-to-noise ratio.}
+\caption[Optimiser step counts by prior.]{\raggedright\sloppy Number of gradient updates used by the variational optimizer before it reached the stopping criterion, restricted to cells that converged. The physics-informed prior (shaded row) requires fewer updates than either control, which rules out the alternative explanation that its narrower posterior arises from additional optimization work. Effect sizes and $p$-values come from a paired Wilcoxon signed-rank test \cite{wilcoxon1945individual} on per-seed mean step counts (frozen, high-SNR cell); $d$ is Cohen's $d$; Q1, Q3 are step-count quartiles per row. Prior labels follow Methods §\ref{subsec:identifiability}.}
 \label{tab:c4-steps}
-\begin{tabular}{@{}lrrrrc@{}}
+\setlength{\tabcolsep}{3pt}{\footnotesize\begin{tabular}{@{}lrrrrc@{}}
 \toprule
 Prior & $n$ cells & mean & median & [Q1, Q3] & vs.\ FAB ($d$, $p$) \\
 \midrule
-\rowcolor{winshade}Physics (FAB) & 3666 & $\mathbf{1114}$ & $\mathbf{1200}$ & $\mathbf{[850, 1250]}$ & --- \\
-Moment-matched (MM) & 3615 & 1324 & 1400 & [700, 1650] & $-2.16$, $p < 10^{-9}$ \\
-Weakly informative (NO) & 2328 & 2399 & 2400 & [2150, 2600] & $-6.43$, $p < 10^{-9}$ \\
+\rowcolor{winshade}Physics (FAB) & 3594 & $\mathbf{1114}$ & $\mathbf{1200}$ & $\mathbf{[850, 1250]}$ & --- \\
+Moment-matched (MM) & 3543 & 1324 & 1400 & [700, 1650] & $-2.12$, $p < 10^{-9}$ \\
+Weakly informative (WEAK) & 2279 & 2399 & 2400 & [2150, 2600] & $-5.58$, $p < 10^{-9}$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}

@@ -1,14 +1,14 @@
-\begin{table}[!htbp]
+\begin{table}[htbp]
 \centering
-\caption{\textbf{EKF probe-budget sweep on the 16-mode Clements Fashion-MNIST configuration.}
+\caption[EKF probe-budget sweep (Clements Fashion-MNIST).]{\textbf{EKF probe-budget sweep on the 16-mode Clements Fashion-MNIST configuration.}
 Single-step closed-form EKF on the 16-mode Clements Fashion-MNIST configuration, FAB
-prior versus no-prior (4$\times$ FAB RMS) update, both with the same FAB-derived
+prior versus WEAK (4$\times$ FAB RMS) update, both with the same FAB-derived
 adaptive-probe pool. Drift trajectory, observation noise and control law match the
 main FAB+VI run; only the inference engine and prior scale change. Terminal-window
 ($w\!=\!49$) classification accuracy and recovery ratio
 $r\!=\!(\mathrm{cal}\!-\!\mathrm{drifted})/(\mathrm{ref}\!-\!\mathrm{drifted})$ across
-$n\!=\!5$ paired drift seeds. The FAB-versus-no-prior posterior means are bit-identical at
-every $K$ (per-seed $\|\mu_\mathrm{FAB}-\mathrm{\mu_{no}}\|_\infty\!=\!0$): for the
+$n\!=\!5$ paired drift seeds. The FAB-versus-WEAK posterior means are bit-identical at
+every $K$ (per-seed $\|\mu_\mathrm{FAB}-\mu_\mathrm{no}\|_\infty\!=\!0$): for the
 closed-form Kalman gain on this forward map, the prior's integration role is operationally
 interchangeable at all measured probe budgets, generalizing beyond the $K\!=\!46$
 saturation finding. The mechanism is structural: when $\sigma_\mathrm{prior}\!\gg\!\sigma_\mathrm{obs}$
@@ -19,14 +19,14 @@ load-bearing (main text \S4.2). EKF accuracy itself drops sharply at small
 $K$ ($r\!=\!0.39$ at $K\!=\!5$ vs $r\!=\!0.86$ at $K\!=\!46$), consistent with the
 under-determined inverse problem.}
 \label{tab:ekf_kbudget_sweep}
-\begin{tabular}{r|c c|c c|c}
+\begin{tabular}{@{}r|c c|c c|c@{}}
 \toprule
-$K$ & FAB+EKF acc & no-prior+EKF acc & FAB+EKF $r$ & no-prior+EKF $r$ & $\Delta_\mathrm{acc}$ \\
+$K$ & FAB+EKF acc & WEAK+EKF acc & FAB+EKF $r$ & WEAK+EKF $r$ & $\Delta_\mathrm{acc}$ \\
 \midrule
-5  & $47.2\!\pm\!3.2\%$ & $47.2\!\pm\!3.2\%$ & $+0.39\!\pm\!0.10$ & $+0.39\!\pm\!0.10$ & $0.0$ pp \\
-10 & $48.2\!\pm\!7.1\%$ & $48.2\!\pm\!7.1\%$ & $+0.37\!\pm\!0.24$ & $+0.37\!\pm\!0.24$ & $0.0$ pp \\
-20 & $58.2\!\pm\!3.7\%$ & $58.2\!\pm\!3.7\%$ & $+0.64\!\pm\!0.13$ & $+0.64\!\pm\!0.13$ & $0.0$ pp \\
-46 & $65.5\!\pm\!2.2\%$ & $65.5\!\pm\!2.2\%$ & $+0.86\!\pm\!0.05$ & $+0.86\!\pm\!0.05$ & $0.0$ pp \\
+5  & $47.2\!\pm\!3.2\%$ & $47.2\!\pm\!3.2\%$ & $+0.39\!\pm\!0.10$ & $+0.39\!\pm\!0.10$ & $\mathbf{0.0}$ pp \\
+10 & $48.2\!\pm\!7.1\%$ & $48.2\!\pm\!7.1\%$ & $+0.37\!\pm\!0.24$ & $+0.37\!\pm\!0.24$ & $\mathbf{0.0}$ pp \\
+20 & $58.2\!\pm\!3.7\%$ & $58.2\!\pm\!3.7\%$ & $+0.64\!\pm\!0.13$ & $+0.64\!\pm\!0.13$ & $\mathbf{0.0}$ pp \\
+46 & $65.5\!\pm\!2.2\%$ & $65.5\!\pm\!2.2\%$ & $+0.86\!\pm\!0.05$ & $+0.86\!\pm\!0.05$ & $\mathbf{0.0}$ pp \\
 \bottomrule
 \end{tabular}
 \end{table}

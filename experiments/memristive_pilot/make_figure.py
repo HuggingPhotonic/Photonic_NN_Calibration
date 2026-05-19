@@ -32,7 +32,7 @@ COLOR = {
     "DRIFTED": ROLE_COLORS["drifted"],    # neutral grey
     "FAB":     ROLE_COLORS["FAB"],        # Wong blue
     "WEAK":    ROLE_COLORS["MM"],         # Wong orange
-    "NO_PRI":  ROLE_COLORS["NO"],         # Wong vermilion
+    "NO_PRI":  ROLE_COLORS["WEAK"],       # Wong vermilion
 }
 LSTYLE = {
     "ORACLE":  "--",

@@ -53,7 +53,7 @@ apply_paper_style(font_size=9)
 
 # ── Paths ────────────────────────────────────────────────────────────────
 REPO_ROOT = HERE.parent.parent
-DATA_DIR = REPO_ROOT / "outputs" / "clements_c4_n60"
+DATA_DIR = REPO_ROOT / "outputs" / "clements_c4_n60_50seed"
 OUT_BASE = REPO_ROOT / "z_paper_writing" / "figures" / "fig_c4_s22_identifiability"
 
 # ── Schema constants ─────────────────────────────────────────────────────
@@ -61,7 +61,7 @@ PRIORS: Tuple[str, str, str] = ("fabrication_scale", "weak_gaussian", "no_prior"
 PRIOR_LABEL = {
     "fabrication_scale": "Physics\n(FAB)",
     "weak_gaussian":     "Moment-\nmatched",
-    "no_prior":          "Uninform.\n(NO)",
+    "no_prior":          "WEAK",
 }
 PRIOR_COLOR = {
     "fabrication_scale": PALETTE["blue"],       # FAB
@@ -132,7 +132,7 @@ def convergence_grid(records: List[dict]) -> Tuple[np.ndarray, List[str]]:
         for j, (t, s) in enumerate(columns):
             arr = bucket.get((prior, t, s))
             grid[i, j] = float(np.mean(arr)) if arr else float("nan")
-    col_labels = [f"{TRANSITION_LABEL[t]}\n{SNR_LABEL[s]}" for (t, s) in columns]
+    col_labels = [SNR_LABEL[s] for (_t, s) in columns]
     return grid, col_labels
 
 
@@ -189,7 +189,7 @@ def convergence_panel(ax, grid: np.ndarray, col_labels: List[str]) -> None:
     The 0.9 admissibility threshold is marked as a horizontal dash on the
     colour bar.
     """
-    cmap = plt.get_cmap("RdYlGn")
+    cmap = plt.get_cmap("cividis")
     norm = mcolors.Normalize(vmin=0.0, vmax=1.0)
     im = ax.imshow(grid, cmap=cmap, norm=norm, aspect="auto")
 
@@ -200,16 +200,19 @@ def convergence_panel(ax, grid: np.ndarray, col_labels: List[str]) -> None:
             v = grid[i, j]
             if not np.isfinite(v):
                 continue
-            # Dark text on light cells, white text on red (low) cells.
-            txt_color = "white" if v < 0.35 else PALETTE["neutral_dark"]
+            # Dark text on light cells, white text on dark low-fraction cells.
+            txt_color = "white" if v < 0.55 else PALETTE["neutral_dark"]
             ax.text(j, i, f"{v:.2f}", ha="center", va="center",
                     fontsize=8, color=txt_color)
 
     ax.set_xticks(np.arange(grid.shape[1]))
-    ax.set_xticklabels(col_labels, fontsize=7.5)
+    ax.set_xticklabels(col_labels, fontsize=7.0)
+    for x, label in zip((0.5, 2.5, 4.5), ("Frozen", "Post. relay", "Phys. relay")):
+        ax.text(x, -0.18, label, transform=ax.get_xaxis_transform(),
+                ha="center", va="top", fontsize=7.0, clip_on=False)
     ax.set_yticks(np.arange(grid.shape[0]))
     ax.set_yticklabels(
-        ["Physics (FAB)", "Moment-\nmatched", "Uninform. (NO)"],
+        ["Physics (FAB)", "Moment-\nmatched", "WEAK"],
         fontsize=8,
     )
     ax.tick_params(axis="both", which="both", length=0)

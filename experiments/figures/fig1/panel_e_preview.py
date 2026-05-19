@@ -62,7 +62,7 @@ def _draw_preview(ax: plt.Axes, summary: list[dict]) -> None:
     # unstructured-baseline value without redrawing a full bar.
     ax.scatter(no_x, y, marker="D", color=P["no"], s=22,
                edgecolors="white", linewidths=0.5, zorder=4,
-               label="NO (weakly informative)")
+               label="WEAK (weakly informative)")
 
     # Mid-bar value annotations (placed AT the right end of each bar's
     # error bar, never inside).

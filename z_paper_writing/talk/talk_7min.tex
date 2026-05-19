@@ -1,0 +1,350 @@
+% !TEX program = xelatex
+% 7-minute lightning version of the talk.
+% Build:  xelatex -interaction=nonstopmode talk_7min.tex
+%
+% Strategy: 9 slides at ~45 sec each = ~7 min.
+% No technical details. Three beats: (i) the problem matters,
+% (ii) we solved it, (iii) the solution generalises.
+
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage{fontspec}
+\setmainfont{Helvetica Neue}[Scale=MatchLowercase, Ligatures=TeX]
+\setsansfont{Helvetica Neue}[Scale=MatchLowercase, Ligatures=TeX]
+\setmonofont{Menlo}[Scale=MatchLowercase]
+\usepackage{amsmath, amssymb}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{array}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, fit, backgrounds, calc}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+% Wong / Okabe-Ito palette
+\definecolor{FABblue}{HTML}{0072B2}
+\definecolor{FABblueDark}{HTML}{004D7A}
+\definecolor{MMorange}{HTML}{E69F00}
+\definecolor{NOred}{HTML}{D55E00}
+\definecolor{neutralgrey}{HTML}{6F6F6F}
+\definecolor{neutrallight}{HTML}{B0B0B0}
+\definecolor{accentgreen}{HTML}{009E73}
+\definecolor{slidebg}{HTML}{FFFFFF}
+\definecolor{ink}{HTML}{2A2A2A}
+
+\setbeamercolor{structure}{fg=FABblue}
+\setbeamercolor{normal text}{fg=ink, bg=slidebg}
+\setbeamercolor{alerted text}{fg=NOred}
+\setbeamercolor{example text}{fg=accentgreen}
+\setbeamercolor{title}{fg=FABblueDark}
+\setbeamercolor{author}{fg=ink}
+\setbeamercolor{institute}{fg=neutralgrey}
+\setbeamercolor{date}{fg=neutralgrey}
+\setbeamercolor{frametitle}{fg=FABblueDark, bg=slidebg}
+\setbeamercolor{itemize item}{fg=FABblue}
+\setbeamercolor{enumerate item}{fg=FABblue}
+\setbeamercolor{block title}{fg=FABblueDark, bg=FABblue!8}
+\setbeamercolor{block body}{fg=ink, bg=FABblue!4}
+
+\setbeamerfont{title}{size=\Large, series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize, series=\mdseries, shape=\itshape}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\footnotesize, series=\mdseries, shape=\itshape}
+\setbeamerfont{footline}{size=\tiny}
+
+\setbeamertemplate{itemize item}{\small$\bullet$}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth, leftskip=0.7cm, rightskip=0.7cm, sep=0pt]{frametitle}%
+    \vspace{0.45cm}%
+    {\usebeamerfont{frametitle}\insertframetitle\par}%
+    \ifx\insertframesubtitle\@empty\else
+      {\usebeamerfont{framesubtitle}\color{neutralgrey}\insertframesubtitle\par}%
+    \fi
+    \vspace{0.18cm}%
+    {\color{FABblue}\rule{\dimexpr\paperwidth-1.4cm\relax}{0.6pt}}\par
+    \vspace{0.05cm}%
+  \end{beamercolorbox}%
+}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=0.55\paperwidth, ht=2.4ex, dp=1.0ex, leftskip=0.7cm]{footline}%
+      \usebeamerfont{footline}\color{neutralgrey}%
+      \ifnum\insertframenumber=1\else Physics-informed Bayesian Calibration of PNNs\fi%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.45\paperwidth, ht=2.4ex, dp=1.0ex, rightskip=0.7cm]{footline}%
+      \usebeamerfont{footline}\color{neutralgrey}\hfill\insertframenumber\,/\,\inserttotalframenumber%
+    \end{beamercolorbox}%
+  }%
+  \vspace{2pt}%
+}
+
+\setbeamertemplate{blocks}[default]
+
+\setlength{\leftmargini}{1.2em}
+
+\newcommand{\hl}[1]{\textcolor{FABblue}{\textbf{#1}}}
+\newcommand{\warn}[1]{\textcolor{NOred}{\textbf{#1}}}
+\newcommand{\good}[1]{\textcolor{accentgreen}{\textbf{#1}}}
+\newcommand{\unit}[1]{{\footnotesize\itshape\textcolor{neutralgrey}{#1}}}
+\renewcommand{\note}[1]{{\footnotesize\textcolor{neutralgrey}{#1}}}
+\newenvironment{tight}{\begin{itemize}\setlength{\itemsep}{0.30em}\setlength{\parskip}{0pt}}{\end{itemize}}
+
+\newcommand{\bigclaim}[1]{%
+  \vfill
+  \begin{center}
+  \parbox{0.85\paperwidth}{\centering\Large #1}
+  \end{center}
+  \vfill
+}
+
+\title[Physics-informed Bayesian Calibration of PNNs]
+      {Physics-informed Bayesian Calibration\\ of Photonic Neural Networks}
+\author{Fan Feng \\ \footnotesize J. E. Prilepsky \,$\cdot$\, P. Freire \,$\cdot$\, S. K. Turitsyn}
+\institute{Aston Institute of Photonic Technologies}
+\date{\today}
+
+\begin{document}
+
+% =================================================================
+% SLIDE 1 — Title (~15 sec)
+% =================================================================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain,noframenumbering]
+\vspace*{0.5cm}
+\begin{center}
+{\color{neutralgrey}\footnotesize\sffamily NATURE COMPUTATIONAL SCIENCE \,$\cdot$\, SUBMISSION DRAFT}
+\par\bigskip
+{\color{neutrallight}\rule{0.40\paperwidth}{0.4pt}}
+\par\medskip
+{\usebeamerfont{title}\usebeamercolor[fg]{title}%
+\textbf{Physics-informed Bayesian Calibration}\\[2pt]
+\textbf{of Photonic Neural Networks}}
+\par\bigskip
+{\color{neutrallight}\rule{0.18\paperwidth}{0.4pt}}
+\par\bigskip
+{\normalsize\textbf{Fan Feng}\par
+\footnotesize\color{neutralgrey}J. E. Prilepsky\,$\cdot$\,P. Freire\,$\cdot$\,S. K. Turitsyn}
+\par\medskip
+{\footnotesize\color{neutralgrey}Aston Institute of Photonic Technologies, Aston University}
+\par\bigskip
+{\footnotesize\color{neutrallight}\today}
+\end{center}
+\end{frame}
+}
+
+% =================================================================
+% SLIDE 2 — The macro stake (~45 sec)
+% =================================================================
+\begin{frame}{The energy wall in front of AI}
+\framesubtitle{Why we need a new substrate}
+\bigclaim{%
+\textbf{AI compute demand grows $\sim 10\times$ per year.}\\[6pt]
+\color{neutralgrey}
+On electronic hardware, the bottleneck is no longer arithmetic ---\\
+it is moving data between memory and compute.}
+\end{frame}
+
+% =================================================================
+% SLIDE 3 — Photonic alternative + the catch (~50 sec)
+% =================================================================
+\begin{frame}{Optics works --- but trained models drift on it}
+\framesubtitle{Photonic AI: promise vs.\ deployment reliability}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\textbf{Optics performs $W\mathbf{x}$ for free}
+\begin{tight}
+\item Interference does the linear layer in the analog domain at line rate
+\item Reported \good{$\sim 100\times$ speed-up}, \good{$10$--$100\times$ energy reduction}
+\item Coherent meshes, microring banks, photonic tensor cores all working today
+\end{tight}
+
+\smallskip
+\textbf{The catch}
+\begin{tight}
+\item A trained photonic network is \warn{not a saved file}
+\item It is a \warn{physical operating point} (angles, phases, resonances)
+\item That state \warn{drifts continuously} after deployment
+\end{tight}
+
+\column{0.45\textwidth}
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+\node[draw=neutrallight, line width=0.4pt, rounded corners=2pt, fill=neutralgrey!12,
+      minimum width=4.2cm, minimum height=0.9cm, align=center] (g)
+      {\textbf{Electronic accelerator}};
+\node[below=0.6mm of g, font=\scriptsize, neutralgrey]
+      {ALU\,$\leftrightarrow$\,memory shuffling};
+\node[draw=FABblue, line width=0.5pt, rounded corners=2pt, fill=FABblue!15,
+      below=18mm of g, minimum width=4.2cm, minimum height=0.9cm, align=center] (p)
+      {\textbf{Photonic accelerator}};
+\node[below=0.6mm of p, font=\scriptsize, neutralgrey]
+      {$W\mathbf{x}$ as one interference event};
+\draw[->, >=Latex, line width=0.6pt, FABblue]
+     (g) -- node[right=1mm, font=\scriptsize, FABblue]{physical substitution} (p);
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 4 — The performance cliff (~45 sec)
+% =================================================================
+\begin{frame}{The cliff between lab and field}
+\framesubtitle{Same model, before and after deployment}
+\centering
+\begin{columns}[c,onlytextwidth]
+\column{0.40\textwidth}
+\textbf{Lab demonstration}\\[2pt]
+\hspace*{1em}{\Large\good{$\approx 98\%$}} accuracy
+
+\bigskip
+\textbf{After 50 windows of drift}\\[2pt]
+\hspace*{1em}{\Large\warn{$\approx 30\%$}} accuracy
+
+\bigskip
+\note{Same chip, same model, same task — minutes apart. The cliff appears across every architecture and every task family we tested.}
+
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth, height=0.68\textheight, keepaspectratio]{../figures/fig1/FIG2.pdf}
+
+\note{\scriptsize Classification, reconstruction, motion generation — same cliff.}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 5 — What this work delivers (~60 sec)
+% =================================================================
+\begin{frame}{Our contribution: a portable software framework}
+\framesubtitle{Hardware reliability $\to$ portable software inverse problem}
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=6mm,
+  every node/.style={rounded corners=2pt, draw=neutrallight, line width=0.4pt,
+                     align=center, minimum height=0.85cm, font=\footnotesize}]
+\node[fill=neutralgrey!12, minimum width=4cm] (a1) {Per-platform self-calibration\\ hardware circuits};
+\node[right=8mm of a1, fill=NOred!10, minimum width=4cm] (a2) {Software output-residual\\ correctors};
+\node[below=6mm of $(a1)!.5!(a2)$, fill=FABblue!15, minimum width=8.5cm,
+      draw=FABblue, line width=0.5pt] (b)
+     {\textbf{One Bayesian framework}\\[1pt]
+      \scriptsize physics-informed prior + sequential inference + control};
+\draw[->, >=Latex, neutralgrey] (a1) -- (b);
+\draw[->, >=Latex, neutralgrey] (a2) -- (b);
+\node[below=6mm of b, fill=accentgreen!12, minimum width=10cm,
+      draw=accentgreen, line width=0.5pt] (c)
+     {\good{Validated on 4 photonic architectures + a memristive PCM substrate}};
+\draw[->, >=Latex, neutralgrey] (b) -- (c);
+\end{tikzpicture}
+
+\vspace{0.6em}
+\textbf{In one sentence}: We \hl{infer the deployed device state} from sparse probes, using a prior built from \hl{fabrication tolerances pushed through device physics} --- the prior covers what the data alone cannot.
+
+\smallskip
+\note{Hardware-specific patches replaced by one portable software loop.}
+\end{frame}
+
+% =================================================================
+% SLIDE 6 — Headline result: cross-architecture recovery (~75 sec)
+% =================================================================
+\begin{frame}{Validated across every photonic architecture tested}
+\framesubtitle{Cross-architecture deployment recovery on Fashion-MNIST}
+\begin{columns}[T,onlytextwidth]
+\column{0.42\textwidth}
+\textbf{16 configurations}\\
+\scriptsize 4 architectures $\times$ 2 datasets $\times$ 2 tasks; 50 windows each.
+
+\medskip
+\textbf{FAB recovery ratio}\\
+\scriptsize $r = (\mathrm{cal} - \mathrm{drifted}) / (\mathrm{ref} - \mathrm{drifted})$; $r{=}1$ is full recovery.
+\begin{tight}
+\item Clements class.: \good{$r = 0.92$}
+\item Reck class.: \good{$r = 0.97$}
+\item Clements recon.: \good{$r = 0.95$}
+\item MRR / PIN: $r$ = 0.44--0.94
+\end{tight}
+
+\smallskip
+\textbf{Bonferroni-significant on 9/9 nontrivial-gap cells.}
+
+\column{0.58\textwidth}
+\centering
+\includegraphics[width=0.94\linewidth, height=0.70\textheight, keepaspectratio]{../figures/section23_unified_recovery_fashion.png}
+
+\note{\scriptsize Black dashed: lab reference; grey: uncalibrated drift; blue: our framework.}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 7 — Beyond photonics: generalisation (~50 sec)
+% =================================================================
+\begin{frame}{The method is \emph{not} photonics-specific}
+\framesubtitle{Same recipe on a memristive PCM crossbar}
+\begin{columns}[T,onlytextwidth]
+\column{0.45\textwidth}
+\textbf{Different substrate, different physics}
+\begin{tight}
+\item IBM PCM crossbar (a memristive accelerator, not photonic)
+\item Same Bayesian loop, only the forward map and prior numerics change
+\end{tight}
+
+\bigskip
+\textbf{Findings}
+\begin{tight}
+\item FAB \good{89.3\,\%} vs.\ uncalibrated 86.6\,\% vs.\ digital reference 92.7\,\%
+\item Recovers \good{44\,\%} of the deployment gap
+\end{tight}
+
+\smallskip
+\note{$\to$ The principle is information-theoretic, not photonics-specific. Any analog substrate with characterisable fabrication tolerances fits.}
+
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth]{../figures/memristive_demo.png}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 8 — Why this matters at field scale (~45 sec)
+% =================================================================
+\begin{frame}{Why this matters}
+\framesubtitle{One sentence about the bigger picture}
+\bigclaim{%
+We move \warn{deployment reliability} \\
+from a \warn{per-chip engineering problem} \\
+to a \good{tractable, portable software inverse problem}.}
+\note{\centering A class of hardware-specific problems is replaced by one principle. \\
+Different hardware $\to$ different forward map and prior numerics, same loop.}
+\end{frame}
+
+% =================================================================
+% SLIDE 9 — Take-home + Thanks (~30 sec)
+% =================================================================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain,noframenumbering]
+\vfill
+\begin{center}
+{\color{neutralgrey}\footnotesize\sffamily TAKE-HOME}\par\bigskip
+{\color{neutrallight}\rule{0.40\paperwidth}{0.4pt}}\par\bigskip
+
+{\large
+\textbf{Photonic AI has a deployment-reliability problem.}\par\medskip
+\textbf{We solve it once with a physics-informed Bayesian prior;}\par\medskip
+\textbf{the same loop runs on a memristive substrate.}}
+
+\par\bigskip
+{\color{neutrallight}\rule{0.18\paperwidth}{0.4pt}}\par\bigskip
+{\Huge\bfseries\color{FABblueDark}Thank you}\par\medskip
+{\large\color{neutralgrey}\itshape Questions?}
+\end{center}
+\vfill
+\end{frame}
+}
+
+\end{document}

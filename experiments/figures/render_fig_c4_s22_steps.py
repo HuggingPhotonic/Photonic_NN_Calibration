@@ -47,7 +47,7 @@ apply_paper_style(font_size=9)
 
 # ── Paths ────────────────────────────────────────────────────────────────
 REPO_ROOT = HERE.parent.parent
-DATA_DIR = REPO_ROOT / "outputs" / "clements_c4_n60"
+DATA_DIR = REPO_ROOT / "outputs" / "clements_c4_n60_50seed"
 OUT_BASE = REPO_ROOT / "z_paper_writing" / "figures" / "fig_c4_s22_steps"
 
 # ── Schema constants ─────────────────────────────────────────────────────
@@ -55,7 +55,7 @@ PRIORS: Tuple[str, str, str] = ("fabrication_scale", "weak_gaussian", "no_prior"
 PRIOR_LABEL = {
     "fabrication_scale": "FAB",
     "weak_gaussian":     "MM",
-    "no_prior":          "NO",
+    "no_prior":          "WEAK",
 }
 PRIOR_COLOR = {
     "fabrication_scale": PALETTE["blue"],       # FAB

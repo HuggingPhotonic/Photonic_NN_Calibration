@@ -45,7 +45,7 @@ def color_for(role: str) -> str:
     """Map legacy role names to the unified ROLE_COLORS / PALETTE entries."""
     mapping = {
         "fab":         ROLE_COLORS["FAB"],
-        "no":          ROLE_COLORS["NO"],
+        "no":          ROLE_COLORS["WEAK"],
         "threshold":   PALETTE["neutral_mid"],
         "neutral_mid": PALETTE["neutral_mid"],
     }

@@ -1,6 +1,7 @@
 {\small
-\begin{longtable}{@{}l p{0.66\linewidth} l@{}}
-\caption{Unified notation used throughout the main paper and these Supplementary Notes. Symbols are grouped by role; each appears exactly once to enforce one-to-one symbol/concept correspondence. Unless stated otherwise, vector quantities are real-valued and matrices are real with the indicated shape. Where a Greek letter has a Roman counterpart used as an index, both forms appear in the table.}\label{tab:supp-glossary}\\
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}l p{0.58\linewidth} l@{}}
+\caption[Unified notation glossary.]{Unified notation used throughout the main paper and these Supplementary Notes. Symbols are grouped by role; each appears exactly once to enforce one-to-one symbol/concept correspondence. Unless stated otherwise, vector quantities are real-valued and matrices are real with the indicated shape. Where a Greek letter has a Roman counterpart used as an index, both forms appear in the table.}\label{tab:supp-glossary}\\
 \toprule
 Symbol & Meaning & First defined \\
 \midrule
@@ -46,7 +47,7 @@ $U$ & Mesh transfer unitary, $U \in \mathbb{C}^{N\times N}$ (used in $\mathrm{fi
 \midrule
 \multicolumn{3}{l}{\emph{Drift kernel and prior}} \\
 $\xi_w$ & Per-window drift increment, $\xi_w \sim \mathcal{N}(0, \Sigma_\mathrm{drift})$ & §\ref{subsec:problem-formulation} \\
-$\Sigma_\mathrm{drift}$ & Drift covariance set by published silicon-photonic measurements & §\ref{subsec:problem-formulation} \\
+$\Sigma_\mathrm{drift}$ & Drift covariance set by phase-drift measurements on deployed silicon-photonic chips & §\ref{subsec:problem-formulation} \\
 $\sigma_{\theta,\mathrm{step}}$ & Per-window drift step on the splitting-angle block & §\ref{subsec:stability} \\
 $\sigma_{\varphi,\mathrm{step}}$ & Per-window drift step on the external-phase block & §\ref{subsec:stability} \\
 $\rho_\mathrm{MZI}, \rho_\mathrm{NL}$ & AR(1) decay coefficients on splitting and nonlinear blocks & §\ref{subsec:section25-protocol} \\
