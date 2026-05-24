@@ -1,11 +1,11 @@
-\section{Prior structure, convergence and optimiser budget}\label{secA1}
+\section{Prior structure, convergence and optimizer budget}\label{secA1}
 
-This appendix provides four supporting analyses that underpin the identifiability claim in Section~\ref{subsec:identifiability}. First, the derivation of the physics-informed prior from device-level electromagnetic simulations and lithographic tolerances (Fig.~\ref{fig:c4-prior-deriv}). Second, the per-parameter prior structure and its seed-by-seed effect on posterior width (Fig.~\ref{fig:c4-intuition}). Third, the per-configuration convergence fraction against the planned threshold (Table~\ref{tab:c4-gate}). Fourth, the optimiser step counts that rule out an ``extra iteration work'' alternative explanation (Table~\ref{tab:c4-steps}, Fig.~\ref{fig:c4-steps}). All calibration quantities are computed on the 50-seed confirmatory run, with 12 deployment windows per seed. The analysis specification was fixed before the run.
+This appendix provides four supporting analyses that underpin the identifiability claim in Section~\ref{subsec:identifiability}. First, the derivation of the physics-informed prior from device-level electromagnetic simulations and lithographic tolerances (Fig.~\ref{fig:c4-prior-deriv}). Second, the per-parameter prior structure and its seed-by-seed effect on posterior width (Fig.~\ref{fig:c4-intuition}). Third, the per-configuration convergence fraction against the planned threshold (Table~\ref{tab:c4-gate}). Fourth, the optimizer step counts that rule out an ``extra iteration work'' alternative explanation (Table~\ref{tab:c4-steps}, Fig.~\ref{fig:c4-steps}). All calibration quantities are computed on the 50-seed confirmatory run, with 12 deployment windows per seed. The analysis specification was fixed before the run.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_c4_prior_derivation.pdf}
-\caption[FAB prior derivation by control-parameter family.]{\textbf{Derivation of the fabrication-scale (FAB) prior by control-parameter family.} Top row, MZI mesh (Clements/Reck): \textbf{a,} varFDTD lookup of directional-coupler splitting angle $\theta_\mathrm{cpl}(g,L_c)$ near the nominal geometry, with $1{,}500$ Monte-Carlo samples (white dots) and $1$-/$2$-$\sigma$ tolerance ellipses ($\sigma_g\!=\!10$\,nm, $\sigma_{L_c}\!=\!500$\,nm). \textbf{b,} Histogram of $30{,}000$ push-forward $\theta$ samples and moment-matched Gaussian (red, $\theta$-block of prior). \textbf{c,} Push-forward of external phase $\varphi\!=\!\beta L_\mathrm{ps}$ wrapped to $[-\pi,\pi]$; statistically uniform so the $\varphi$-block uses $\sigma_\varphi\!=\!\pi/\sqrt{3}$. Bottom row, MRR/PIN: \textbf{d,} MODE-eigensolver lookup $n_\mathrm{eff}(w,h)$ after one-pass Gaussian smoothing of mode-tracking artefacts (Methods), with samples and post-trim ellipses ($\sigma_w\!=\!\sigma_h\!=\!0.3$\,nm, $\sigma_{R_\mathrm{ring}}\!=\!0.6$\,nm). \textbf{e,} Resonance-shift $\Delta\lambda$ folded onto one FSR$\approx 58.7$\,nm; unimodal (BIC $K\!=\!1$ wins by $\Delta\mathrm{BIC}\!\approx\!46$); moment-matched $\mathcal{N}(0,\sigma_{\Delta\lambda}\!\approx\!1.74\,\mathrm{nm})$. \textbf{f,} Round-trip phase deviation $\varphi_\mathrm{rt}\!-\!\varphi_{\mathrm{rt},0}$; prior block $\mathcal{N}(0,\sigma_{\varphi_\mathrm{rt}}\!\approx\!0.18\,\mathrm{rad})$. Tolerance values, lookup sources and the coverage gate ($95\%$ empirical $=94.7\%$) are in Methods~\S\ref{subsec:prior-construction}. Abbreviations: LUT, lookup table; MC, Monte Carlo; FSR, free spectral range.}
+\caption[FAB prior derivation by control-parameter family.]{\textbf{Derivation of the fabrication-scale (FAB) prior by control-parameter family.} Top row, MZI mesh (Clements/Reck): \textbf{a,} varFDTD lookup of directional-coupler splitting angle $\theta_\mathrm{cpl}(g,L_c)$ near the nominal geometry, with $1{,}500$ Monte-Carlo samples (white dots) and $1$-/$2$-$\sigma$ tolerance ellipses ($\sigma_g\!=\!10$\,nm, $\sigma_{L_c}\!=\!500$\,nm). \textbf{b,} Histogram of $30{,}000$ push-forward $\theta$ samples and moment-matched Gaussian (red, $\theta$-block of prior). \textbf{c,} Push-forward of external phase $\varphi\!=\!\beta L_\mathrm{ps}$ wrapped to $[-\pi,\pi]$; statistically uniform so the $\varphi$-block uses $\sigma_\varphi\!=\!\pi/\sqrt{3}$. Bottom row, MRR/PIN: \textbf{d,} MODE-eigensolver lookup $n_\mathrm{eff}(w,h)$ after one-pass Gaussian smoothing of mode-tracking artifacts (Methods), with samples and post-trim ellipses ($\sigma_w\!=\!\sigma_h\!=\!0.3$\,nm, $\sigma_{R_\mathrm{ring}}\!=\!0.6$\,nm). \textbf{e,} Resonance-shift $\Delta\lambda$ folded onto one FSR$\approx 58.7$\,nm; unimodal (BIC $K\!=\!1$ wins by $\Delta\mathrm{BIC}\!\approx\!46$); moment-matched $\mathcal{N}(0,\sigma_{\Delta\lambda}\!\approx\!1.74\,\mathrm{nm})$. \textbf{f,} Round-trip phase deviation $\varphi_\mathrm{rt}\!-\!\varphi_{\mathrm{rt},0}$; prior block $\mathcal{N}(0,\sigma_{\varphi_\mathrm{rt}}\!\approx\!0.18\,\mathrm{rad})$. Tolerance values, lookup sources and the coverage gate ($95\%$ empirical $=94.7\%$) are in Methods~\S\ref{subsec:prior-construction}. Abbreviations: LUT, lookup table; MC, Monte Carlo; FSR, free spectral range.}
 \label{fig:c4-prior-deriv}
 \end{figure}
 
@@ -27,7 +27,7 @@ This appendix provides four supporting analyses that underpin the identifiabilit
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.6\linewidth]{figures/fig_c4_s22_steps.pdf}
-\caption[Optimiser step counts by prior mode.]{Distribution of optimiser step counts across converged configurations, by prior mode. Box edges denote the interquartile range (IQR) of per-configuration step counts, whiskers extend to $1.5\times$IQR and each dot denotes one configuration (one combination of seed, window, transition and SNR level that reached the stopping criterion). The physics-informed prior reaches the stopping criterion with fewer variational updates than either control. A paired Wilcoxon test on the frozen, high-SNR condition rules out the alternative explanation that the physics-informed prior wins by accumulating extra iteration work. Abbreviations: FAB, fabrication-scale (physics-informed) prior; MM, moment-matched isotropic prior; WEAK, weakly informative prior; SNR, signal-to-noise ratio; IQR, interquartile range.}
+\caption[Optimizer step counts by prior mode.]{Distribution of optimizer step counts across converged configurations, by prior mode. Box edges denote the interquartile range (IQR) of per-configuration step counts, whiskers extend to $1.5\times$IQR and each dot denotes one configuration (one combination of seed, window, transition and SNR level that reached the stopping criterion). The physics-informed prior reaches the stopping criterion with fewer variational updates than either control. A paired Wilcoxon test on the frozen, high-SNR condition rules out the alternative explanation that the physics-informed prior wins by accumulating extra iteration work. Abbreviations: FAB, fabrication-scale (physics-informed) prior; MM, moment-matched isotropic prior; WEAK, weakly informative prior; SNR, signal-to-noise ratio; IQR, interquartile range.}
 \label{fig:c4-steps}
 \end{figure}
 
@@ -67,15 +67,15 @@ This appendix provides four supporting analyses that underpin the identifiabilit
 % which targets photonic substrates only).  We tested whether the
 % rank-anisotropy alignment criterion remains statistically detectable on a
 % non-photonic substrate (memristive PCM crossbar via IBM aihwkit). This is
-% reported here as a sanity check, not as a generalisation claim.
+% reported here as a sanity check, not as a generalization claim.
 % ========================================================================
 \section{Exploratory cross-substrate sanity check}\label{supp:pcm-exploratory}
 
-The calibration framework developed in the main paper is targeted at photonic substrates. Out of curiosity we ran one exploratory check to see whether the rank-anisotropy alignment criterion of Section~\ref{subsec:architectures} is statistically detectable on a non-photonic substrate. We used a memristive phase-change-memory (PCM) crossbar simulated by IBM aihwkit~\cite{rasch2021flexible}, with a 2-layer MLP ($784\!\to\!16\!\to\!10$) whose first layer is mapped onto the analog tile and second layer kept digital. A per-cell anisotropic prior $\sigma_{ij}\!=\!0.04\,|W_{1,\mathrm{ref},ij}|(1\!+\!|\log(t/t_0)|)\!+\!0.005$ replaces the photonic block-anisotropic FAB prior, and an iterated closed-form Bayesian update under ReLU-mask linearisation replaces IEKS, since the inverse problem on the analog tile is bilinear rather than cos/sin-folded.
+The calibration framework developed in the main paper is targeted at photonic substrates. Out of curiosity we ran one exploratory check to see whether the rank-anisotropy alignment criterion of Section~\ref{subsec:architectures} is statistically detectable on a non-photonic substrate. We used a memristive phase-change-memory (PCM) crossbar simulated by IBM aihwkit~\cite{rasch2021flexible}, with a 2-layer MLP ($784\!\to\!16\!\to\!10$) whose first layer is mapped onto the analog tile and second layer kept digital. A per-cell anisotropic prior $\sigma_{ij}\!=\!0.04\,|W_{1,\mathrm{ref},ij}|(1\!+\!|\log(t/t_0)|)\!+\!0.005$ replaces the photonic block-anisotropic FAB prior, and an iterated closed-form Bayesian update under ReLU-mask linearization replaces IEKS, since the inverse problem on the analog tile is bilinear rather than cos/sin-folded.
 
 \textbf{Device-level result.} At aihwkit Joshi-2020 defaults the per-window uncalibrated gap is small ($0.42 \pm 0.06$\,pp; PCM is well within its calibrated-inference regime at this scale) and the FAB-versus-uncalibrated delta sits within noise ($\Delta_\mathrm{FAB-DRIFTED}\!=\!-0.32 \pm 0.09$\,pp). The FAB-versus-isotropic delta, however, is statistically positive at the posterior level: $\Delta_\mathrm{FAB-WEAK}\!=\!+0.42 \pm 0.05$\,pp ($p\!<\!10^{-3}$, paired Wilcoxon, $n\!=\!5$). The rank-anisotropy alignment criterion is therefore present on PCM at device-level, but the task-accuracy signal is sub-percent because the deployment gap is itself sub-percent.
 
-\textbf{Information-budget scaling.} To make the mechanism visible at the task level we exercised the substrate at $3\!\times\!/5\!\times\!/2\!\times$ of aihwkit drift/programming/read defaults, corresponding to extended uncalibrated deployment beyond the Joshi-2020 calibrated-inference characterisation~\cite{joshi2020accurate}. Under this stress regime, sweeping probe budget $K$ reveals the same low-$K$ structured-prior advantage we see on photonic substrates (Fig.~\ref{fig:ed_K_sweep}). This regime maps to a non-physical deployment scenario for current chips; the figure is therefore exploratory and is not used to support any cross-substrate generalisation claim in the main paper.
+\textbf{Information-budget scaling.} To make the mechanism visible at the task level we exercised the substrate at $3\!\times\!/5\!\times\!/2\!\times$ of aihwkit drift/programming/read defaults, corresponding to extended uncalibrated deployment beyond the Joshi-2020 calibrated-inference characterization~\cite{joshi2020accurate}. Under this stress regime, sweeping probe budget $K$ reveals the same low-$K$ structured-prior advantage we see on photonic substrates (Fig.~\ref{fig:ed_K_sweep}). This regime maps to a non-physical deployment scenario for current chips; the figure is therefore exploratory and is not used to support any cross-substrate generalization claim in the main paper.
 
 \begin{figure}[htbp]
 \centering
@@ -112,7 +112,7 @@ This note develops the complete mathematical chain underlying the calibration fr
 \label{def:deployment_calibration}
 A deployment-calibration instance is a tuple $\mathcal{C} = (h, z_\mathrm{ref}, \pi_\mathrm{FAB}, \Sigma_\mathrm{drift}, \Sigma_\mathrm{obs}, \{x_w\}_{w=0}^{W-1}, W)$ where
 \begin{enumerate}
-    \item $h\colon \mathbb{R}^d \times \mathcal{X} \to \mathbb{R}^D$ is the photonic forward map, smooth in $z$ for $z$ in a neighbourhood of $z_\mathrm{ref}$;
+    \item $h\colon \mathbb{R}^d \times \mathcal{X} \to \mathbb{R}^D$ is the photonic forward map, smooth in $z$ for $z$ in a neighborhood of $z_\mathrm{ref}$;
     \item $\pi_\mathrm{FAB} = \mathcal{N}(z_\mathrm{ref}, \Sigma_\mathrm{FAB})$ is the fabrication-scale prior on the initial deployed state;
     \item $\Sigma_\mathrm{drift} \in \mathbb{R}^{d\times d}$ is the per-window AR(1) drift covariance, positive semidefinite;
     \item $\Sigma_\mathrm{obs} = \sigma_\mathrm{obs}^2 I_D$ is the observation-noise covariance;
@@ -124,7 +124,7 @@ A calibrator $\mathcal{A}$ maps the observation history $y_{1:w}$ to a posterior
 z_{w+1} = z_w + u_w + \xi_w^\Delta, \qquad \xi_w^\Delta \sim \mathcal{N}(0, \Sigma_\mathrm{drift}), \qquad z_0 \sim \pi_\mathrm{FAB},
 \label{eq:supp_dynamics}
 \end{equation}
-where $\xi_w^\Delta$ is the per-window drift increment (the AR(1) form of (\ref{eq:supp_dynamics}) is derived in \S\ref{supp:s0.1-drift}). The objective is to maximise the recovered task performance $\mathcal{T}(z_w)$ at every $w$.
+where $\xi_w^\Delta$ is the per-window drift increment (the AR(1) form of (\ref{eq:supp_dynamics}) is derived in \S\ref{supp:s0.1-drift}). The objective is to maximize the recovered task performance $\mathcal{T}(z_w)$ at every $w$.
 \end{sndef}
 
 \textbf{Result.} Definition~\ref{def:deployment_calibration} fixes the problem. The remaining subsections derive each of the five components needed to specify the calibrator $\mathcal{A}$: drift, prior, likelihood, inference, and control.
@@ -188,7 +188,7 @@ The window-0 fabrication-scale prior is the Gaussian
 whose mean is the digital-design target $z_\mathrm{ref}$ and whose covariance $\Sigma_\mathrm{FAB}$ is obtained by Monte-Carlo push-forward of the foundry process-control distribution through the device-physics lookup tables (Supplementary Note).
 \end{sndef}
 
-The empirical push-forward is well-approximated by a Gaussian (BIC favours unimodal over bimodal mixture by $\Delta\mathrm{BIC} \geq +46$; Supplementary Note). Block structure is dictated by physics: each control coordinate is sensitive to a different foundry tolerance, and inter-block correlations are negligible for the chosen technology node. Empirical 95\% coverage of the moment-matched Gaussians against the underlying push-forward is $94.7\%$. For the MZI architecture the block decomposition is
+The empirical push-forward is well-approximated by a Gaussian (BIC favors unimodal over bimodal mixture by $\Delta\mathrm{BIC} \geq +46$; Supplementary Note). Block structure is dictated by physics: each control coordinate is sensitive to a different foundry tolerance, and inter-block correlations are negligible for the chosen technology node. Empirical 95\% coverage of the moment-matched Gaussians against the underlying push-forward is $94.7\%$. For the MZI architecture the block decomposition is
 \begin{equation*}
 \Sigma_\mathrm{FAB} \;=\; \mathrm{diag}\bigl(\sigma_\theta^2\,I_{d_\theta},\; \sigma_\varphi^2\,I_{d_\varphi}\bigr),
 \end{equation*}
@@ -224,7 +224,7 @@ For $w\!\geq\!1$ the prior is the relayed predictor $\pi_w^- = \mathcal{N}(\mu_w
 
 This subsection makes the structural advantage of $\pi_\mathrm{FAB}$ over $\pi_\mathrm{MM}$ quantitative. We will show that posterior fidelity along directions left unidentified by the probes depends \emph{only} on the prior anisotropy, not on the measurement data. This is the formal explanation for why FAB anisotropy aligning with the unidentified subspace yields quantifiable posterior narrowing on the MZI meshes, and why it vanishes on configurations where the alignment is absent. The statement is population-level: along directions left unidentified by the probe likelihood, the posterior is determined entirely by the prior, so the FAB-versus-MM Kullback--Leibler gap is the projection of the prior--ground-truth anisotropy mismatch onto the unidentified subspace.
 
-\paragraph*{Setup.} Throughout this subsection we work in the linearised Gaussian regime that the inference engines of~\S\ref{supp:s0.3-likelihood}--\ref{supp:s0.4-inference} solve. The observation operator is the Jacobian $J \in \mathbb{R}^{D \times d}$ of the photonic forward map at the linearisation point; probe read noise is i.i.d.\ Gaussian $\eta \sim \mathcal{N}(0, \sigma_\mathrm{obs}^2 I_D)$, so
+\paragraph*{Setup.} Throughout this subsection we work in the linearized Gaussian regime that the inference engines of~\S\ref{supp:s0.3-likelihood}--\ref{supp:s0.4-inference} solve. The observation operator is the Jacobian $J \in \mathbb{R}^{D \times d}$ of the photonic forward map at the linearization point; probe read noise is i.i.d.\ Gaussian $\eta \sim \mathcal{N}(0, \sigma_\mathrm{obs}^2 I_D)$, so
 \begin{equation*}
 p(y \mid z) \;=\; \mathcal{N}\!\bigl(y;\, J(z - z_\mathrm{ref}),\, \sigma_\mathrm{obs}^2 I_D\bigr).
 \end{equation*}
@@ -234,7 +234,7 @@ Define the \emph{identified subspace} $V_T := \mathrm{range}(J^\top) \subseteq \
 
 \textbf{(A2)} \emph{Diagonal priors.} The covariance matrices $\Sigma_\mathrm{FAB}$, $\Sigma_\mathrm{MM}$ and the data-generating covariance $\Sigma^\ast$ are diagonal in the chosen basis: $\Sigma_q = \mathrm{diag}(\sigma_{q,1}^2, \dots, \sigma_{q,d}^2)$ for $q \in \{\mathrm{FAB}, \mathrm{MM}, \ast\}$.
 
-\textbf{(A3)} \emph{FAB moment-matching.} $\Sigma_\mathrm{FAB} = \Sigma^\ast$ element-wise; equivalently $\sigma_{\mathrm{FAB},j} = \sigma_{\ast,j}$ for every $j$. This is the design intent of the Monte-Carlo push-forward construction (Definition~\ref{def:fab_prior}, Supplementary Note) and is verified empirically by two independent acceptance gates: the BIC unimodality test ($\Delta\mathrm{BIC} \geq +46$ favouring a single Gaussian over a bimodal mixture, Supplementary Note) confirms that each block of the push-forward is Gaussian, and the $94.7\%$ moment-matched coverage gate confirms that the chosen $(\mu, \sigma)$ pair faithfully captures the underlying distribution. Either gate failing would invalidate (A3) and disqualify the configuration from the FAB-versus-MM comparison.
+\textbf{(A3)} \emph{FAB moment-matching.} $\Sigma_\mathrm{FAB} = \Sigma^\ast$ element-wise; equivalently $\sigma_{\mathrm{FAB},j} = \sigma_{\ast,j}$ for every $j$. This is the design intent of the Monte-Carlo push-forward construction (Definition~\ref{def:fab_prior}, Supplementary Note) and is verified empirically by two independent acceptance gates: the BIC unimodality test ($\Delta\mathrm{BIC} \geq +46$ favoring a single Gaussian over a bimodal mixture, Supplementary Note) confirms that each block of the push-forward is Gaussian, and the $94.7\%$ moment-matched coverage gate confirms that the chosen $(\mu, \sigma)$ pair faithfully captures the underlying distribution. Either gate failing would invalidate (A3) and disqualify the configuration from the FAB-versus-MM comparison.
 
 Assumption~(A1) is the operational counterpart of the rank-anisotropy diagnostic of Fig.~\ref{fig:rank_aniso} in the main text: the leading eigenvectors of the gradient covariance $G_T = \mathbb{E}[\nabla L \nabla L^\top]$ at $z_\mathrm{ref}$ align with parameter coordinates (the splitting-angle block on MZI meshes, the microring-detuning block on MRR signed-hybrid and the hybrid PIN). Assumption~(A2) holds because each control coordinate is sensitive to a different foundry tolerance and inter-block correlations are negligible at the chosen technology node. Assumption~(A3) is the inductive justification for calling FAB ``physics-informed'': by construction it is the Monte-Carlo moment of the data-generating fabrication distribution.
 
@@ -264,7 +264,7 @@ Under (A1), $J$ has zero columns at indices $j \in I_\perp$, so $J^\top J$ has z
 \item On $I_\perp$ (i.e.\ $V_T^\perp$): the block reduces to $\mathrm{diag}(\sigma_{q,j}^{-2})_{j \in I_\perp}$, with no contribution from the likelihood.
 \item On $\{1,\dots,d\} \setminus I_\perp$ (i.e.\ $V_T$): the block equals $\mathrm{diag}(\sigma_{q,j}^{-2})_{j \notin I_\perp} + \sigma_\mathrm{obs}^{-2}\, J_T^\top J_T$, where $J_T$ collects the non-zero columns of $J$.
 \end{itemize}
-Inversion preserves block-diagonality, so $\Sigma_{q,\mathrm{post}}$ has the same block structure. The posterior mean inherits zero contribution at indices $j \in I_\perp$ because $(\Sigma_{q,\mathrm{post}} J^\top y)_j$ involves only rows of $J^\top$ at those indices, which are zero. The Gaussian factorises across the two blocks because its inverse covariance is block-diagonal, giving~(\ref{eq:supp_post_decomp}); the $V_T^\perp$-marginal mean is $(z_\mathrm{ref})_\perp$ and its covariance is $\mathrm{diag}(\sigma_{q,j}^2)_{j \in I_\perp}$, giving~(\ref{eq:supp_post_null}).
+Inversion preserves block-diagonality, so $\Sigma_{q,\mathrm{post}}$ has the same block structure. The posterior mean inherits zero contribution at indices $j \in I_\perp$ because $(\Sigma_{q,\mathrm{post}} J^\top y)_j$ involves only rows of $J^\top$ at those indices, which are zero. The Gaussian factorizes across the two blocks because its inverse covariance is block-diagonal, giving~(\ref{eq:supp_post_decomp}); the $V_T^\perp$-marginal mean is $(z_\mathrm{ref})_\perp$ and its covariance is $\mathrm{diag}(\sigma_{q,j}^2)_{j \in I_\perp}$, giving~(\ref{eq:supp_post_null}).
 \end{proof}
 
 \begin{snthm}[Posterior coverage gap as projected anisotropy mismatch]
@@ -287,7 +287,7 @@ where $g(a,b) := a/b - 1 - \ln(a/b)$ is the per-coordinate Gaussian KL kernel ($
 \end{snthm}
 
 \begin{proof}
-\emph{Step 1 (FAB is exact, Eq.~\ref{eq:supp_kl_fab}).} By (A3), $\Sigma_\mathrm{FAB} = \Sigma^\ast$ element-wise, so $\pi_\mathrm{FAB} \equiv \pi^\ast$ as Gaussian measures. Bayes' rule with identical prior and identical likelihood produces identical posteriors $p_\mathrm{FAB}(z \mid y) = p^\ast(z \mid y)$ for every realisation of $y$, hence the KL is identically zero.
+\emph{Step 1 (FAB is exact, Eq.~\ref{eq:supp_kl_fab}).} By (A3), $\Sigma_\mathrm{FAB} = \Sigma^\ast$ element-wise, so $\pi_\mathrm{FAB} \equiv \pi^\ast$ as Gaussian measures. Bayes' rule with identical prior and identical likelihood produces identical posteriors $p_\mathrm{FAB}(z \mid y) = p^\ast(z \mid y)$ for every realization of $y$, hence the KL is identically zero.
 
 \emph{Step 2 (Decomposition of the MM--oracle KL).} Apply Lemma~\ref{lem:posterior_decomp} to both $p_\mathrm{MM}$ and $p^\ast$: each factors into a $V_T$-marginal and a $V_T^\perp$-marginal. The Kullback--Leibler divergence between two product distributions decomposes as a sum of marginal KLs,
 \begin{equation*}
@@ -312,7 +312,7 @@ with $g \geq 0$ and equality iff $a = b$ (standard; the second derivative of $g$
 \emph{Step 4 (Sign and equality cases).} The first term of~(\ref{eq:supp_posterior_kl}) is non-negative because $\mathrm{KL} \geq 0$ pointwise in $y$ and the expectation preserves the inequality. The second term is non-negative by the $g \geq 0$ property of Step~3 and vanishes if and only if $\sigma_{\ast,j}^2 = \sigma_\mathrm{MM}^2$ at every $j \in I_\perp$. Taking the data-average of the decomposition above and combining with Step~1 yields~(\ref{eq:supp_posterior_kl}).
 \end{proof}
 
-\paragraph*{Remark (Coordinate-free generalisation).} Assumption~(A1) restricts the null space to coordinate axes for proof convenience. The conclusion of Theorem~\ref{thm:posterior_coverage} extends to general $J$ provided $\Sigma_\mathrm{MM}$ and $\Sigma^\ast$ commute with the orthogonal projector $P_\perp$ onto $V_T^\perp$ (a strictly weaker condition than diagonality plus (A1)); the projection term then takes the basis-free form
+\paragraph*{Remark (Coordinate-free generalization).} Assumption~(A1) restricts the null space to coordinate axes for proof convenience. The conclusion of Theorem~\ref{thm:posterior_coverage} extends to general $J$ provided $\Sigma_\mathrm{MM}$ and $\Sigma^\ast$ commute with the orthogonal projector $P_\perp$ onto $V_T^\perp$ (a strictly weaker condition than diagonality plus (A1)); the projection term then takes the basis-free form
 \begin{equation}
 \tfrac{1}{2}\,\mathrm{tr}_{V_T^\perp}\!\Bigl[(P_\perp \Sigma^\ast P_\perp)^{-1}\,(P_\perp \Sigma_\mathrm{MM} P_\perp) \;-\; I_{V_T^\perp} \;+\; \ln\!\bigl(P_\perp \Sigma^\ast P_\perp\bigr) \;-\; \ln\!\bigl(P_\perp \Sigma_\mathrm{MM} P_\perp\bigr)\Bigr],
 \label{eq:supp_basisfree_kl}
@@ -361,7 +361,7 @@ g\!\bigl(b(1+\delta),\, b\bigr)
 Applying with $b = \sigma_\mathrm{MM}^2$ and $a = \sigma_{\ast,j}^2$ for each $j \in I_\perp$, then summing, yields~(\ref{eq:supp_projection_taylor}).
 \end{proof}
 
-\paragraph*{Empirical instantiation.} Theorem~\ref{thm:posterior_coverage} predicts that the population-level FAB-versus-MM gap concentrates on configurations where $\Sigma^\ast$ has nontrivial anisotropy aligning with $V_T^\perp$, and vanishes otherwise. Across the eight architecture--dataset configurations of Fig.~\ref{fig:rank_aniso} this prediction stratifies the data cleanly: the four MZI-mesh configurations (Clements, Reck, both datasets) have $\sigma_\theta^\ast / \sigma_\varphi^\ast \approx 1/19$ on the $\theta$-block hosting the leading $G_T$ directions, and exhibit anisotropic group mean $+21.2 \pm 7.0$~pp; the four MRR / PIN configurations have effectively isotropic $\Sigma^\ast$ on $V_T^\perp$ (single-block fabrication prior with $\sigma_{\ast,j}$ constant on $I_\perp$), and exhibit isotropic group mean $-0.8 \pm 1.9$~pp --- numerically equivalent to the Corollary~\ref{cor:graceful_degradation} prediction of zero, with the residual being VI-optimisation seed noise. The between-group Welch-$t$ separation ($t$-statistic $p = 0.007$, Cohen's $d = +4.2$ on the eight configuration means, \S\ref{subsec:architectures}) is therefore not a graded effect: it is the data signature of the dichotomy $\delta \neq 0$ versus $\delta = 0$ on $V_T^\perp$.
+\paragraph*{Empirical instantiation.} Theorem~\ref{thm:posterior_coverage} predicts that the population-level FAB-versus-MM gap concentrates on configurations where $\Sigma^\ast$ has nontrivial anisotropy aligning with $V_T^\perp$, and vanishes otherwise. Across the eight architecture--dataset configurations of Fig.~\ref{fig:rank_aniso} this prediction stratifies the data cleanly: the four MZI-mesh configurations (Clements, Reck, both datasets) have $\sigma_\theta^\ast / \sigma_\varphi^\ast \approx 1/19$ on the $\theta$-block hosting the leading $G_T$ directions, and exhibit anisotropic group mean $+21.2 \pm 7.0$~pp; the four MRR / PIN configurations have effectively isotropic $\Sigma^\ast$ on $V_T^\perp$ (single-block fabrication prior with $\sigma_{\ast,j}$ constant on $I_\perp$), and exhibit isotropic group mean $-0.8 \pm 1.9$~pp --- numerically equivalent to the Corollary~\ref{cor:graceful_degradation} prediction of zero, with the residual being VI-optimization seed noise. The between-group Welch-$t$ separation ($t$-statistic $p = 0.007$, Cohen's $d = +4.2$ on the eight configuration means, \S\ref{subsec:architectures}) is therefore not a graded effect: it is the data signature of the dichotomy $\delta \neq 0$ versus $\delta = 0$ on $V_T^\perp$.
 
 \textbf{Result.} Three explicit window-0 priors and a single relay rule define $\pi_w^-(z)$ at every window. The next step is to specify how measurements update this prior.
 
@@ -370,21 +370,21 @@ Applying with $b = \sigma_\mathrm{MM}^2$ and $a = \sigma_{\ast,j}^2$ for each $j
 
 \textbf{Problem to solve.} Specify $p(y_w\mid z_w)$, the conditional distribution of probe-response measurements given the underlying photonic state.
 
-\textbf{Derivation target.} A Gaussian likelihood whose mean is the photonic forward map, plus its first-order linearisation around an iterate $\hat z$ --- the latter underpins the iterated-EKS branch of inference.
+\textbf{Derivation target.} A Gaussian likelihood whose mean is the photonic forward map, plus its first-order linearization around an iterate $\hat z$ --- the latter underpins the iterated-EKS branch of inference.
 
 \textbf{Derivation.} For probe inputs $\{x_k\}_{k=1}^K$ and per-probe Gaussian read noise $\eta_w \sim \mathcal{N}(0, \sigma_\mathrm{obs}^2 I_D)$ with $D = K\,d_y$ the stacked observation dimension, the measurement model is
 \begin{equation*}
 y_w \;=\; h\bigl(z_w; x_{1:K}\bigr) \,+\, \eta_w, \qquad
 h(z; x_{1:K}) \;=\; \bigl[h_1(z; x_1)^\top,\ldots, h_K(z; x_K)^\top\bigr]^\top \in \mathbb{R}^D.
 \end{equation*}
-The forward map $h$ is the architecture-specific photonic simulator (MZI mesh, MRR crossbar, or PIN motion decoder); it is differentiable in $z$ for $z$ in a neighbourhood of $z_\mathrm{ref}$. The likelihood is therefore the Gaussian
+The forward map $h$ is the architecture-specific photonic simulator (MZI mesh, MRR crossbar, or PIN motion decoder); it is differentiable in $z$ for $z$ in a neighborhood of $z_\mathrm{ref}$. The likelihood is therefore the Gaussian
 \begin{equation}
 p(y_w\mid z_w) \;=\; (2\pi\sigma_\mathrm{obs}^2)^{-D/2}\,\exp\!\left[-\tfrac{1}{2\sigma_\mathrm{obs}^2}\,\bigl\|y_w - h(z_w; x_{1:K})\bigr\|^2\right].
 \label{eq:supp_posterior}
 \end{equation}
 Equation~(\ref{eq:supp_posterior}) is exact and is the form consumed by the VI branch of~\S\ref{supp:s0.4-inference}.
 
-\textbf{Linearisation around an iterate.} For nonlinear $h$ the iterated-EKS branch requires a tractable approximation. Linearise at $\hat z$:
+\textbf{Linearization around an iterate.} For nonlinear $h$ the iterated-EKS branch requires a tractable approximation. Linearize at $\hat z$:
 \begin{equation*}
 h(z; x_{1:K}) \;\approx\; h(\hat z; x_{1:K}) + J(\hat z)\,(z-\hat z), \qquad
 J(\hat z) \;=\; \frac{\partial h}{\partial z}\bigg|_{\hat z} \;\in\; \mathbb{R}^{D\times d}.
@@ -409,7 +409,7 @@ and~(\ref{eq:supp_posterior}) is therefore replaced by the linear-Gaussian surro
 \end{equation}
 This is precisely the form of a linear-Gaussian measurement and is the input the iterated EKS consumes; the Gauss--Newton outer loop of~\S\ref{supp:s0.4-inference} re-evaluates $J$ at the current best $\hat z$, restoring nonlinear fidelity.
 
-\textbf{Result.} Equation~(\ref{eq:supp_posterior}) gives the exact Gaussian likelihood; Equation~(\ref{eq:supp_lik_lin}) gives the linearised surrogate. The next subsection combines either with the relayed prior of~\S\ref{supp:s0.2-prior}.
+\textbf{Result.} Equation~(\ref{eq:supp_posterior}) gives the exact Gaussian likelihood; Equation~(\ref{eq:supp_lik_lin}) gives the linearized surrogate. The next subsection combines either with the relayed prior of~\S\ref{supp:s0.2-prior}.
 
 %%--------------------------------------------------------------------
 \subsection{Bayesian inference: two equivalent forms}\label{supp:s0.4-inference}
@@ -420,7 +420,7 @@ This is precisely the form of a linear-Gaussian measurement and is the input the
 
 \subsubsection*{Variational inference (default, smooth regime)}
 
-We first derive the variational objective that the inference algorithm optimises and then specify the mean-field Gaussian family that makes this objective tractable at the parameter scales we require. This is the default inference engine of the framework; the iterated-EKS branch derived below (\emph{IEKS information form}) is invoked only when the cos/sin folding of the photonic forward map at large drift breaks the smoothness assumptions used here.
+We first derive the variational objective that the inference algorithm optimizes and then specify the mean-field Gaussian family that makes this objective tractable at the parameter scales we require. This is the default inference engine of the framework; the iterated-EKS branch derived below (\emph{IEKS information form}) is invoked only when the cos/sin folding of the photonic forward map at large drift breaks the smoothness assumptions used here.
 
 \textbf{ELBO from the KL identity.} For any distribution $q$ over $z$,
 \begin{equation*}
@@ -434,7 +434,7 @@ by Jensen's inequality (the integrand $\log[p(y,z)/q(z)]$ is concave). We now sh
 &\;=\; \int q(z)\,\log\!\frac{q(z)}{p(z\mid y)}\,dz \qquad \bigl[\text{using } p(y,z)=p(y)\,p(z\mid y)\bigr] \\
 &\;=\; \mathrm{KL}\bigl(q\,\|\,p(\cdot\mid y)\bigr) \;\geq\; 0.
 \end{align*}
-Hence maximising $\mathcal{L}(q)$ over a tractable family minimises KL to the true posterior. We now decompose $\mathcal{L}(q)$ into a data-fit and a prior-regularisation term. Substituting $p(y,z) = p(y\mid z)\,\pi_w^-(z)$,
+Hence maximizing $\mathcal{L}(q)$ over a tractable family minimizes KL to the true posterior. We now decompose $\mathcal{L}(q)$ into a data-fit and a prior-regularization term. Substituting $p(y,z) = p(y\mid z)\,\pi_w^-(z)$,
 \begin{align*}
 \mathcal{L}(q)
 &\;=\; \int q(z)\,\log\!\frac{p(y\mid z)\,\pi_w^-(z)}{q(z)}\,dz \\
@@ -446,7 +446,7 @@ We collect this as the evidence lower bound,
 \mathcal{L}(\mu_w, \sigma_w) \;=\; \mathbb{E}_q\bigl[\log p(y\mid z)\bigr] \;-\; \mathrm{KL}\bigl(q \,\|\, \pi_w^-\bigr),
 \label{eq:supp_elbo}
 \end{equation}
-where the first term is the expected log-likelihood (data fit) and the second the KL to the relayed prior (regularisation).
+where the first term is the expected log-likelihood (data fit) and the second the KL to the relayed prior (regularization).
 
 \textbf{Mean-field Gaussian family.} We restrict to $q(z) = \prod_{j=1}^d \mathcal{N}(z_j;\, \mu_j, \sigma_j^2)$. The KL term is then closed-form.
 
@@ -459,7 +459,7 @@ For $q = \mathcal{N}(\mu,\, \mathrm{diag}(\sigma^2))$ and $\pi^- = \mathcal{N}(\
 \end{equation}
 \end{snlemma}
 \begin{proof}
-The diagonal factorisations $q(z) = \prod_j q_j(z_j)$ and $\pi^-(z) = \prod_j \pi_j^-(z_j)$ decouple the KL coordinate-wise,
+The diagonal factorizations $q(z) = \prod_j q_j(z_j)$ and $\pi^-(z) = \prod_j \pi_j^-(z_j)$ decouple the KL coordinate-wise,
 \begin{equation*}
 \mathrm{KL}(q\,\|\,\pi^-) \;=\; \sum_{j=1}^d \mathbb{E}_{q_j}\!\bigl[\log q_j(z_j) - \log \pi_j^-(z_j)\bigr].
 \end{equation*}
@@ -483,14 +483,14 @@ Subtracting,
 Summing over $j$ gives Equation~(\ref{eq:supp_kl}).
 \end{proof}
 
-\textbf{Reparameterised gradient.} The expected log-likelihood under $q$ admits no closed form; we estimate it by a single reparameterised sample~\cite{kingma2014vae}: $z = \mu + \sigma\odot\varepsilon$ with $\varepsilon\sim\mathcal{N}(0,I)$, so that
+\textbf{Reparameterized gradient.} The expected log-likelihood under $q$ admits no closed form; we estimate it by a single reparameterized sample~\cite{kingma2014vae}: $z = \mu + \sigma\odot\varepsilon$ with $\varepsilon\sim\mathcal{N}(0,I)$, so that
 \begin{equation}
 \nabla_{(\mu,\,\log\sigma)}\,\mathcal{L} \;=\; \mathbb{E}_\varepsilon\!\left[\nabla_{(\mu,\log\sigma)}\,\log p\bigl(y_w \mid \mu + \sigma\odot\varepsilon,\, x_w\bigr) - \nabla_{(\mu,\log\sigma)}\,\mathrm{KL}\right]
 \label{eq:supp_repar}
 \end{equation}
 is an unbiased estimator of $\nabla\mathcal{L}$ (the sampling distribution no longer depends on the parameters; Leibniz under dominated-convergence~\cite{blei2017variational}).
 
-\begin{snthm}[ELBO and unbiased reparameterisation gradient]
+\begin{snthm}[ELBO and unbiased reparameterization gradient]
 \label{thm:elbo}
 The evidence lower bound at window $w$ is given by Equation~(\ref{eq:supp_elbo}) and the gradient~(\ref{eq:supp_repar}) is an unbiased estimator of $\nabla\mathcal{L}$.
 \end{snthm}
@@ -502,15 +502,15 @@ Adam with $\alpha_\mathrm{VI}=5\times 10^{-3}$, $(\beta_1,\beta_2)=(0.9, 0.999)$
 
 \subsubsection*{IEKS information form}
 
-\textbf{Statement of the result (derived below).} Under the linearised likelihood~(\ref{eq:supp_lik_lin}) and the Gaussian prior $\pi_w^- = \mathcal{N}(\mu^-, \Sigma^-)$, the posterior is the Gaussian $\mathcal{N}(\mu_\mathrm{post}, \Sigma_\mathrm{post})$ whose precision matrix and information vector are
+\textbf{Statement of the result (derived below).} Under the linearized likelihood~(\ref{eq:supp_lik_lin}) and the Gaussian prior $\pi_w^- = \mathcal{N}(\mu^-, \Sigma^-)$, the posterior is the Gaussian $\mathcal{N}(\mu_\mathrm{post}, \Sigma_\mathrm{post})$ whose precision matrix and information vector are
 \begin{align*}
 \Sigma_\mathrm{post}^{-1} \;=\; \Lambda_\mathrm{post} &\;=\; (\Sigma^-)^{-1} \;+\; \sigma_\mathrm{obs}^{-2}\,J^\top J, \\
 b_\mathrm{post} &\;=\; (\Sigma^-)^{-1}\,\mu^- \;+\; \sigma_\mathrm{obs}^{-2}\,J^\top\,\tilde y, \\
 \mu_\mathrm{post} &\;=\; \Lambda_\mathrm{post}^{-1}\,b_\mathrm{post}.
 \end{align*}
-The precision matrix is the sum of two contributions: the prior precision $(\Sigma^-)^{-1}$ and the likelihood-contributed precision $\sigma_\mathrm{obs}^{-2}J^\top J$. Because $J$ depends on the linearisation point $\hat z$, the system is solved by Gauss--Newton iteration with Levenberg--Marquardt damping (Algorithm~\ref{alg:ieks}). The boxed final form appears in Equation~(\ref{eq:supp_info_form}) below.
+The precision matrix is the sum of two contributions: the prior precision $(\Sigma^-)^{-1}$ and the likelihood-contributed precision $\sigma_\mathrm{obs}^{-2}J^\top J$. Because $J$ depends on the linearization point $\hat z$, the system is solved by Gauss--Newton iteration with Levenberg--Marquardt damping (Algorithm~\ref{alg:ieks}). The boxed final form appears in Equation~(\ref{eq:supp_info_form}) below.
 
-\textbf{Approach of the derivation.} Linearise the likelihood (Equation~\ref{eq:supp_lik_lin}), then exploit Gaussian--Gaussian conjugacy to obtain the posterior in closed form. Iterate by Gauss--Newton with Levenberg--Marquardt damping for global convergence. The derivation proceeds in eight steps.
+\textbf{Approach of the derivation.} Linearize the likelihood (Equation~\ref{eq:supp_lik_lin}), then exploit Gaussian--Gaussian conjugacy to obtain the posterior in closed form. Iterate by Gauss--Newton with Levenberg--Marquardt damping for global convergence. The derivation proceeds in eight steps.
 
 \textit{Step 1 --- log-posterior.} Combining~(\ref{eq:supp_lik_lin}) with $\pi_w^- = \mathcal{N}(\mu^-, \Sigma^-)$,
 \begin{equation*}
@@ -554,9 +554,9 @@ Solving the second for $\mu_\mathrm{post}$ gives $\mu_\mathrm{post} = \Sigma_\ma
 \boxed{\;\Sigma_\mathrm{post}^{-1} \;=\; \Lambda_\mathrm{post} \;=\; (\Sigma^-)^{-1} \;+\; \sigma_\mathrm{obs}^{-2}\,J^\top J, \qquad \mu_\mathrm{post} \;=\; \Lambda_\mathrm{post}^{-1}\,b_\mathrm{post}.\;}
 \label{eq:supp_info_form}
 \end{equation}
-Equation~(\ref{eq:supp_info_form}) parametrises the posterior by the precision matrix $\Lambda$ and the information vector $b$. Its defining property is that evidence accumulates by simple addition: $\Lambda_\mathrm{post} = (\Sigma^-)^{-1} + \sigma_\mathrm{obs}^{-2}J^\top J$ adds the likelihood-contributed precision $\sigma_\mathrm{obs}^{-2}J^\top J$ to the prior precision $(\Sigma^-)^{-1}$.
+Equation~(\ref{eq:supp_info_form}) parametrizes the posterior by the precision matrix $\Lambda$ and the information vector $b$. Its defining property is that evidence accumulates by simple addition: $\Lambda_\mathrm{post} = (\Sigma^-)^{-1} + \sigma_\mathrm{obs}^{-2}J^\top J$ adds the likelihood-contributed precision $\sigma_\mathrm{obs}^{-2}J^\top J$ to the prior precision $(\Sigma^-)^{-1}$.
 
-\textit{Step 5 --- Gauss--Newton outer iteration.} Since $J$ depends on the linearisation point $\hat z$, so does $(\mu_\mathrm{post}, \Sigma_\mathrm{post})$ through~(\ref{eq:supp_info_form}). We iterate $\hat z^{(k+1)} \gets \mu_\mathrm{post}^{(k)}$, recomputing $J$ at each iterate. This is the Gauss--Newton method applied to the negative log-posterior; it coincides with the iterated extended Kalman smoother of Bell and Cathey~\cite{bell1994iterated, skoglund2015extended}.
+\textit{Step 5 --- Gauss--Newton outer iteration.} Since $J$ depends on the linearization point $\hat z$, so does $(\mu_\mathrm{post}, \Sigma_\mathrm{post})$ through~(\ref{eq:supp_info_form}). We iterate $\hat z^{(k+1)} \gets \mu_\mathrm{post}^{(k)}$, recomputing $J$ at each iterate. This is the Gauss--Newton method applied to the negative log-posterior; it coincides with the iterated extended Kalman smoother of Bell and Cathey~\cite{bell1994iterated, skoglund2015extended}.
 
 \begin{snthm}[Gauss--Newton normal equation]
 \label{thm:gn_normal}
@@ -565,7 +565,7 @@ With the joint cost
 \Phi(z) \;=\; \tfrac{1}{2\sigma_\mathrm{obs}^2}\,\|y - h(z)\|^2 \;+\; \tfrac{1}{2}\,(z-\mu^-)^\top(\Sigma^-)^{-1}(z-\mu^-),
 \label{eq:supp_joint_cost}
 \end{equation}
-the linearised minimiser at iterate $z^{(k)}$ satisfies
+the linearized minimizer at iterate $z^{(k)}$ satisfies
 \begin{equation}
 \bigl[(\Sigma^-)^{-1} \;+\; \sigma_\mathrm{obs}^{-2}\,J_k^\top J_k \;+\; \mu_\mathrm{LM}\,I\bigr]\,\delta^{(k)} \;=\; \sigma_\mathrm{obs}^{-2}\,J_k^\top\bigl(y - h(z^{(k)})\bigr) \;-\; (\Sigma^-)^{-1}\bigl(z^{(k)} - \mu^-\bigr),
 \label{eq:supp_gn}
@@ -573,7 +573,7 @@ the linearised minimiser at iterate $z^{(k)}$ satisfies
 with $z^{(k+1)} = z^{(k)} + \delta^{(k)}$ and $\mu_\mathrm{LM}\geq 0$ the Levenberg--Marquardt damping.
 \end{snthm}
 \begin{proof}
-First-order optimality on the quadratic in $z - z^{(k)}$ formed by substituting $h(z) \approx h(z^{(k)}) + J_k(z - z^{(k)})$ into $\Phi$ gives the LHS coefficient as the regularised Hessian and the RHS as the negative gradient at $z^{(k)}$. The $\mu_\mathrm{LM}\,I$ term is the Levenberg--Marquardt trust-region addition.
+First-order optimality on the quadratic in $z - z^{(k)}$ formed by substituting $h(z) \approx h(z^{(k)}) + J_k(z - z^{(k)})$ into $\Phi$ gives the LHS coefficient as the regularized Hessian and the RHS as the negative gradient at $z^{(k)}$. The $\mu_\mathrm{LM}\,I$ term is the Levenberg--Marquardt trust-region addition.
 \end{proof}
 
 \textit{Step 6 --- Hessian-free implementation.} Direct assembly of $J_k^\top J_k$ requires $\mathcal{O}(D\,d)$ memory and $\mathcal{O}(D\,d^2)$ flops; for $d\!\sim\!10^4$ this is intractable. We solve~(\ref{eq:supp_gn}) by conjugate gradient (CG), which requires only matrix--vector products:
@@ -593,10 +593,10 @@ Standard JVP/VJP autodiff identities applied to $h$.
 With the above accept/reject rule, $\Phi(z^{(k+1)}) \leq \Phi(z^{(k)})$ on every accepted step, and $\mu_\mathrm{LM}$ remains bounded.
 \end{snthm}
 \begin{proof}
-For $\mu_\mathrm{LM}$ large enough, $\delta^{(k)}$ approaches a scaled gradient-descent step on $\Phi$ (the regularised Hessian is dominated by $\mu_\mathrm{LM}\,I$). The reject rule increases $\mu_\mathrm{LM}$ until this regime is reached, so every iteration admits an accepted step in $\mathcal{O}(\log\,1/\mu_{\mathrm{LM},0})$ rejections per outer step. Boundedness follows from finiteness of the accept/reject ratio when $\Phi$ is locally smooth; see~\cite{bell1994iterated, skoglund2015extended} for the full proof.
+For $\mu_\mathrm{LM}$ large enough, $\delta^{(k)}$ approaches a scaled gradient-descent step on $\Phi$ (the regularized Hessian is dominated by $\mu_\mathrm{LM}\,I$). The reject rule increases $\mu_\mathrm{LM}$ until this regime is reached, so every iteration admits an accepted step in $\mathcal{O}(\log\,1/\mu_{\mathrm{LM},0})$ rejections per outer step. Boundedness follows from finiteness of the accept/reject ratio when $\Phi$ is locally smooth; see~\cite{bell1994iterated, skoglund2015extended} for the full proof.
 \end{proof}
 
-The hyperparameter choices $K_\mathrm{GN}\!=\!5$, $C_\mathrm{CG}\!=\!15$, $\mu_{\mathrm{LM},0}\!=\!10^{-3}$ are supported by the $K_\mathrm{GN}\!\in\!\{3, 5, 7, 10\}$ ablation reported in~\S\ref{subsec:dynamic}: $K_\mathrm{GN}\!\in\!\{3,5,7\}$ form a flat plateau in pooled prediction-recovery, while $K_\mathrm{GN}\!=\!10$ over-iterates into a regime where the linearisation no longer captures the cos/sin-folded nonlinearity and motion-relevant directions degrade.
+The hyperparameter choices $K_\mathrm{GN}\!=\!5$, $C_\mathrm{CG}\!=\!15$, $\mu_{\mathrm{LM},0}\!=\!10^{-3}$ are supported by the $K_\mathrm{GN}\!\in\!\{3, 5, 7, 10\}$ ablation reported in~\S\ref{subsec:dynamic}: $K_\mathrm{GN}\!\in\!\{3,5,7\}$ form a flat plateau in pooled prediction-recovery, while $K_\mathrm{GN}\!=\!10$ over-iterates into a regime where the linearization no longer captures the cos/sin-folded nonlinearity and motion-relevant directions degrade.
 
 \textit{Step 8 --- posterior covariance from the converged Hessian.} Once the GN iteration converges at $\hat z^\star$, the per-coordinate posterior variance used by the next-window relay~(\ref{eq:supp_relay}) and by adaptive probe selection is the diagonal of the inverse Hessian:
 \begin{equation}
@@ -692,7 +692,7 @@ The two representations~(\ref{eq:supp_info_form}) and~(\ref{eq:supp_kalman_cov})
 \toprule
 & Information form & Kalman form \\
 \midrule
-Parametrisation & $(\Lambda, b)$ & $(\mu, \Sigma, K)$ \\
+Parametrization & $(\Lambda, b)$ & $(\mu, \Sigma, K)$ \\
 Inverts matrix of size & $d\times d$ & $D\times D$ with $D = K\,d_y$ \\
 Adds independent probes by & summing $J^\top R^{-1} J$ & sequential nested updates \\
 Preferred when & $d \lesssim D$ & $d \gg D$ \\
@@ -742,7 +742,7 @@ To verify, right-multiply the RHS by $(\Sigma_\mathrm{prior}^{-1} + \Sigma_w^{-1
 \end{align*}
 where the second line factors out $\Sigma_\mathrm{prior}^{-1}$ on the right (using $\Sigma_w\,\Sigma_\mathrm{prior}^{-1} + I = (\Sigma_w + \Sigma_\mathrm{prior})\,\Sigma_\mathrm{prior}^{-1}$) and the third uses commutativity of matrix addition $\Sigma_w + \Sigma_\mathrm{prior} = \Sigma_\mathrm{prior} + \Sigma_w$ to cancel against the inverse.
 
-Substituting the identity into the MMSE estimator and cancelling $\Sigma_w$:
+Substituting the identity into the MMSE estimator and canceling $\Sigma_w$:
 \begin{align*}
 \bigl(\Sigma_\mathrm{prior}^{-1} + \Sigma_w^{-1}\bigr)^{-1}\,\Sigma_w^{-1}
 &\;=\; \Sigma_\mathrm{prior}\,(\Sigma_\mathrm{prior}+\Sigma_w)^{-1}\,\Sigma_w\,\Sigma_w^{-1} \\
@@ -777,7 +777,7 @@ Block-anisotropy of $\Sigma_\mathrm{prior}$ therefore propagates directly into $
 %%--------------------------------------------------------------------
 \subsection{Putting the pieces together: one window of the cycle}\label{supp:s0.6-loop}
 
-The five subsections combine into one window of the closed-loop deployment-calibration cycle, summarised below as the mathematical specification of Algorithm~\ref{alg:closed-loop} (Supplementary Note).
+The five subsections combine into one window of the closed-loop deployment-calibration cycle, summarized below as the mathematical specification of Algorithm~\ref{alg:closed-loop} (Supplementary Note).
 
 \medskip
 \begin{center}
@@ -800,14 +800,14 @@ Step & Operation & Mathematical content \\
 \end{center}
 \medskip
 
-\textbf{Per-window computational cost.} The forward map costs $\mathcal{O}(N^2)$ per probe for the MZI mesh and $\mathcal{O}(N_\mathrm{ring})$ per probe for the MRR bank, totalling $\mathcal{O}(K\,N^2)$ per window. VI: $\mathcal{O}(d\,T_\mathrm{steps})$ gradient steps. IEKS Gauss--Newton (Hessian-free, Lemma~\ref{lem:hessian_free}): $\mathcal{O}(K_\mathrm{GN}\,C_\mathrm{CG}\,(d + D))$. Posterior-to-control shrinkage: $\mathcal{O}(d)$ when both $\Sigma_\mathrm{prior}, \Sigma_w$ are diagonal, $\mathcal{O}(d^3)$ if full-rank. Algorithmic detail is in Supplementary Note.
+\textbf{Per-window computational cost.} The forward map costs $\mathcal{O}(N^2)$ per probe for the MZI mesh and $\mathcal{O}(N_\mathrm{ring})$ per probe for the MRR bank, totaling $\mathcal{O}(K\,N^2)$ per window. VI: $\mathcal{O}(d\,T_\mathrm{steps})$ gradient steps. IEKS Gauss--Newton (Hessian-free, Lemma~\ref{lem:hessian_free}): $\mathcal{O}(K_\mathrm{GN}\,C_\mathrm{CG}\,(d + D))$. Posterior-to-control shrinkage: $\mathcal{O}(d)$ when both $\Sigma_\mathrm{prior}, \Sigma_w$ are diagonal, $\mathcal{O}(d^3)$ if full-rank. Algorithmic detail is in Supplementary Note.
 
 \textbf{Result.} Subsections~\ref{supp:s0.0-setting}--\ref{supp:s0.6-loop} together specify the Bayesian calibration framework as a sequential probabilistic system: a Gaussian-Markov state-space model with a structured prior, a differentiable nonlinear likelihood, two equivalent posterior implementations, and a Bayes-optimal control law. Every algorithm in Supplementary Note is a direct implementation of one of these equations.
 
 
 \section{FAB prior derivation details}\label{sec:supp-prior}
 
-This note collects the device-physics simulations, Monte-Carlo push-forward parameters, lookup-table preprocessing and robustness checks that produce the four-block FAB prior of Eq.~\ref{eq:fab-sigmas} in the main Methods. The electromagnetic simulations are pre-computed once for the technology node and stored as multidimensional lookup tables, indexed by as-fabricated geometry, that the rest of the framework queries at runtime. Two solvers are used. Lumerical 2.5-D varFDTD propagates a localised in-plane electromagnetic mode through a device footprint to obtain the directional-coupler scattering response, and the Lumerical MODE eigensolver computes the cross-section eigenvalue problem to obtain the effective refractive index of a waveguide.
+This note collects the device-physics simulations, Monte-Carlo push-forward parameters, lookup-table preprocessing and robustness checks that produce the four-block FAB prior of Eq.~\ref{eq:fab-sigmas} in the main Methods. The electromagnetic simulations are pre-computed once for the technology node and stored as multidimensional lookup tables, indexed by as-fabricated geometry, that the rest of the framework queries at runtime. Two solvers are used. Lumerical 2.5-D varFDTD propagates a localized in-plane electromagnetic mode through a device footprint to obtain the directional-coupler scattering response, and the Lumerical MODE eigensolver computes the cross-section eigenvalue problem to obtain the effective refractive index of a waveguide.
 
 \textbf{Device-level simulations.} Three two-dimensional lookup tables are generated once for the technology node and reused across all experiments. (i)~The directional-coupler splitting angle $\theta_{\mathrm{cpl}}(g, L_c)$ is simulated with Lumerical 2.5-D varFDTD on an $11\times 10$ grid spanning coupler gap $g\in[180, 530]$~nm and coupler length $L_c\in[5, 65]\,\mu$m at the design wavelength $\lambda=1.55\,\mu$m. (ii)~The phase-shifter effective index $n_\mathrm{eff}^{\mathrm{(MZI)}}(w, h)$ is simulated with a Lumerical MODE eigensolver on a $21\times 21$ grid spanning $w\in[460, 540]$~nm and $h\in[200, 240]$~nm. (iii)~The ring-waveguide effective index $n_\mathrm{eff}^{\mathrm{(MRR)}}(w, h)$ is simulated on a $21\times 21$ grid spanning $w\in[380, 420]$~nm and $h\in[170, 190]$~nm, both at $\lambda=1.55\,\mu$m. The MRR control parameter is derived from the resonance condition $\lambda_\mathrm{res} = 2\pi R_\mathrm{ring}\, n_\mathrm{eff}/m$ with longitudinal order $m{=}26$ and ring radius $R_\mathrm{ring}{=}3.1153\,\mu$m chosen so that the nominal geometry lands exactly on the design wavelength ($n_\mathrm{eff,0}\!\approx\!2.059$ from the smoothed LUT).
 
@@ -853,7 +853,7 @@ This note collects the five algorithms that, together, fully specify the framewo
 \Ensure Posterior $q(z) = \mathcal{N}\bigl(\mu, \mathrm{diag}(\sigma^2)\bigr)$
 \State $\mu \gets \mu^{-}$;\, $\log\sigma \gets \log\sigma_-$;\, $\mathcal{L}_\mathrm{prev} \gets -\infty$
 \For{$t = 1, \ldots, T_\mathrm{max}$}
-  \State $\epsilon \sim \mathcal{N}(0, I)$;\, $z \gets \mu + \sigma \odot \epsilon$ \Comment{reparameterisation sample}
+  \State $\epsilon \sim \mathcal{N}(0, I)$;\, $z \gets \mu + \sigma \odot \epsilon$ \Comment{reparameterization sample}
   \State $\mathcal{L}_\mathrm{data} \gets -\tfrac{1}{2\sigma_\mathrm{obs}^2}\sum_{k=1}^{K}\|y_k - h(z, x_k)\|^2$
   \State $\mathrm{KL} \gets \tfrac{1}{2}\sum_{j}\Bigl[\frac{\sigma_j^2 + (\mu_j - \mu_j^-)^2}{\sigma_{-,j}^2} - 1 + \log\frac{\sigma_{-,j}^2}{\sigma_j^2}\Bigr]$
   \State $\mathcal{L} \gets \mathcal{L}_\mathrm{data} - \mathrm{KL}$ \Comment{Monte-Carlo ELBO, $S{=}1$}
@@ -874,7 +874,7 @@ This note collects the five algorithms that, together, fully specify the framewo
 \Ensure Posterior $(\mu, \Sigma_\mathrm{post})$
 \State $\hat z \gets \mu^{-}$;\, $\lambda \gets \lambda_0$;\, $\Phi_\mathrm{prev} \gets \infty$
 \For{$i = 1, \ldots, K_\mathrm{GN}$}
-  \State Linearise: form Jacobian-vector products $J_k v = \partial h(\hat z, x_k)/\partial z \cdot v$ via forward-mode autodiff
+  \State Linearize: form Jacobian-vector products $J_k v = \partial h(\hat z, x_k)/\partial z \cdot v$ via forward-mode autodiff
   \State Stack pseudo-observation $\tilde y \gets y - h(\hat z) + J \hat z$ \Comment{Supp.~Note~S0}
   \State Compute $\mu \gets \hat z + \delta$ where $\delta$ solves $\bigl[\Sigma^{-,-1} + J^\top J / \sigma_\mathrm{obs}^2 + \lambda I\bigr]\delta = J^\top (y - h(\hat z))/\sigma_\mathrm{obs}^2 - \Sigma^{-,-1}(\hat z - \mu^-)$ \Comment{CG, $C_\mathrm{CG}$ iters, Hessian-free}
   \State $\Phi \gets \tfrac{1}{2\sigma_\mathrm{obs}^2}\|y - h(\mu)\|^2 + \tfrac{1}{2}(\mu - \mu^-)^\top \Sigma^{-,-1}(\mu - \mu^-)$ \Comment{joint cost}
@@ -978,7 +978,7 @@ The unified notation used throughout the main paper and these Supplementary Note
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.76\linewidth]{figures/fab_vs_residual_K_sweep.pdf}
-\caption[Bayesian inference vs software-only correctors.]{\textbf{Bayesian state inference dominates software-only output correctors in the data-scarce regime.} Recovery ratio $r=(\mathrm{cal}\!-\!\mathrm{drifted})/(\mathrm{ref}\!-\!\mathrm{drifted})$ at $w\!=\!49$ versus probe budget $K$ for FAB (blue circles), output-residual ridge regression (grey squares) and a residual-MLP corrector (hidden dim 8, vermilion triangles). All arms share drift trajectory, probe count and probe pool; error bars are 95\% CIs over paired drift seeds. \textbf{a,} Clements Fashion-MNIST ($n\!=\!8$). \textbf{b,} Reck Fashion-MNIST ($n\!=\!12$). \textbf{c,} Clements MNIST ($n\!=\!8$). FAB dominates both software baselines on \textbf{a, b} at every $K\!\leq\!20$; per-configuration statistics in main text §\ref{subsec:architectures}.}
+\caption[Bayesian inference vs software-only correctors.]{\textbf{Bayesian state inference dominates software-only output correctors in the data-scarce regime.} Recovery ratio $r=(\mathrm{cal}\!-\!\mathrm{drifted})/(\mathrm{ref}\!-\!\mathrm{drifted})$ at $w\!=\!49$ versus probe budget $K$ for FAB (blue circles), output-residual ridge regression (gray squares) and a residual-MLP corrector (hidden dim 8, vermilion triangles). All arms share drift trajectory, probe count and probe pool; error bars are 95\% CIs over paired drift seeds. \textbf{a,} Clements Fashion-MNIST ($n\!=\!8$). \textbf{b,} Reck Fashion-MNIST ($n\!=\!12$). \textbf{c,} Clements MNIST ($n\!=\!8$). FAB dominates both software baselines on \textbf{a, b} at every $K\!\leq\!20$; per-configuration statistics in main text §\ref{subsec:architectures}.}
 \label{fig:fab_vs_residual}
 \end{figure}
 

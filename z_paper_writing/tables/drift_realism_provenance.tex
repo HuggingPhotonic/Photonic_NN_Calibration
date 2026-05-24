@@ -1,6 +1,6 @@
 \begin{table}[htbp]
 \centering
-\caption[Physical-parameter provenance for the deployment model.]{\raggedright\sloppy \textbf{Physical-parameter provenance for the deployment model.} Every physical parameter entering the digital-twin deployment model, with its value and provenance. Manufacturer-specified geometric tolerances feed the fabrication-scale (FAB) prior; AR(1) decay coefficients are inferred from phase-shift correlation times measured on deployed silicon-photonic chips; per-window drift amplitudes are deliberately chosen as a stress test, $1.5$--$14\times$ above chip-level minute-cadence rates reported in the same literature (Extended Data Table~\ref{tab:published_drift_projection}); readout noise and thermal cross-talk are approximated. No parameter is characterised on a fabricated chip in this study; on-chip characterisation is the first deployment-pathway step (Section~\ref{subsec:limitations}). Provenance key: \emph{foundry spec} (manufacturer process tolerance), \emph{literature-inferred} (derived from a cited measurement), \emph{measured} (a directly reported chip measurement), \emph{this work} (a simulation parameter chosen for this study).}
+\caption[Physical-parameter provenance for the deployment model.]{\raggedright\sloppy \textbf{Physical-parameter provenance for the deployment model.} Every physical parameter entering the digital-twin deployment model, with its value and provenance. Manufacturer-specified geometric tolerances feed the fabrication-scale (FAB) prior; AR(1) decay coefficients are inferred from phase-shift correlation times measured on deployed silicon-photonic chips; per-window drift amplitudes are deliberately chosen as a stress test, $1.5$--$14\times$ above chip-level minute-cadence rates reported in the same literature (Extended Data Table~\ref{tab:published_drift_projection}); readout noise and thermal cross-talk are approximated. No parameter is characterized on a fabricated chip in this study; on-chip characterization is the first deployment-pathway step (Section~\ref{subsec:limitations}). Provenance key: \emph{foundry spec} (manufacturer process tolerance), \emph{literature-inferred} (derived from a cited measurement), \emph{measured} (a directly reported chip measurement), \emph{this work} (a simulation parameter chosen for this study).}
 \label{tab:drift_realism}
 \setlength{\tabcolsep}{5pt}
 {\footnotesize
@@ -32,8 +32,8 @@ Cheng 2020 & $0.092$~rad cumulative & measured, extrapolated~\cite{cheng2020long
 \addlinespace[2pt]
 \multicolumn{3}{@{}l}{\emph{Readout noise and thermal effects}} \\
 Observation noise $\sigma_\mathrm{obs}$ & $0.1$, i.i.d.\ Gaussian (fixed SNR per probe) & this work --- shot / thermal / $1/f$ not separated \\
-Thermal cross-talk, heater non-ideality & additive Gaussian on the control channel & this work --- approximated, not fully modelled \\
-Inter-block coupling & block-diagonal kernel, zero cross-correlation & modelling assumption --- negligible for this node \\
+Thermal cross-talk, heater non-ideality & additive Gaussian on the control channel & this work --- approximated, not fully modeled \\
+Inter-block coupling & block-diagonal kernel, zero cross-correlation & modeling assumption --- negligible for this node \\
 \bottomrule
 \end{tabular}
 }
