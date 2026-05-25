@@ -36,6 +36,9 @@ LABEL  = {"fab": "FAB", "weak": "MM", "noprior": "WEAK"}
 
 SIGMA_BASE = Path("outputs/clem_sigma_sweep_remote")
 PROBE_BASE = Path("outputs/clem_probe_sweep_fashion_remote")
+AR1_BASE   = Path("outputs/clem_drift_kernel_ar1_remote")
+N25_BASE   = Path("outputs/clem_n25_fashion_s23_remote")
+S23_GLOB   = "gaingrid_1p0/vifamily_blockdiag/adapt_probes_P500_sel-greedy/w50"
 
 
 def load_terminal(base: Path, prior: str, sub: str, glob_path: str) -> np.ndarray:
@@ -61,14 +64,60 @@ def load_probe(prior: str, P: int) -> np.ndarray:
                          f"gaingrid_1p0/vifamily_blockdiag/adapt_probes_P{P}_sel-greedy/w50")
 
 
-# ---------- compose figure (3 vertical panels = full-width panels) ----------
-fig, axes = plt.subplots(
-    3, 1, figsize=(5.8, 8.4),
-    gridspec_kw={"hspace": 0.66},
-)
+def two_category_panel(ax, x_seedsets, x_const, tick_labels, ylabel, annotation):
+    """Render a 2-category point-with-errorbar + per-seed swarm panel matching
+    the visual style of panel a. ``x_seedsets`` is a dict {x_pos: per-seed gap
+    array} drawn as swarm+errorbar; ``x_const`` is an optional
+    {x_pos: (mean, ci, color)} reference point drawn as a lone errorbar.
+    Returns dict of {x_pos: (mean, n)} for reporting."""
+    rng = np.random.default_rng(7)
+    info = {}
+    for xp, gaps in sorted(x_seedsets.items()):
+        gaps = np.asarray(gaps)
+        n = gaps.size
+        if n == 0:
+            info[xp] = (np.nan, 0)
+            continue
+        jx = rng.uniform(-0.08, 0.08, size=n)
+        ax.scatter(xp + jx, gaps, marker='o', s=14, color=PALETTE['blue'],
+                   alpha=0.30, edgecolors='none', zorder=1.5)
+        mean = gaps.mean()
+        ci = 1.96 * gaps.std(ddof=1) / math.sqrt(n) if n >= 2 else 0.0
+        ax.errorbar([xp], [mean], yerr=[ci], marker='s', capsize=3, ms=6,
+                    color=PALETTE['blue'], lw=1.8,
+                    mfc='white', mec=PALETTE['blue'], mew=1.3,
+                    ecolor=PALETTE['blue'],
+                    elinewidth=1.2, capthick=1.2, zorder=4)
+        info[xp] = (mean, n)
+    if x_const:
+        for xp, (mean, ci, color) in x_const.items():
+            ax.errorbar([xp], [mean], yerr=[ci], marker='D', capsize=3, ms=6,
+                        color=color, lw=1.8,
+                        mfc='white', mec=color, mew=1.3,
+                        ecolor=color, elinewidth=1.2, capthick=1.2, zorder=4)
+            info[xp] = (mean, None)
+    ax.axhline(0, color='k', lw=0.8, alpha=0.6)
+    ax.set_xticks(list(range(len(tick_labels))))
+    ax.set_xticklabels(tick_labels)
+    ax.set_xlim(-0.5, len(tick_labels) - 0.5)
+    ax.set_ylabel(ylabel)
+    ax.text(0.5, 1.02, annotation,
+            transform=ax.transAxes, fontsize=plt.rcParams['axes.titlesize'],
+            ha='center', va='bottom')
+    return info
+
+
+# ---------- compose figure (3×2 GridSpec: a/b, c spanning, d/e) ----------
+fig = plt.figure(figsize=(7.0, 9.2))
+gs = fig.add_gridspec(3, 2, hspace=0.62, wspace=0.34)
+ax_a = fig.add_subplot(gs[0, 0])
+ax_b = fig.add_subplot(gs[0, 1])
+ax_c = fig.add_subplot(gs[1, :])
+ax_d = fig.add_subplot(gs[2, 0])
+ax_e = fig.add_subplot(gs[2, 1])
 
 # ── Panel a: σ_step inverted-U ────────────────────────────────────────────
-ax = axes[0]
+ax = ax_a
 sig_vals = [s for s, _ in SIGMAS]
 deltas, ci_d, p_vals = [], [], []
 per_seed_a = []  # per-σ list of per-seed FAB-MM gaps for bee-swarm overlay
@@ -115,7 +164,7 @@ ax.text(0.5, 1.02, r'drift-severity sweep   $P{=}500$, 8 seeds',
         transform=ax.transAxes, fontsize=plt.rcParams['axes.titlesize'],
         ha='center', va='bottom')
 ax.set_xticks(sig_vals)
-ax.set_xticklabels([f"{s:.3f}" for s in sig_vals])
+ax.set_xticklabels([f"{s:.3f}" for s in sig_vals], fontsize=6.5)
 
 # Tighten y-limits to data
 y_lo = min(deltas.min() - max(ci_d) - 0.02, -0.02)
@@ -136,7 +185,7 @@ ax.annotate(f'peak $\\Delta=+{deltas[i_peak]:.2f}$',
             arrowprops=dict(arrowstyle='-', color=PALETTE['neutral_mid'], lw=0.7))
 
 # ── Panel b: probe-pool flat ─────────────────────────────────────────────
-ax = axes[1]
+ax = ax_b
 deltas_b, ci_b, p_b = [], [], []
 per_seed_b = []
 for P in PROBES:
@@ -177,13 +226,13 @@ ax.text(0.5, 1.02, r'probe-pool sweep   $\sigma_\theta{=}0.020$, 12 seeds',
         transform=ax.transAxes, fontsize=plt.rcParams['axes.titlesize'],
         ha='center', va='bottom')
 ax.set_xticks(PROBES)
-ax.set_xticklabels([str(p) for p in PROBES])
+ax.set_xticklabels([str(p) for p in PROBES], fontsize=6.5)
 ax.set_ylim(-0.02, 0.40)
 # Per Rule 1: statistical summary moved to LaTeX caption.
 # Panel reads cleanly with only the data, error bars and per-seed swarm.
 
 # ── Panel c: drift trace overlay ──────────────────────────────────────────
-ax = axes[2]
+ax = ax_c
 SIGMA_THETA = 0.02
 N_W = 50
 N_S = 12
@@ -224,23 +273,53 @@ ax.set_xlim(0, N_W - 1)
 ax.set_ylim(0, 0.25)
 panel_c_handles, panel_c_labels = ax.get_legend_handles_labels()
 
-# Panel labels (a, b, c)
-for letter, ax_ in zip('abc', axes):
+# ── Panel d: drift dynamics (Brownian vs AR(1)) ───────────────────────────
+ax = ax_d
+brownian_gap = load_sigma("fab", "sig020") - load_sigma("weak", "sig020")
+ar1_gap = (load_terminal(AR1_BASE, "fab", "", S23_GLOB)
+           - load_terminal(AR1_BASE, "weak", "", S23_GLOB))
+info_d = two_category_panel(
+    ax,
+    {0: brownian_gap, 1: ar1_gap},
+    None,
+    ["Brownian", "AR(1)"],
+    r'FAB$-$MM  cal accuracy gap',
+    r'drift dynamics   $\sigma_\theta{=}0.020$',
+)
+
+# ── Panel e: mesh size (N=16 vs N=25) ─────────────────────────────────────
+ax = ax_e
+n25_gap = (load_terminal(N25_BASE, "fab", "", S23_GLOB)
+           - load_terminal(N25_BASE, "weak", "", S23_GLOB))
+N16_MEAN, N16_SE = 0.272, 0.076
+ref_color = ROLE_COLORS.get('theory', PALETTE['neutral_dark'])
+info_e = two_category_panel(
+    ax,
+    {1: n25_gap},
+    {0: (N16_MEAN, 1.96 * N16_SE, ref_color)},
+    [r'$N{=}16$', r'$N{=}25$'],
+    r'FAB$-$MM  cal accuracy gap',
+    r'mesh size   $\sigma_\theta{=}0.020$',
+)
+
+# Panel labels (a, b, c, d, e)
+for letter, ax_ in zip('abcde', (ax_a, ax_b, ax_c, ax_d, ax_e)):
     set_panel_label(ax_, letter, fontsize=12)
 
-# Shared legend at the top of the figure (above panel-condition annotations).
-# No suptitle — figure title is in the LaTeX caption. Split into two centered
-# rows so the full-width 3x1 layout does not squeeze or left-align legend text.
+# Shared reference legend at the top of the figure (built from panel c
+# handles). No suptitle — figure title is in the LaTeX caption. Split into two
+# centered rows so the layout does not squeeze or left-align legend text.
 sim_h, sim_l = panel_c_handles[:2], panel_c_labels[:2]
 ref_h, ref_l = panel_c_handles[2:], panel_c_labels[2:]
 fig.legend(sim_h, sim_l, loc='upper center', bbox_to_anchor=(0.5, 0.995),
            ncol=2, fontsize=8.0, frameon=False, handlelength=1.6,
            columnspacing=1.3)
-fig.legend(ref_h, ref_l, loc='upper center', bbox_to_anchor=(0.5, 0.965),
+fig.legend(ref_h, ref_l, loc='upper center', bbox_to_anchor=(0.5, 0.972),
            ncol=3, fontsize=8.0, frameon=False, handlelength=1.6,
            columnspacing=1.1)
 
-fig.subplots_adjust(top=0.88, bottom=0.07, left=0.17, right=0.97,
-                    hspace=0.70)
+fig.subplots_adjust(top=0.93, bottom=0.06, left=0.10, right=0.97,
+                    hspace=0.62, wspace=0.34)
 
-save_figure(fig, 'experiments/figures/section23_stability')
+save_figure(fig, 'experiments/figures/section23_stability',
+            formats=('pdf', 'svg', 'png'))
