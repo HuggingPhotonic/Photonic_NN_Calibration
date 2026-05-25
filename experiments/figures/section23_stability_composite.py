@@ -101,9 +101,6 @@ def two_category_panel(ax, x_seedsets, x_const, tick_labels, ylabel, annotation)
     ax.set_xticklabels(tick_labels)
     ax.set_xlim(-0.5, len(tick_labels) - 0.5)
     ax.set_ylabel(ylabel)
-    ax.text(0.5, 1.02, annotation,
-            transform=ax.transAxes, fontsize=plt.rcParams['axes.titlesize'],
-            ha='center', va='bottom')
     return info
 
 
@@ -158,11 +155,6 @@ ax.axvline(0.020, color=PALETTE['neutral_mid'], ls=':', lw=0.8, alpha=0.7)
 ax.set_xscale('log')
 ax.set_xlabel(r'drift step $\sigma_\theta$ (rad/window)')
 ax.set_ylabel(r'FAB$-$MM  cal accuracy gap')
-# Panel-condition annotation (inset, not a formal title) — the LaTeX caption
-# carries the figure title; this string identifies the sweep parameters.
-ax.text(0.5, 1.02, r'drift-severity sweep   $P{=}500$, 8 seeds',
-        transform=ax.transAxes, fontsize=plt.rcParams['axes.titlesize'],
-        ha='center', va='bottom')
 ax.set_xticks(sig_vals)
 ax.set_xticklabels([f"{s:.3f}" for s in sig_vals], fontsize=6.5)
 
@@ -222,9 +214,6 @@ ax.axhline(0, color='k', lw=0.8, alpha=0.6)
 ax.set_xscale('log')
 ax.set_xlabel(r'probe-pool size $P$')
 ax.set_ylabel(r'FAB$-$MM  cal accuracy gap')
-ax.text(0.5, 1.02, r'probe-pool sweep   $\sigma_\theta{=}0.020$, 12 seeds',
-        transform=ax.transAxes, fontsize=plt.rcParams['axes.titlesize'],
-        ha='center', va='bottom')
 ax.set_xticks(PROBES)
 ax.set_xticklabels([str(p) for p in PROBES], fontsize=6.5)
 ax.set_ylim(-0.02, 0.40)
@@ -266,9 +255,6 @@ ax.axhline(0.01, color=ROLE_COLORS['Bandyopadhyay 2024'], ls='-.', lw=1.3, alpha
 
 ax.set_xlabel(r'deployment window $w$')
 ax.set_ylabel(r'cumulative |$\Delta\theta$| (rad)')
-ax.text(0.5, 1.02, r'drift trajectory vs published refs',
-        transform=ax.transAxes, fontsize=plt.rcParams['axes.titlesize'],
-        ha='center', va='bottom')
 ax.set_xlim(0, N_W - 1)
 ax.set_ylim(0, 0.25)
 panel_c_handles, panel_c_labels = ax.get_legend_handles_labels()
@@ -292,7 +278,7 @@ ax = ax_e
 n25_gap = (load_terminal(N25_BASE, "fab", "", S23_GLOB)
            - load_terminal(N25_BASE, "weak", "", S23_GLOB))
 N16_MEAN, N16_SE = 0.272, 0.076
-ref_color = ROLE_COLORS.get('theory', PALETTE['neutral_dark'])
+ref_color = PALETTE['neutral_mid']
 info_e = two_category_panel(
     ax,
     {1: n25_gap},
@@ -302,24 +288,22 @@ info_e = two_category_panel(
     r'mesh size   $\sigma_\theta{=}0.020$',
 )
 
-# Panel labels (a, b, c, d, e)
-for letter, ax_ in zip('abcde', (ax_a, ax_b, ax_c, ax_d, ax_e)):
-    set_panel_label(ax_, letter, fontsize=12)
+# Panel labels — panel c is full width, so halve its x-offset to align
+# its label with the left-column labels (a, d).
+set_panel_label(ax_a, 'a', fontsize=12)
+set_panel_label(ax_b, 'b', fontsize=12)
+set_panel_label(ax_c, 'c', x=-0.10, fontsize=12)
+set_panel_label(ax_d, 'd', fontsize=12)
+set_panel_label(ax_e, 'e', fontsize=12)
 
-# Shared reference legend at the top of the figure (built from panel c
-# handles). No suptitle — figure title is in the LaTeX caption. Split into two
-# centered rows so the layout does not squeeze or left-align legend text.
-sim_h, sim_l = panel_c_handles[:2], panel_c_labels[:2]
-ref_h, ref_l = panel_c_handles[2:], panel_c_labels[2:]
-fig.legend(sim_h, sim_l, loc='upper center', bbox_to_anchor=(0.5, 0.995),
-           ncol=2, fontsize=8.0, frameon=False, handlelength=1.6,
-           columnspacing=1.3)
-fig.legend(ref_h, ref_l, loc='upper center', bbox_to_anchor=(0.5, 0.972),
-           ncol=3, fontsize=8.0, frameon=False, handlelength=1.6,
-           columnspacing=1.1)
+# Reference legend centered ABOVE panel c (the trajectory panel it describes).
+ax_c.legend(panel_c_handles, panel_c_labels,
+            loc='lower center', bbox_to_anchor=(0.5, 1.03),
+            ncol=3, fontsize=7.5, frameon=False, handlelength=1.6,
+            columnspacing=1.2)
 
-fig.subplots_adjust(top=0.93, bottom=0.06, left=0.10, right=0.97,
-                    hspace=0.62, wspace=0.34)
+fig.subplots_adjust(top=0.96, bottom=0.06, left=0.12, right=0.97,
+                    hspace=0.85, wspace=0.34)
 
 save_figure(fig, 'experiments/figures/section23_stability',
             formats=('pdf', 'svg', 'png'))
