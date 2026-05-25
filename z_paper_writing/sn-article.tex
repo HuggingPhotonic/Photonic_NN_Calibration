@@ -249,94 +249,95 @@ A single uncalibrated drift trajectory is shown for one representative architect
 
 \subsection{A physics-informed prior improves practical posterior identifiability}\label{subsec:identifiability}
 
-The deployment gap in Section~\ref{subsec:gap} implies that calibration must infer the hidden photonic state before it can correct task output. 
-We therefore isolate state inference from actuator feedback and ask whether a prior derived from fabrication physics makes that state easier to identify from sparse probes. 
-Here, practical posterior identifiability means that the posterior both concentrates and remains aligned with the ground-truth physical state. 
-The comparison is run on one eight-mode Clements mesh. 
-Within each transition and signal-to-noise condition, the prior is the only experimental variable. 
-The likelihood, optimizer, variational budget, probe bank, transition choice and seed allocation are identical across arms. 
-The mesh contains 56 phase coordinates, consisting of 28 internal splitting angles $\theta$ and 28 external phases $\varphi$. 
+The deployment gap in Section~\ref{subsec:gap} implies that calibration must infer the hidden photonic state before it can correct task output.
+We therefore isolate state inference from actuator feedback and ask whether a prior derived from fabrication physics makes that state easier to identify from sparse probes.
+Here, practical posterior identifiability means that the posterior both concentrates and remains aligned with the ground-truth physical state.
+The comparison is run on one eight-mode Clements mesh.
+Within each transition and signal-to-noise condition, the prior is the only experimental variable.
+The likelihood, optimizer, variational budget, probe bank, transition choice and seed allocation are identical across arms.
+The mesh contains 56 phase coordinates, consisting of 28 internal splitting angles $\theta$ and 28 external phases $\varphi$.
 Task recovery across architectures is evaluated in Section~\ref{subsec:architectures}.
 
-The FAB prior is obtained by propagating fabrication tolerances through precomputed 2.5-D variational finite-difference time-domain (varFDTD) simulations of the directional coupler. 
-The propagated tolerances include coupler gap, coupler length, waveguide width, waveguide height and phase-shifter length. 
-This push-forward gives a Gaussian prior structured by parameter block. 
-The splitting angles are strongly constrained, with $\sigma_\theta = 0.095$~rad, whereas the external phases are weakly constrained, with $\sigma_\varphi = \pi/\sqrt{3} \approx 1.81$~rad (Extended Data Fig.~\ref{fig:c4-intuition}a). 
-We compare FAB with two isotropic controls. 
-The moment-matched control, MM, preserves the scalar prior scale by setting each coordinate variance to the RMS of the FAB block variances, but removes the block distinction. 
+The FAB prior is obtained by propagating fabrication tolerances through precomputed 2.5-D variational finite-difference time-domain (varFDTD) simulations of the directional coupler.
+The propagated tolerances include coupler gap, coupler length, waveguide width, waveguide height and phase-shifter length.
+This push-forward gives a Gaussian prior structured by parameter block.
+The splitting angles are strongly constrained, with $\sigma_\theta = 0.095$~rad, whereas the external phases are weakly constrained, with $\sigma_\varphi = \pi/\sqrt{3} \approx 1.81$~rad (Extended Data Fig.~\ref{fig:c4-intuition}a).
+We compare FAB with two isotropic controls.
+The moment-matched control, MM, preserves the scalar prior scale by setting each coordinate variance to the RMS of the FAB block variances, but removes the block distinction.
 The weakly informative control, WEAK, uses an isotropic Gaussian with standard deviation $4\times$ the FAB RMS width.
 
-We evaluated three predeclared outcomes on a 60-seed confirmatory run. 
-Convergence was measured over 720 calibrations in each condition defined by prior, transition model and signal-to-noise ratio (SNR), and a condition was counted as passing if at least $90\%$ of calibrations reached the variational stopping criterion. 
-Posterior concentration was measured by the entropy per dimension on the $\theta$ block, $h_\theta$, where smaller values indicate a narrower posterior. 
-Posterior accuracy was measured by the root-mean-square residual between the posterior mean and the ground-truth $\theta$ phases. 
-Planned paired comparisons were tested with Wilcoxon signed-rank tests on seed-averaged trajectories, with Holm correction at $\alpha=0.05$. 
-Effect sizes are reported as Cohen's $d$.
+The transition model sets how each window's prior is formed from the previous window.
+The frozen transition re-centers on the nominal reference every window and ignores deployment history.
+The posterior relay carries the previous posterior mean forward at the fabrication-scale width.
+The physics relay carries that mean forward and additionally inflates the width by the modeled one-step drift variance.
+On a 60-seed confirmatory run, with the analysis specification fixed in advance, we evaluated three predeclared outcomes that probe numerical convergence, posterior concentration on the $\theta$ block, and posterior mean accuracy.
+Planned paired comparisons use Wilcoxon signed-rank tests with Holm correction, and effect sizes are reported as Cohen's $d$ (Methods).
 
-Prior scale first determines whether variational inference settles. 
-WEAK reaches the convergence threshold in only one of the six conditions. 
-Under the physics-relay transition, its convergence fractions fall to $0.128$ and $0.153$, so most variational runs reach the step budget without settling. 
-FAB passes the convergence threshold in all six conditions, with fractions from $0.996$ to $1.000$. 
-MM also passes in all six conditions, with fractions from $0.953$ to $1.000$ (Fig.~\ref{fig:results2}d; Extended Data Table~\ref{tab:c4-gate}). 
-The convergence result therefore separates prior scale from prior structure. 
-The sparse-probe inverse problem is unstable when the prior is too broad, whereas FAB and its moment-matched control both stabilize inference in the 56-dimensional state space. 
+Prior scale first determines whether variational inference settles.
+A condition pairs a transition with a signal-to-noise ratio (SNR), giving six per prior.
+A condition passes the convergence gate when at least $90\%$ of its 720 calibrations reach the variational stopping criterion.
+WEAK passes in only one of its six conditions.
+Under the physics relay, its convergence fractions fall to $0.128$ and $0.153$, so most variational runs reach the step budget without settling.
+FAB passes in all six conditions, with fractions from $0.996$ to $1.000$.
+MM also passes in all six, with fractions from $0.953$ to $1.000$ (Fig.~\ref{fig:results2}d; Extended Data Table~\ref{tab:c4-gate}).
+The convergence result therefore separates prior scale from prior structure.
+The sparse-probe inverse problem is unstable when the prior is too broad, whereas FAB and its moment-matched control both stabilize inference in the 56-dimensional state space.
 The contribution of the FAB block structure is tested by the FAB versus MM comparisons on posterior concentration and posterior mean accuracy.
 
-Among the configurations that converge, FAB produces a substantially more concentrated posterior on the physically constrained $\theta$ block. 
-The FAB versus MM contrasts, which isolate block structure at matched scalar scale, reject in the predicted direction after Holm correction at both high and low SNR in the frozen transition condition (Extended Data Table~\ref{tab:c4-holm6}, rows A1 and A3). 
-FAB reduces $h_\theta$ relative to MM with $d=-10.3$ at high SNR and $d=-16.1$ at low SNR, both with $p<10^{-15}$. 
-The broader FAB versus WEAK comparison also rejects in the predicted direction at high SNR, with $d=-10.8$ and $p<10^{-15}$ (Fig.~\ref{fig:results2}a,b; Extended Data Table~\ref{tab:c4-holm6}, row A2). 
-This separation is not driven by a small number of outlying seeds. 
-In the frozen high-SNR condition, every one of the 60 seeds has a smaller posterior standard deviation on the $\theta$ block under FAB than under either isotropic control (Extended Data Fig.~\ref{fig:c4-intuition}b). 
-The narrowing remains calibrated rather than overconfident. 
+Among the configurations that converge, FAB produces a substantially more concentrated posterior on the physically constrained $\theta$ block.
+Posterior concentration is measured by the entropy per dimension on the $\theta$ block, $h_\theta$, where smaller values indicate a narrower posterior.
+The FAB versus MM contrasts, which isolate block structure at matched scalar scale, reject in the predicted direction after Holm correction at both high and low SNR under the frozen transition (Extended Data Table~\ref{tab:c4-holm6}).
+FAB reduces $h_\theta$ relative to MM with $d=-10.3$ at high SNR and $d=-16.1$ at low SNR, both with $p<10^{-15}$.
+The broader FAB versus WEAK comparison also rejects in the predicted direction at high SNR, with $d=-10.8$ and $p<10^{-15}$ (Fig.~\ref{fig:results2}a,b).
+This separation is not driven by a small number of outlying seeds.
+In the frozen high-SNR condition, every one of the 60 seeds has a smaller posterior standard deviation on the $\theta$ block under FAB than under either isotropic control (Extended Data Fig.~\ref{fig:c4-intuition}b).
+The narrowing remains calibrated rather than overconfident.
 Under the frozen benchmark, FAB gives $\theta$-block coverage of $0.955$ at both SNR levels, within the planned admissible band.
 
-Posterior concentration is useful only when the posterior remains centered on the physical state. 
-FAB also lowers the posterior mean error. 
-The FAB versus MM contrasts on the RMS $\theta$ residual reject in the predicted direction after Holm correction at both high and low SNR in the frozen transition condition (Extended Data Table~\ref{tab:c4-holm6}, rows A1 and A3). 
-Against MM, the FAB posterior mean has smaller RMS residual with $d=-5.41$ at high SNR and $d=-5.65$ at low SNR, both with $p<10^{-15}$. 
-The FAB versus WEAK comparison at high SNR also rejects, with $d=-5.59$ and $p<10^{-15}$ (Extended Data Table~\ref{tab:c4-holm6}, row A2). 
-The advantage is therefore not limited to the noise-dominated regime. 
-Even when the likelihood is informative, sparse probes leave the 56-dimensional state underdetermined per coordinate, and the prior informed by physics moves the posterior mean closer to the ground truth. 
-The same accuracy conclusion holds across transition models in the primary diagonal variational analysis. 
-Replacing the frozen transition with the physics relay further reduces the RMS residual under FAB relative to both the frozen transition and posterior-relay baselines (Extended Data Table~\ref{tab:c4-holm6}, rows B1 and B2). 
-The prior does not make the nonlinear photonic forward map strictly injective. 
+Posterior concentration is useful only when the posterior remains centered on the physical state.
+FAB also lowers the posterior mean error, measured by the root-mean-square residual between the posterior mean and the ground-truth $\theta$ phases.
+The FAB versus MM contrasts on this residual reject in the predicted direction after Holm correction at both high and low SNR under the frozen transition (Extended Data Table~\ref{tab:c4-holm6}).
+Against MM, the FAB posterior mean has smaller RMS residual with $d=-5.41$ at high SNR and $d=-5.65$ at low SNR, both with $p<10^{-15}$.
+The FAB versus WEAK comparison at high SNR also rejects, with $d=-5.59$ and $p<10^{-15}$.
+The advantage is therefore not limited to the noise-dominated regime.
+Even when the likelihood is informative, sparse probes leave the 56-dimensional state underdetermined per coordinate, and the prior informed by physics moves the posterior mean closer to the ground truth.
+The same accuracy conclusion holds across transition models in the primary diagonal variational analysis.
+Replacing the frozen transition with the physics relay further reduces the RMS residual under FAB, relative to both the frozen and posterior-relay baselines.
+The prior does not make the nonlinear photonic forward map strictly injective.
 It concentrates inference into a narrower basin that remains aligned with the true physical state under noisy partial observations.
 
-The posterior improvement also does not come from spending more optimization steps. 
-Across converged configurations, FAB reaches the stopping criterion in fewer gradient updates than either control (Extended Data Table~\ref{tab:c4-steps}; Extended Data Fig.~\ref{fig:c4-steps}). 
-The mean number of updates over converged cells is $1115$ for FAB, compared with $1325$ for MM and $2401$ for WEAK. 
-The paired statistical test was performed on the frozen high-SNR cell, where comparisons against FAB give $d\leq -2.09$ and $p<10^{-9}$. 
+The posterior improvement also does not come from spending more optimization steps.
+Across converged configurations, FAB reaches the stopping criterion in fewer gradient updates than either control (Extended Data Table~\ref{tab:c4-steps}; Extended Data Fig.~\ref{fig:c4-steps}).
+The mean number of updates over converged cells is $1115$ for FAB, compared with $1325$ for MM and $2401$ for WEAK.
+The paired statistical test was performed on the frozen high-SNR cell, where comparisons against FAB give $d\leq -2.09$ and $p<10^{-9}$.
 The prior informed by physics therefore makes variational inference easier, not merely longer.
 
-Two boundaries define the scope of this result. 
-First, the static prior and the transition model are partly overlapping sources of information. 
-The primary diagonal variational analysis shows significant entropy effects for the static-prior contrasts, the transition contrasts and their interaction (Extended Data Table~\ref{tab:c4-holm6}, rows A1 to C1). 
-However, entropy effects that involve the transition model depend on the variational family. 
-We therefore repeated the analysis with a full-covariance posterior on the same 60 seeds. 
-In this robustness check, the static-prior rows A1 to A3 remain significant with comparable or larger effects. 
-The transition-related entropy rows B1 and B2 reverse sign, and the entropy interaction C1 is no longer significant (Extended Data Table~\ref{tab:c4-holm6-fullrank}). 
-The accuracy conclusions are more robust. 
-All RMS residual comparisons remain significant, and the physics relay still improves posterior mean accuracy.
+Two boundaries define the scope of this result.
+First, the static prior and the transition model are partly overlapping sources of information, and the entropy effects that involve the transition model depend on the variational family.
+The primary diagonal variational analysis finds significant entropy effects for the static-prior contrasts, the transition contrasts and their interaction.
+We therefore repeated the analysis with a full-covariance posterior on the same 60 seeds (Extended Data Table~\ref{tab:c4-holm6-fullrank}).
+The static-prior entropy advantage survives, with comparable or larger effects, whereas the transition-related entropy effects weaken and reverse.
+The accuracy conclusions are more robust.
+Every RMS residual comparison remains significant, and the physics relay still improves posterior mean accuracy.
 
-Second, this subsection fixes the platform to one eight-mode Clements mesh and one fabrication data set. 
-Generalization across photonic primitives and task recovery in a closed loop are tested in Section~\ref{subsec:architectures}; stability under deployment conditions is tested in Section~\ref{subsec:stability}. 
-Within these limits, the evidence supports three conclusions. 
-The convergence gate shows that a sufficiently scaled prior stabilizes the sparse-probe inverse problem. 
-The FAB versus MM contrasts show that the physics-derived block structure tightens the $\theta$ posterior and improves posterior mean accuracy beyond scalar scale matching. 
-The full-covariance check supports the static-prior entropy contrasts and all RMS residual contrasts, while showing that transition-related entropy effects are sensitive to the variational family. 
+Second, this subsection fixes the platform to one eight-mode Clements mesh and one fabrication data set.
+Generalization across photonic primitives and task recovery in a closed loop are tested in Section~\ref{subsec:architectures}; stability under deployment conditions is tested in Section~\ref{subsec:stability}.
+Within these limits, the evidence supports three conclusions.
+The convergence gate shows that a sufficiently scaled prior stabilizes the sparse-probe inverse problem.
+The FAB versus MM contrasts show that the physics-derived block structure tightens the $\theta$ posterior and improves posterior mean accuracy beyond scalar scale matching.
+The full-covariance check supports the static-prior entropy contrasts and all RMS residual contrasts, while showing that transition-related entropy effects are sensitive to the variational family.
 This establishes the practical state identifiability needed before evaluating task recovery.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_c4_s22_identifiability.pdf}
-\caption{\textbf{A physics-informed prior improves practical posterior identifiability on the eight-mode Clements mesh.} 
-The confirmatory run uses $N=60$ seeds and 12 deployment windows per seed. 
-\textbf{a,b,} Entropy per dimension, $h_\theta$, on the $\theta$ block under the frozen transition at high SNR (\textbf{a}) and low SNR (\textbf{b}); smaller values indicate a narrower posterior. 
-\textbf{c,} RMS $\theta$ residual between the posterior mean and the ground-truth phases at low SNR. 
-\textbf{d,} Fraction of calibrations reaching the variational stopping criterion within the fixed step budget for each prior, transition model and SNR condition; the dashed line marks the $0.9$ admissibility threshold. 
-In \textbf{a} to \textbf{c}, boxes show the interquartile range of seed-averaged trajectories, whiskers extend to $1.5\times$ the interquartile range, and dots denote individual seed means. 
-Statistical tests follow the planned Holm-corrected paired comparisons described in the text; effect sizes are Cohen's $d$ on paired differences. 
+\caption{\textbf{A physics-informed prior improves practical posterior identifiability on the eight-mode Clements mesh.}
+The confirmatory run uses $N=60$ seeds and 12 deployment windows per seed.
+\textbf{a,b,} Entropy per dimension, $h_\theta$, on the $\theta$ block under the frozen transition at high SNR (\textbf{a}) and low SNR (\textbf{b}); smaller values indicate a narrower posterior.
+\textbf{c,} RMS $\theta$ residual between the posterior mean and the ground-truth phases at low SNR.
+\textbf{d,} Fraction of calibrations reaching the variational stopping criterion within the fixed step budget for each prior, transition model and SNR condition; the dashed line marks the $0.9$ admissibility threshold.
+In \textbf{a} to \textbf{c}, boxes show the interquartile range of seed-averaged trajectories, whiskers extend to $1.5\times$ the interquartile range, and dots denote individual seed means.
+Statistical tests follow the planned Holm-corrected paired comparisons described in the text; effect sizes are Cohen's $d$ on paired differences.
 FAB denotes the fabrication-scale prior informed by physics; MM denotes the moment-matched isotropic prior; WEAK denotes the weakly informative isotropic prior with $4\times$ the FAB RMS width.}
 \label{fig:results2}
 \end{figure}
@@ -641,7 +642,7 @@ Not applicable.
 \subsection*{Data availability}
 The datasets generated and analyzed in this study are organized into four families and deposited as follows.
 
-\textit{Generated by this study.} The deposit covers six data families. The first family is the fabrication-prior provenance: Lumerical varFDTD directional-coupler lookup tables, MODE eigensolver effective-index tables, post-trim MRR ring tables, and Monte-Carlo push-forward samples for all four primitives. The second family is the pretrained classifier and reconstruction checkpoints for the Clements and Reck MZI meshes, the MRR crossbar and the hybrid PIN, on both MNIST and Fashion-MNIST. The third family is the pretrained Yan motion-classifier and motion-generation backbone weights on the three MSR-Action3D archetypes (a01 \textit{high arm wave}, a05 \textit{forward punch}, a15 \textit{side kick}). The fourth family is the per-seed deployment trajectories ($z_w$, $\mu_w$, $\sigma_w$, ELBO trace, optimizer-step counts, convergence flags) for the 50-seed identifiability run and the 15-seed and 30-seed motion-generation runs. The fifth family is the per-seed records for the model-mismatch stress-test of Section~\ref{subsec:limitations}. The sixth family is the source-data CSV files mapped to every main-text figure and Extended Data table. All six families are made available to reviewers as part of the anonymized tarball described under Code availability. At acceptance the same content is deposited in a public Zenodo record under a Creative Commons Attribution 4.0 (CC BY 4.0) license. Each sub-folder of the tarball contains a README that maps files to figure panels, table cells and the corresponding Methods subsection, and lists software versions, random seed, drift kernel and probe-protocol parameters.
+\textit{Generated by this study.} The deposit covers six data families. The first family is the fabrication-prior provenance: Lumerical varFDTD directional-coupler lookup tables, MODE eigensolver effective-index tables, post-trim MRR ring tables, and Monte-Carlo push-forward samples for all four primitives. The second family is the pretrained classifier and reconstruction checkpoints for the Clements and Reck MZI meshes, the MRR crossbar and the hybrid PIN, on both MNIST and Fashion-MNIST. The third family is the pretrained Yan motion-classifier and motion-generation backbone weights on the three MSR-Action3D archetypes (a01 \textit{high arm wave}, a05 \textit{forward punch}, a15 \textit{side kick}). The fourth family is the per-seed deployment trajectories ($z_w$, $\mu_w$, $\sigma_w$, ELBO trace, optimizer-step counts, convergence flags) for the 60-seed identifiability run and the 15-seed and 30-seed motion-generation runs. The fifth family is the per-seed records for the model-mismatch stress-test of Section~\ref{subsec:limitations}. The sixth family is the source-data CSV files mapped to every main-text figure and Extended Data table. All six families are made available to reviewers as part of the anonymized tarball described under Code availability. At acceptance the same content is deposited in a public Zenodo record under a Creative Commons Attribution 4.0 (CC BY 4.0) license. Each sub-folder of the tarball contains a README that maps files to figure panels, table cells and the corresponding Methods subsection, and lists software versions, random seed, drift kernel and probe-protocol parameters.
 
 \textit{Reused public datasets.} The MNIST handwritten-digit dataset~\cite{lecun1998gradient} was obtained from \url{http://yann.lecun.com/exdb/mnist/}; the Fashion-MNIST dataset~\cite{xiao2017fashion} from \url{https://github.com/zalandoresearch/fashion-mnist} (Zalando Research, MIT license); and the MSR-Action3D skeleton dataset~\cite{li2010action} from the Microsoft Research action-recognition benchmark (academic-research license). The exact subset and preprocessing (3-class subset for the motion-generation experiments, joint-coordinate normalization, frame down-sampling) are documented in the Zenodo deposit's \texttt{datasets/} sub-folder.
 
@@ -653,7 +654,7 @@ The datasets generated and analyzed in this study are organized into four famili
 This study did not generate new physical materials. The simulated photonic primitives (8/16/25-mode Clements MZI mesh, 16-mode Reck MZI mesh, 24-MRR crossbar, hybrid PIN photonic-convolutional network) are reproducible from the Lumerical lookup tables, fabrication tolerances and Methods specifications archived in the Zenodo deposit listed above.
 
 \subsection*{Code availability}
-The complete reference implementation is released under the MIT license. It includes the four architecture-specific calibrators (\texttt{ClementsCalibrator}, \texttt{ReckCalibrator}, \texttt{MRRBankCalibrator}, \texttt{PINHybridCalibrator}); the shared variational-inference and Hessian-free Gauss--Newton inner loops (Eq.~\ref{eq:gn-normal}); the Levenberg--Marquardt outer-loop controller; the conjugate-Gaussian shrinkage map (Eq.~\ref{eq:shrinkage}); the Kalman-style across-window relay (Eq.~\ref{eq:relay}); the FAB prior construction pipeline; the Lumerical-driver scripts for varFDTD and MODE LUT generation; the per-seed experiment drivers used for the 50-seed and 15/30-seed sweeps; the model-mismatch stress-test drivers and analysers used for the inverse-crime ablation in Section~\ref{subsec:limitations}; and the analysis and figure-generation notebooks.
+The complete reference implementation is released under the MIT license. It includes the four architecture-specific calibrators (\texttt{ClementsCalibrator}, \texttt{ReckCalibrator}, \texttt{MRRBankCalibrator}, \texttt{PINHybridCalibrator}); the shared variational-inference and Hessian-free Gauss--Newton inner loops (Eq.~\ref{eq:gn-normal}); the Levenberg--Marquardt outer-loop controller; the conjugate-Gaussian shrinkage map (Eq.~\ref{eq:shrinkage}); the Kalman-style across-window relay (Eq.~\ref{eq:relay}); the FAB prior construction pipeline; the Lumerical-driver scripts for varFDTD and MODE LUT generation; the per-seed experiment drivers used for the 60-seed and 15/30-seed sweeps; the model-mismatch stress-test drivers and analysers used for the inverse-crime ablation in Section~\ref{subsec:limitations}; and the analysis and figure-generation notebooks.
 
 For the duration of peer review, an anonymized tarball is provided to reviewers via the journal's confidential file-exchange portal as \texttt{photonic\_\allowbreak bayesian\_\allowbreak calibration\_\allowbreak review.tar.gz} (size ${\approx}2.4$\,GB; SHA-256 checksum included in the upload manifest). The tarball contains the codebase, the trained classifier and reconstruction checkpoints, the Lumerical lookup tables, the per-seed deployment trajectories underlying every figure, and the source-data CSV files mapped to figure panels and table cells. It is rooted at the exact commit used for the published results. A \texttt{REPRODUCE.md} run-book walks reviewers from raw inputs to every figure and table. A Conda \texttt{environment.yml} pins PyTorch~\cite{paszke2019pytorch} 2.x, NumPy, SciPy and scikit-learn. SLURM job templates support cluster reproduction.
 
