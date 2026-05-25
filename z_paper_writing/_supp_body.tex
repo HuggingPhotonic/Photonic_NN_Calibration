@@ -944,15 +944,17 @@ The unified notation used throughout the main paper and these Supplementary Note
 \section*{Extended Data}
 \addcontentsline{toc}{section}{Extended Data}
 
-\noindent The Extended Data figures and tables that follow extend the main results: cross-dataset replication on MNIST (Fig.~\ref{fig:cross_arch_mnist}); $N$-scaling beyond the 16-mode baseline (Fig.~\ref{fig:n25_fab_weak}); the $K_\mathrm{GN}$-ablation mechanism (Fig.~\ref{fig:section25-mechanism}) and $\varepsilon$-robustness sweep (Fig.~\ref{fig:section25-eps-scan}) for the dynamic-drift recipe; and the software-corrector benchmark (Fig.~\ref{fig:fab_vs_residual}). The tables cover the $W=50$ confirmatory $N=10$ extension, the physical-parameter provenance summary (Table~\ref{tab:drift_realism}), the published-drift projection, model-mismatch retention sweeps on both datasets, the EKF $K$-budget sweep, the drift-severity regime, and the $N$-scale rank diagnostic.\par\medskip
+\noindent The Extended Data figures and tables that follow extend the main results: cross-dataset replication on MNIST (Fig.~\ref{fig:cross_arch_mnist}); $N$-scaling beyond the 16-mode baseline (Fig.~\ref{fig:n25_fab_weak}); the $K_\mathrm{GN}$-ablation mechanism (Fig.~\ref{fig:section25-mechanism}) and $\varepsilon$-robustness sweep (Fig.~\ref{fig:section25-eps-scan}) for the dynamic-drift recipe; and the software-corrector benchmark (Fig.~\ref{fig:fab_vs_residual}). The tables cover the $W=50$ confirmatory $N=10$ extension, the physical-parameter provenance summary (Table~\ref{tab:drift_realism}), the published-drift projection, model-mismatch retention sweeps on both datasets, the EKF $K$-budget sweep, the drift-severity regime, the $N$-scale rank diagnostic, and the per-cell deployment-gap and pairwise-comparison summary (Table~\ref{tab:cross_arch_pairwise}).\par\medskip
 \FloatBarrier
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{figures/section23_unified_recovery_mnist.pdf}
-\caption[Cross-architecture recovery on MNIST.]{Cross-architecture deployment recovery on MNIST. Companion to Fig.~\ref{fig:cross_arch}; same architecture-task grid (Clements / Reck / MRR / PIN $\times$ classification / reconstruction) under bit-identical protocol but with MNIST handwritten-digit labels in place of Fashion-MNIST. Recovery ordering FAB $\geq$ MM $\geq$ WEAK is preserved across all eight configurations; absolute gaps are smaller because MNIST has a higher uncalibrated drifted accuracy floor (smaller reference--drifted denominator, see main text).}
+\caption[Cross-architecture recovery on MNIST.]{Cross-architecture deployment recovery on MNIST. Companion to Fig.~\ref{fig:cross_arch}; same architecture-task grid (Clements / Reck / MRR / PIN $\times$ classification / reconstruction) under bit-identical protocol but with MNIST handwritten-digit labels in place of Fashion-MNIST. The per-prior ordering matches the Fashion-MNIST pattern of Fig.~\ref{fig:cross_arch} on the cells where the priors separate, with prior separation again concentrated on the MZI meshes; recovery magnitudes are cell-dependent.}
 \label{fig:cross_arch_mnist}
 \end{figure}
+
+\input{tables/cross_arch_pairwise.tex}
 
 \begin{figure}[tbp]
 \centering

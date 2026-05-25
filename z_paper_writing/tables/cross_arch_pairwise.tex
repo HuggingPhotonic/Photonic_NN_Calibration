@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\caption[Per-cell recovery and pairwise prior comparisons.]{\raggedright\sloppy Per-cell deployment recovery and pairwise prior comparisons at the deepest deployment window ($w=49$), for the 16 cross-architecture cells of Table~\ref{tab:cross_arch_recovery}. Architectures are abbreviated (Clements and Reck, 16-mode MZI meshes; MRR, microring crossbar; PIN, 4-class hybrid); tasks are classification (cls) and reconstruction (rec); datasets are Fashion-MNIST (F) and MNIST (M). The reference (ref) and drifted columns are the trained-state and uncalibrated accuracies for classification and the corresponding PSNR (dB) for reconstruction; the recovery denominator $\mathrm{ref}-\mathrm{drifted}$ is the difference of these two columns and is non-degenerate in every cell. The FAB, MM and WEAK columns are the calibrated values reached under each prior. The three rightmost columns give the paired $t$-test $p$-value for each planned comparison on the per-seed terminal metric; values in bold survive Bonferroni correction at family-wise $\alpha=0.05$ over the 48 cell-by-pair tests (threshold $p<1.04\times10^{-3}$). FAB versus WEAK tests the full physics-informed prior against the weakly informative prior; MM versus WEAK isolates prior scale; FAB versus MM isolates the per-block anisotropy. Pairwise cell tests use paired $t$-tests on shared seed intersections; the entropy and residual ablations of Section~\ref{subsec:identifiability} are a separate, representative analysis tested with nonparametric Wilcoxon signed-rank tests. Prior labels follow Methods §\ref{subsec:arch-instantiation}.}
+\label{tab:cross_arch_pairwise}
+\setlength{\tabcolsep}{1.4pt}{\scriptsize\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Arch. & Task / DS & ref & drifted & FAB & MM & WEAK & FAB--WEAK & MM--WEAK & FAB--MM \\
+\midrule
+Clements & cls / F & 0.706 & 0.286 & 0.672 & 0.357 & 0.286 & $\mathbf{3.1{\times}10^{-8}}$ & $0.05$ & $\mathbf{1.4{\times}10^{-6}}$ \\
+Clements & cls / M & 0.825 & 0.410 & 0.510 & 0.306 & 0.306 & $3.6{\times}10^{-3}$ & $0.44$ & $1.8{\times}10^{-3}$ \\
+Clements & rec / F & 14.2 & 1.8 & 13.5 & 12.6 & 3.7 & $\mathbf{4.0{\times}10^{-11}}$ & $\mathbf{5.2{\times}10^{-10}}$ & $1.2{\times}10^{-3}$ \\
+Clements & rec / M & 13.9 & 4.2 & 13.1 & 12.7 & 5.3 & $\mathbf{2.3{\times}10^{-7}}$ & $\mathbf{7.5{\times}10^{-7}}$ & $\mathbf{3.3{\times}10^{-4}}$ \\
+Reck & cls / F & 0.707 & 0.334 & 0.696 & 0.562 & 0.338 & $\mathbf{1.6{\times}10^{-9}}$ & $\mathbf{4.1{\times}10^{-5}}$ & $3.2{\times}10^{-3}$ \\
+Reck & cls / M & 0.826 & 0.246 & 0.722 & 0.484 & 0.252 & $\mathbf{7.5{\times}10^{-10}}$ & $\mathbf{5.0{\times}10^{-5}}$ & $\mathbf{8.7{\times}10^{-6}}$ \\
+Reck & rec / F & 14.3 & 4.7 & 13.8 & 13.0 & 7.8 & $\mathbf{8.2{\times}10^{-9}}$ & $\mathbf{1.0{\times}10^{-7}}$ & $0.05$ \\
+Reck & rec / M & 13.9 & 5.8 & 13.5 & 12.8 & 8.4 & $\mathbf{3.0{\times}10^{-11}}$ & $\mathbf{2.7{\times}10^{-7}}$ & $0.16$ \\
+MRR & cls / F & 0.843 & 0.353 & 0.760 & 0.784 & 0.720 & $0.03$ & $\mathbf{9.2{\times}10^{-4}}$ & $0.02$ \\
+MRR & cls / M & 0.935 & 0.410 & 0.909 & 0.914 & 0.841 & $\mathbf{3.8{\times}10^{-5}}$ & $\mathbf{3.1{\times}10^{-5}}$ & $0.10$ \\
+MRR & rec / F & 15.2 & 10.0 & 13.2 & 12.5 & 10.5 & $\mathbf{1.7{\times}10^{-10}}$ & $\mathbf{7.3{\times}10^{-8}}$ & $\mathbf{4.6{\times}10^{-5}}$ \\
+MRR & rec / M & 14.5 & 10.2 & 12.6 & 12.1 & 10.5 & $\mathbf{8.1{\times}10^{-12}}$ & $\mathbf{4.6{\times}10^{-10}}$ & $1.3{\times}10^{-3}$ \\
+PIN & cls / F & 0.897 & 0.597 & 0.759 & 0.786 & 0.756 & $0.82$ & $0.25$ & $0.19$ \\
+PIN & cls / M & 0.901 & 0.653 & 0.886 & 0.866 & 0.871 & $0.04$ & $0.61$ & $0.11$ \\
+PIN & rec / F & 14.6 & 5.8 & 13.0 & 13.0 & 13.2 & $0.05$ & $0.05$ & $0.22$ \\
+PIN & rec / M & 12.5 & 7.8 & 12.1 & 12.1 & 12.2 & $0.03$ & $0.04$ & $0.43$ \\
+\midrule
+\multicolumn{7}{@{}l}{Cells surviving Bonferroni (of 16)} & 10 & 10 & 4 \\
+\bottomrule
+\end{tabular}}
+\end{table}
