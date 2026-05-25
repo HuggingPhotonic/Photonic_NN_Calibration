@@ -249,29 +249,24 @@ A single uncalibrated drift trajectory is shown for one representative architect
 
 \subsection{A physics-informed prior improves practical posterior identifiability}\label{subsec:identifiability}
 
-The deployment gap in Section~\ref{subsec:gap} implies that calibration must infer the hidden photonic state before it can correct task output.
-We therefore isolate state inference from actuator feedback and ask whether a prior derived from fabrication physics makes that state easier to identify from sparse probes.
-Here, practical posterior identifiability means that the posterior both concentrates and remains aligned with the ground-truth physical state.
-The comparison is run on one eight-mode Clements mesh.
-Within each transition and signal-to-noise condition, the prior is the only experimental variable.
-The likelihood, optimizer, variational budget, probe bank, transition choice and seed allocation are identical across arms.
-The mesh contains 56 phase coordinates, consisting of 28 internal splitting angles $\theta$ and 28 external phases $\varphi$.
+The deployment gap in Section~\ref{subsec:gap} implies that calibration must first infer the hidden photonic state before it can correct task output.
+We therefore isolate state inference from actuator feedback on the device-level digital twin, where the true deployed state is known.
+We ask whether a prior built from fabrication physics makes that state easier to identify from sparse probes.
+Here, practical posterior identifiability means that the posterior both concentrates and stays aligned with that true state.
+The test fixes one eight-mode Clements mesh with 56 phase coordinates, 28 internal splitting angles $\theta$ and 28 external phases $\varphi$, and varies only the prior across arms.
 Task recovery across architectures is evaluated in Section~\ref{subsec:architectures}.
 
-The FAB prior is obtained by propagating fabrication tolerances through precomputed 2.5-D variational finite-difference time-domain (varFDTD) simulations of the directional coupler.
-The propagated tolerances include coupler gap, coupler length, waveguide width, waveguide height and phase-shifter length.
-This push-forward gives a Gaussian prior structured by parameter block.
-The splitting angles are strongly constrained, with $\sigma_\theta = 0.095$~rad, whereas the external phases are weakly constrained, with $\sigma_\varphi = \pi/\sqrt{3} \approx 1.81$~rad (Extended Data Fig.~\ref{fig:c4-intuition}a).
-We compare FAB with two isotropic controls.
-The moment-matched control, MM, preserves the scalar prior scale by setting each coordinate variance to the RMS of the FAB block variances, but removes the block distinction.
-The weakly informative control, WEAK, uses an isotropic Gaussian with standard deviation $4\times$ the FAB RMS width.
+The fabrication-scale (FAB) prior is built by propagating fabrication tolerances through 2.5-D variational finite-difference time-domain (varFDTD) simulations of the directional coupler.
+The resulting Gaussian prior is structured by parameter block.
+It tightly constrains the splitting angles at $\sigma_\theta = 0.095$~rad while leaving the external phases nearly unconstrained at $\sigma_\varphi = \pi/\sqrt{3} \approx 1.81$~rad (Extended Data Fig.~\ref{fig:c4-intuition}a).
+Two isotropic controls remove this block structure.
+The moment-matched control (MM) keeps the FAB scalar scale but flattens the per-block variances.
+The weakly informative control (WEAK) is isotropic and $4\times$ wider than the FAB RMS width.
 
 The transition model sets how each window's prior is formed from the previous window.
-The frozen transition re-centers on the nominal reference every window and ignores deployment history.
-The posterior relay carries the previous posterior mean forward at the fabrication-scale width.
-The physics relay carries that mean forward and additionally inflates the width by the modeled one-step drift variance.
-On a 60-seed confirmatory run, with the analysis specification fixed in advance, we evaluated three predeclared outcomes that probe numerical convergence, posterior concentration on the $\theta$ block, and posterior mean accuracy.
-Planned paired comparisons use Wilcoxon signed-rank tests with Holm correction, and effect sizes are reported as Cohen's $d$ (Methods).
+The frozen baseline re-centers on the nominal reference every window and ignores deployment history.
+The posterior relay carries the previous posterior mean forward at the fabrication width, and the physics relay additionally inflates that width by the modeled one-step drift variance.
+On a 60-seed confirmatory run with the analysis plan fixed in advance, planned contrasts use Holm-corrected paired Wilcoxon tests with Cohen's $d$ effect sizes (Methods).
 
 Prior scale first determines whether variational inference settles.
 A condition pairs a transition with a signal-to-noise ratio (SNR), giving six per prior.
@@ -288,45 +283,35 @@ Among the configurations that converge, FAB produces a substantially more concen
 Posterior concentration is measured by the entropy per dimension on the $\theta$ block, $h_\theta$, where smaller values indicate a narrower posterior.
 The FAB versus MM contrasts, which isolate block structure at matched scalar scale, reject in the predicted direction after Holm correction at both high and low SNR under the frozen transition (Extended Data Table~\ref{tab:c4-holm6}).
 FAB reduces $h_\theta$ relative to MM with $d=-10.3$ at high SNR and $d=-16.1$ at low SNR, both with $p<10^{-15}$.
-The broader FAB versus WEAK comparison also rejects in the predicted direction at high SNR, with $d=-10.8$ and $p<10^{-15}$ (Fig.~\ref{fig:results2}a,b).
-This separation is not driven by a small number of outlying seeds.
-In the frozen high-SNR condition, every one of the 60 seeds has a smaller posterior standard deviation on the $\theta$ block under FAB than under either isotropic control (Extended Data Fig.~\ref{fig:c4-intuition}b).
-The narrowing remains calibrated rather than overconfident.
-Under the frozen benchmark, FAB gives $\theta$-block coverage of $0.955$ at both SNR levels, within the planned admissible band.
+The broader FAB versus WEAK comparison also rejects at high SNR, with $d=-10.8$ and $p<10^{-15}$ (Fig.~\ref{fig:results2}a,b).
+This separation is not driven by a few outlying seeds.
+In the frozen high-SNR condition, all 60 seeds have a smaller posterior standard deviation on the $\theta$ block under FAB than under either control (Extended Data Fig.~\ref{fig:c4-intuition}b).
+The narrowing stays calibrated rather than overconfident, with $\theta$-block coverage of $0.955$ at both SNR levels under the frozen benchmark, within the planned admissible band.
 
-Posterior concentration is useful only when the posterior remains centered on the physical state.
+Posterior concentration is useful only when the posterior stays centered on the true state.
 FAB also lowers the posterior mean error, measured by the root-mean-square residual between the posterior mean and the ground-truth $\theta$ phases.
-The FAB versus MM contrasts on this residual reject in the predicted direction after Holm correction at both high and low SNR under the frozen transition (Extended Data Table~\ref{tab:c4-holm6}).
+The FAB versus MM contrasts on this residual reject after Holm correction at both high and low SNR under the frozen transition (Extended Data Table~\ref{tab:c4-holm6}).
 Against MM, the FAB posterior mean has smaller RMS residual with $d=-5.41$ at high SNR and $d=-5.65$ at low SNR, both with $p<10^{-15}$.
 The FAB versus WEAK comparison at high SNR also rejects, with $d=-5.59$ and $p<10^{-15}$.
 The advantage is therefore not limited to the noise-dominated regime.
-Even when the likelihood is informative, sparse probes leave the 56-dimensional state underdetermined per coordinate, and the prior informed by physics moves the posterior mean closer to the ground truth.
-The same accuracy conclusion holds across transition models in the primary diagonal variational analysis.
-Replacing the frozen transition with the physics relay further reduces the RMS residual under FAB, relative to both the frozen and posterior-relay baselines.
-The prior does not make the nonlinear photonic forward map strictly injective.
-It concentrates inference into a narrower basin that remains aligned with the true physical state under noisy partial observations.
+Even when the likelihood is informative, sparse probes leave the 56-dimensional state underdetermined per coordinate, and the FAB prior moves the posterior mean closer to the truth.
+Replacing the frozen transition with the physics relay reduces the FAB RMS residual further, relative to both the frozen and posterior-relay baselines.
+The FAB prior does not make the nonlinear photonic forward map strictly injective; it concentrates inference into a narrower basin that stays aligned with the true state under noisy partial observations.
 
 The posterior improvement also does not come from spending more optimization steps.
 Across converged configurations, FAB reaches the stopping criterion in fewer gradient updates than either control (Extended Data Table~\ref{tab:c4-steps}; Extended Data Fig.~\ref{fig:c4-steps}).
 The mean number of updates over converged cells is $1115$ for FAB, compared with $1325$ for MM and $2401$ for WEAK.
-The paired statistical test was performed on the frozen high-SNR cell, where comparisons against FAB give $d\leq -2.09$ and $p<10^{-9}$.
-The prior informed by physics therefore makes variational inference easier, not merely longer.
+The paired test on the frozen high-SNR cell gives $d\leq -2.09$ and $p<10^{-9}$ against FAB.
+The FAB prior therefore makes variational inference easier, not merely longer.
 
-Two boundaries define the scope of this result.
-First, the static prior and the transition model are partly overlapping sources of information, and the entropy effects that involve the transition model depend on the variational family.
-The primary diagonal variational analysis finds significant entropy effects for the static-prior contrasts, the transition contrasts and their interaction.
-We therefore repeated the analysis with a full-covariance posterior on the same 60 seeds (Extended Data Table~\ref{tab:c4-holm6-fullrank}).
-The static-prior entropy advantage survives, with comparable or larger effects, whereas the transition-related entropy effects weaken and reverse.
-The accuracy conclusions are more robust.
-Every RMS residual comparison remains significant, and the physics relay still improves posterior mean accuracy.
-
-Second, this subsection fixes the platform to one eight-mode Clements mesh and one fabrication data set.
-Generalization across photonic primitives and task recovery in a closed loop are tested in Section~\ref{subsec:architectures}; stability under deployment conditions is tested in Section~\ref{subsec:stability}.
-Within these limits, the evidence supports three conclusions.
-The convergence gate shows that a sufficiently scaled prior stabilizes the sparse-probe inverse problem.
-The FAB versus MM contrasts show that the physics-derived block structure tightens the $\theta$ posterior and improves posterior mean accuracy beyond scalar scale matching.
-The full-covariance check supports the static-prior entropy contrasts and all RMS residual contrasts, while showing that transition-related entropy effects are sensitive to the variational family.
-This establishes the practical state identifiability needed before evaluating task recovery.
+Two boundaries qualify this result.
+First, the static prior and the transition model are partly overlapping sources of information, so we checked robustness to the variational family.
+The FAB entropy advantage survives a full-covariance reanalysis on the same 60 seeds, as do all accuracy contrasts.
+The transition-related entropy effects, in contrast, become sensitive to the variational family (Extended Data Table~\ref{tab:c4-holm6-fullrank}).
+Second, the test is confined to one eight-mode Clements mesh and one fabrication data set.
+Generalization across primitives and closed-loop task recovery follow in Section~\ref{subsec:architectures}, and stability under varied deployment conditions in Section~\ref{subsec:stability}.
+Within these limits, a sufficiently scaled prior stabilizes the sparse-probe inverse problem, and the physics-derived block structure further tightens and centers the $\theta$ posterior beyond scalar scale matching.
+This establishes the practical posterior identifiability needed before evaluating task recovery.
 
 \begin{figure}[htbp]
 \centering
@@ -338,7 +323,7 @@ The confirmatory run uses $N=60$ seeds and 12 deployment windows per seed.
 \textbf{d,} Fraction of calibrations reaching the variational stopping criterion within the fixed step budget for each prior, transition model and SNR condition; the dashed line marks the $0.9$ admissibility threshold.
 In \textbf{a} to \textbf{c}, boxes show the interquartile range of seed-averaged trajectories, whiskers extend to $1.5\times$ the interquartile range, and dots denote individual seed means.
 Statistical tests follow the planned Holm-corrected paired comparisons described in the text; effect sizes are Cohen's $d$ on paired differences.
-FAB denotes the fabrication-scale prior informed by physics; MM denotes the moment-matched isotropic prior; WEAK denotes the weakly informative isotropic prior with $4\times$ the FAB RMS width.}
+FAB denotes the fabrication-scale, physics-informed prior; MM denotes the moment-matched isotropic prior; WEAK denotes the weakly informative isotropic prior, $4\times$ wider than the FAB RMS width.}
 \label{fig:results2}
 \end{figure}
 
