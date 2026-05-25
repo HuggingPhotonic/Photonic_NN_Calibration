@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption[Holm-corrected identifiability tests ($N=50$).]{\raggedright\sloppy Statistical tests of identifiability on the $N{=}50$-seed run. Each row is a paired comparison across seeds on the per-seed mean of the 12-window trajectory, evaluated for two metrics: the per-dimension posterior entropy on the $\theta$ block ($h_\theta$, nats; smaller means a narrower posterior) and the root-mean-square error between the posterior mean and the ground-truth phases ($\theta$ residual, radians). Rows A1--B2 use one-sided tests in the direction shown (column A smaller than column B); row C1 is a two-sided interaction contrast comparing the physics-vs-moment-matched difference across transition models. $d$ denotes Cohen's $d$ for paired differences (magnitudes above $0.8$ are conventionally large). Family-wise error across the six contrasts is controlled at $\alpha{=}0.05$ by Holm's sequentially rejective procedure \cite{holm1979simple}, and each paired test is a Wilcoxon signed-rank test \cite{wilcoxon1945individual}. $\checkmark$ marks a Holm-adjusted rejection in the stated direction; all six contrasts are rejected on both metrics. The shaded row marks the strongest-effect contrast (largest paired $|d|$ on both metrics); the strongest $|d|$ in each metric column is in bold. Prior labels (FAB / MM / WEAK), transition-model labels and SNR conventions follow Methods §\ref{subsec:identifiability}.}
+\caption[Holm-corrected identifiability tests ($N=60$).]{\raggedright\sloppy Statistical tests of identifiability on the $N{=}60$-seed run. Each row is a paired comparison across seeds on the per-seed mean of the 12-window trajectory, evaluated for two metrics: the per-dimension posterior entropy on the $\theta$ block ($h_\theta$, nats; smaller means a narrower posterior) and the root-mean-square error between the posterior mean and the ground-truth phases ($\theta$ residual, radians). Rows A1--B2 use one-sided tests in the direction shown (column A smaller than column B); row C1 is a two-sided interaction contrast comparing the physics-vs-moment-matched difference across transition models. $d$ denotes Cohen's $d$ for paired differences (magnitudes above $0.8$ are conventionally large). Family-wise error across the six contrasts is controlled at $\alpha{=}0.05$ by Holm's sequentially rejective procedure \cite{holm1979simple}, and each paired test is a Wilcoxon signed-rank test \cite{wilcoxon1945individual}. $\checkmark$ marks a Holm-adjusted rejection in the stated direction; all six contrasts are rejected on both metrics. The shaded row marks the strongest-effect contrast (largest paired $|d|$ on both metrics); the strongest $|d|$ in each metric column is in bold. Prior labels (FAB / MM / WEAK), transition-model labels and SNR conventions follow Methods §\ref{subsec:identifiability}.}
 \label{tab:c4-holm6}
 \setlength{\tabcolsep}{3pt}{\footnotesize\begin{tabular}{@{}llrrcrrc@{}}
 \toprule
@@ -8,12 +8,12 @@
  \cmidrule(lr){3-5} \cmidrule(lr){6-8}
 ID & Contrast & $d$ & $p$ & rej. & $d$ & $p$ & rej. \\
 \midrule
-A1 & FAB vs.\ MM,\ frozen,\ hi-SNR & $-10.01$ & $<\!10^{-15}$ & \checkmark & $-5.43$ & $<\!10^{-15}$ & \checkmark \\
-A2 & FAB vs.\ WEAK,\ frozen,\ hi-SNR & $-10.52$ & $<\!10^{-15}$ & \checkmark & $-5.73$ & $<\!10^{-15}$ & \checkmark \\
-\rowcolor{winshade}A3 & FAB vs.\ MM,\ frozen,\ low-SNR & $\mathbf{-16.27}$ & $<\!10^{-15}$ & \checkmark & $\mathbf{-6.09}$ & $<\!10^{-15}$ & \checkmark \\
-B1 & Physics-relay vs.\ Frozen,\ FAB,\ hi-SNR & $-1.99$ & $<\!10^{-15}$ & \checkmark & $-1.78$ & $<\!10^{-15}$ & \checkmark \\
-B2 & Physics-relay vs.\ Post.-relay,\ FAB,\ hi-SNR & $-3.19$ & $<\!10^{-15}$ & \checkmark & $-4.44$ & $<\!10^{-15}$ & \checkmark \\
-C1 & Interaction $\Delta_\text{PR}-\Delta_\text{FR}$ (2-sided) & $+4.23$ & $<\!10^{-15}$ & \checkmark & $+4.79$ & $<\!10^{-15}$ & \checkmark \\
+A1 & FAB vs.\ MM,\ frozen,\ hi-SNR & $-10.31$ & $<\!10^{-15}$ & \checkmark & $-5.41$ & $<\!10^{-15}$ & \checkmark \\
+A2 & FAB vs.\ WEAK,\ frozen,\ hi-SNR & $-10.84$ & $<\!10^{-15}$ & \checkmark & $-5.59$ & $<\!10^{-15}$ & \checkmark \\
+\rowcolor{winshade}A3 & FAB vs.\ MM,\ frozen,\ low-SNR & $\mathbf{-16.14}$ & $<\!10^{-15}$ & \checkmark & $\mathbf{-5.65}$ & $<\!10^{-15}$ & \checkmark \\
+B1 & Physics-relay vs.\ Frozen,\ FAB,\ hi-SNR & $-1.97$ & $<\!10^{-15}$ & \checkmark & $-1.84$ & $<\!10^{-15}$ & \checkmark \\
+B2 & Physics-relay vs.\ Post.-relay,\ FAB,\ hi-SNR & $-3.26$ & $<\!10^{-15}$ & \checkmark & $-4.47$ & $<\!10^{-15}$ & \checkmark \\
+C1 & Interaction $\Delta_\text{PR}-\Delta_\text{FR}$ (2-sided) & $+4.24$ & $<\!10^{-15}$ & \checkmark & $+4.85$ & $<\!10^{-15}$ & \checkmark \\
 \midrule
 \multicolumn{2}{l}{\textbf{Directional rejections}} & \multicolumn{3}{c}{6/6} & \multicolumn{3}{c}{6/6} \\
 \bottomrule

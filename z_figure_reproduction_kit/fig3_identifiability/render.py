@@ -53,7 +53,7 @@ apply_paper_style(font_size=9)
 
 # ── Paths ────────────────────────────────────────────────────────────────
 REPO_ROOT = HERE.parent.parent
-DATA_DIR = REPO_ROOT / "outputs" / "clements_c4_n60_50seed"
+DATA_DIR = REPO_ROOT / "outputs" / "clements_c4_n60"
 OUT_BASE = REPO_ROOT / "z_paper_writing" / "figures" / "fig_c4_s22_identifiability"
 
 # ── Schema constants ─────────────────────────────────────────────────────
