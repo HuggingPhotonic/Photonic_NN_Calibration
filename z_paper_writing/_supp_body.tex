@@ -772,7 +772,7 @@ Block-anisotropy of $\Sigma_\mathrm{prior}$ therefore propagates directly into $
 
 \textbf{Result.} Equation~(\ref{eq:supp_shrinkage_proof}) closes the loop. Substituting back into~(\ref{eq:supp_dynamics_ar1}) propagates the corrected state forward to window $w+1$ via the relay~(\ref{eq:supp_relay}).
 
-\textbf{Implementation note.} The main-text control update of Eq.~(main:shrinkage), $W^{(j)} = (\sigma_\mathrm{FAB}^{(j)})^2 / ((\sigma_\mathrm{FAB}^{(j)})^2 + \sigma_q^2)$ with the single empirical scalar $\sigma_q = 0.005$, is the diagonal James--Stein form above with $\sigma_w^{(j)}$ replaced by $\sigma_q$. The replacement is justified at the $K{=}16$ probe budget used throughout, where the converged posterior is sufficiently tight that $\sigma_w^{(j)} \!\ll\! \sigma_\mathrm{FAB}^{(j)}$ on both blocks and the per-coordinate $S_w^{(j)}$ saturates at $\approx 1$ on the loose block ($\varphi$) and remains $\approx 1$ on the tight block ($\theta$). Two consequences follow. First, the posterior covariance $\Sigma_w$ enters the closed-loop calibrator only through adaptive-probe selection (Algorithm~\ref{alg:probes}), not through the control gain $W$. Second, the MAP-style fixed-anchor ablation of §\ref{subsec:architectures} therefore isolates exactly the probe-selection contribution of $\Sigma_w$, leaving the control law unchanged. Algorithm~\ref{alg:control} pseudocode evaluates Eq.~(main:shrinkage) directly; the matrix form $S_w$ above is the underlying MMSE derivation, retained here for traceability.
+\textbf{Implementation note.} The main-text control update of Eq.~(main:shrinkage), $W^{(j)} = (\sigma_\mathrm{FAB}^{(j)})^2 / ((\sigma_\mathrm{FAB}^{(j)})^2 + \sigma_q^2)$ with the single empirical scalar $\sigma_q = 0.005$, is the diagonal James--Stein form above with $\sigma_w^{(j)}$ replaced by $\sigma_q$. The replacement is justified at the $K{=}16$ probe budget used throughout, where the converged posterior is sufficiently tight that $\sigma_w^{(j)} \!\ll\! \sigma_\mathrm{FAB}^{(j)}$ on both blocks and the per-coordinate $S_w^{(j)}$ saturates at $\approx 1$ on the loose block ($\varphi$) and remains $\approx 1$ on the tight block ($\theta$). Two consequences follow. First, the posterior covariance $\Sigma_w$ does not enter the instantaneous control gain $W$; it enters the loop through the across-window relay and through adaptive-probe selection (Algorithm~\ref{alg:probes}). Second, the fixed-probe ablation of §\ref{subsec:architectures} therefore isolates exactly the probe-selection contribution of $\Sigma_w$, leaving the control law unchanged. Algorithm~\ref{alg:control} pseudocode evaluates Eq.~(main:shrinkage) directly; the matrix form $S_w$ above is the underlying MMSE derivation, retained here for traceability.
 
 %%--------------------------------------------------------------------
 \subsection{Putting the pieces together: one window of the cycle}\label{supp:s0.6-loop}
@@ -831,8 +831,8 @@ This note collects the five algorithms that, together, fully specify the framewo
 \Ensure Deployment trajectory $\{(\mu_w, \Sigma_w, u_w)\}_{w=1}^{W}$
 \State $\mu_0 \gets z_\mathrm{ref}$;\, $\Sigma_0 \gets \Sigma_\mathrm{prior}$;\, $u_0 \gets 0$
 \For{$w = 1, \ldots, W$}
-  \State $\mu_w^{-} \gets \rho\,\mu_{w-1} + (1-\rho)\,z_\mathrm{ref} + u_{w-1}$ \Comment{Kalman-predict relay (mean); scalar $R{=}\rho I$, applied block-wise (Methods \S\ref{subsec:problem-formulation})}
-  \State $\Sigma_w^{-} \gets \rho^2\,\Sigma_{w-1} + (1-\rho^2)\,\sigma_\mathrm{drift}^2\,I$ \Comment{Kalman-predict relay (covariance); $Q{=}(1{-}\rho^2)\Sigma_\mathrm{drift}$}
+  \State $\mu_w^{-} \gets z_\mathrm{ref} + R\,(\mu_{w-1} - z_\mathrm{ref}) + u_{w-1}$ \Comment{Kalman-predict relay (mean); $R{=}\rho I$ scalar, block-wise for PIN (Methods \S\ref{subsec:problem-formulation})}
+  \State $\Sigma_w^{-} \gets R\,\Sigma_{w-1}\,R^\top + Q$ \Comment{Kalman-predict relay (covariance); $Q{=}\Sigma_\mathrm{drift}-R\Sigma_\mathrm{drift}R^\top$}
   \State $\{x_k\}_{k=1}^{K} \gets$ \Call{AdaptiveProbeSelection}{$\Sigma_w^{-}, \mu_w^{-}, K$} \Comment{Algorithm~\ref{alg:probes}}
   \State $\{y_k\}_{k=1}^{K} \gets$ inject probes on chip, record responses with read noise $\sigma_\mathrm{obs}$
   \If{$\max_{j\in\varphi\text{-block}} \sqrt{(\Sigma_w^{-})_{jj}} < \tau_\mathrm{fold}$}
@@ -879,7 +879,7 @@ This note collects the five algorithms that, together, fully specify the framewo
   \State Compute $\mu \gets \hat z + \delta$ where $\delta$ solves $\bigl[\Sigma^{-,-1} + J^\top J / \sigma_\mathrm{obs}^2 + \lambda I\bigr]\delta = J^\top (y - h(\hat z))/\sigma_\mathrm{obs}^2 - \Sigma^{-,-1}(\hat z - \mu^-)$ \Comment{CG, $C_\mathrm{CG}$ iters, Hessian-free}
   \State $\Phi \gets \tfrac{1}{2\sigma_\mathrm{obs}^2}\|y - h(\mu)\|^2 + \tfrac{1}{2}(\mu - \mu^-)^\top \Sigma^{-,-1}(\mu - \mu^-)$ \Comment{joint cost}
   \If{$\Phi < \Phi_\mathrm{prev}$}
-    \State $\hat z \gets \mu$;\, $\lambda \gets \lambda / 2$;\, $\Phi_\mathrm{prev} \gets \Phi$ \Comment{accept step, relax damping}
+    \State $\hat z \gets \mu$;\, $\lambda \gets \lambda / 3$;\, $\Phi_\mathrm{prev} \gets \Phi$ \Comment{accept step, relax damping}
     \If{$\|\delta\|_2 < \mathrm{tol}$} \textbf{break} \EndIf \Comment{converged on accepted step}
   \Else
     \State $\lambda \gets 10\lambda$ \Comment{reject step, tighten damping}
