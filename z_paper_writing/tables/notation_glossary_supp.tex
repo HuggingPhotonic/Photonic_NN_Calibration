@@ -25,7 +25,7 @@ $d_y$ & Per-probe output dimension of the forward map (e.g., 10 for 10-class log
 $w$ & Deployment-window index, $w \in \{0, 1, \dots, W-1\}$ & §\ref{subsec:problem-formulation} \\
 $W$ & Total number of deployment windows ($W=50$ standard) & §\ref{subsec:problem-formulation} \\
 $K$ & Probe budget per window (number of probe inputs supplied to the device) & §\ref{subsec:architectures} \\
-$K_\mathrm{GN}$ & Number of outer Gauss--Newton iterations per window in the IEKF inner loop & §\ref{subsec:dynamic} \\
+$K_\mathrm{GN}$ & Number of outer Gauss--Newton iterations per window in the IEKS inner loop & §\ref{subsec:dynamic} \\
 $C_\mathrm{CG}$ & Number of conjugate-gradient steps per inner Gauss--Newton solve & §\ref{subsec:dynamic} \\
 $P$ & Probe-pool size from which the $K$ probes are selected & §\ref{subsec:stability} \\
 $j$ & Per-coordinate index over the $d$ latent-state dimensions & §\ref{subsec:closed-loop-method} \\
@@ -37,6 +37,7 @@ $z, z_w$ & Hidden photonic state vector at window $w$, $z_w \in \mathbb{R}^{d}$ 
 $z_\mathrm{ref}$ & Pre-deployment target state at which the network was trained & §\ref{subsec:problem-formulation} \\
 $z_\mathrm{cal}, z_\mathrm{drifted}$ & Post-control and pre-control deployed states (used in metric definitions) & §\ref{subsec:section25-protocol} \\
 $\delta_w$ & Residual state, $\delta_w = z_w - z_\mathrm{ref}$ & §\ref{subsec:problem-formulation} \\
+$\vartheta_\mathrm{MRR}$ & Normalized (dimensionless) microring resonance-drive coordinate & §\ref{subsec:prior-construction} \\
 \midrule
 \multicolumn{3}{l}{\emph{Probes, observations, forward map}} \\
 $x_w$ & Probe input at window $w$ (e.g., a digit image or a pose tensor) & §\ref{subsec:problem-formulation} \\
@@ -72,7 +73,7 @@ $\pi_w^{-} = \mathcal{N}(\mu_w^{-}, \Sigma_w^{-})$ & Predictor (relayed prior) f
 $\mathcal{L}(\mu_w, \sigma_w)$ & Evidence lower bound (ELBO) at window $w$ & §\ref{subsec:vi-inference} \\
 $h_\theta$ & Per-dimension posterior entropy on the $\theta$ block (in nats) & §\ref{subsec:identifiability} \\
 \midrule
-\multicolumn{3}{l}{\emph{Control map and IEKF}} \\
+\multicolumn{3}{l}{\emph{Control map and IEKS}} \\
 $u_w$ & State-space control increment in the transition (applied at window $w$) & §\ref{subsec:problem-formulation} \\
 $a_w$ & Physical actuator command (lower-dimensional hardware control), mapped into $u_w$ & §\ref{subsec:problem-formulation} \\
 $W^{(j)}$ & Per-coordinate posterior-to-control shrinkage weight (Eq.~\ref{eq:shrinkage}) & §\ref{subsec:closed-loop-method} \\
@@ -80,7 +81,7 @@ $\sigma_q$ & Fixed shrinkage scale used in $W^{(j)}$ (set to $0.005$) & §\ref{s
 $J_k$ & Jacobian $\partial h / \partial z$ at the $k$-th GN iterate & §\ref{subsec:closed-loop-method} \\
 $\delta^{(k)}$ & Gauss--Newton step at iteration $k$ & §\ref{subsec:closed-loop-method} \\
 $\mu_\mathrm{LM}$ & Levenberg--Marquardt damping coefficient (initialized at $10^{-3}$) & §\ref{subsec:closed-loop-method} \\
-$\Phi(z)$ & Joint log-cost minimized by the IEKF inner loop & §\ref{subsec:closed-loop-method} \\
+$\Phi(z)$ & Joint log-cost minimized by the IEKS inner loop & §\ref{subsec:closed-loop-method} \\
 \midrule
 \multicolumn{3}{l}{\emph{Metrics, statistical quantities and recovery}} \\
 $\mathrm{acc}_\mathrm{cal}, \mathrm{acc}_\mathrm{drifted}, \mathrm{acc}_\mathrm{ref}$ & Calibrated, drifted and trained-state reference test accuracies & §\ref{subsec:section25-protocol} \\
