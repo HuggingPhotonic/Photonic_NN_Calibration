@@ -110,21 +110,21 @@ This note develops the complete mathematical chain underlying the calibration fr
 
 \begin{sndef}[Deployment calibration as sequential state inference]
 \label{def:deployment_calibration}
-A deployment-calibration instance is a tuple $\mathcal{C} = (h, z_\mathrm{ref}, \pi_\mathrm{FAB}, \Sigma_\mathrm{drift}, \Sigma_\mathrm{obs}, \{x_w\}_{w=0}^{W-1}, W)$ where
+A deployment-calibration instance is a tuple $\mathcal{C} = (h, z_\mathrm{ref}, \pi_\mathrm{FAB}, \Sigma_\mathrm{drift}, \Sigma_\mathrm{step}, \Sigma_\mathrm{obs}, \{x_w\}_{w=0}^{W-1}, W)$ where
 \begin{enumerate}
     \item $h\colon \mathbb{R}^d \times \mathcal{X} \to \mathbb{R}^D$ is the photonic forward map, smooth in $z$ for $z$ in a neighborhood of $z_\mathrm{ref}$;
     \item $\pi_\mathrm{FAB} = \mathcal{N}(z_\mathrm{ref}, \Sigma_\mathrm{FAB})$ is the fabrication-scale prior on the initial deployed state;
-    \item $\Sigma_\mathrm{drift} \in \mathbb{R}^{d\times d}$ is the per-window AR(1) drift covariance, positive semidefinite;
+    \item $\Sigma_\mathrm{drift} \in \mathbb{R}^{d\times d}$ (positive semidefinite) is the stationary marginal drift covariance of the AR(1) model (\S\ref{supp:s0.1-drift}), and $\Sigma_\mathrm{step}$ the per-window increment covariance of the Brownian special case (Eq~\ref{eq:supp_dynamics});
     \item $\Sigma_\mathrm{obs} = \sigma_\mathrm{obs}^2 I_D$ is the observation-noise covariance;
     \item $\{x_w\}_{w=0}^{W-1}$ is the probe sequence supplied at each window;
     \item $W$ is the deployment horizon.
 \end{enumerate}
 A calibrator $\mathcal{A}$ maps the observation history $y_{1:w}$ to a posterior $q(z_w \mid y_{1:w})$ and a control update $u_w \in \mathbb{R}^d$. The deployed state evolves as
 \begin{equation}
-z_{w+1} = z_w + u_w + \xi_w^\Delta, \qquad \xi_w^\Delta \sim \mathcal{N}(0, \Sigma_\mathrm{drift}), \qquad z_0 \sim \pi_\mathrm{FAB},
+z_{w+1} = z_w + u_w + \xi_w^\Delta, \qquad \xi_w^\Delta \sim \mathcal{N}(0, \Sigma_\mathrm{step}), \qquad z_0 \sim \pi_\mathrm{FAB},
 \label{eq:supp_dynamics}
 \end{equation}
-where $\xi_w^\Delta$ is the per-window drift increment (the AR(1) form of (\ref{eq:supp_dynamics}) is derived in \S\ref{supp:s0.1-drift}). The objective is to maximize the recovered task performance $\mathcal{T}(z_w)$ at every $w$.
+where $\xi_w^\Delta$ is the per-window drift increment of the Brownian special case; the autocorrelated AR(1) transition that replaces it is derived in \S\ref{supp:s0.1-drift}. The objective is to maximize the recovered task performance $\mathcal{T}(z_w)$ at every $w$.
 \end{sndef}
 
 \textbf{Result.} Definition~\ref{def:deployment_calibration} fixes the problem. The remaining subsections derive each of the five components needed to specify the calibrator $\mathcal{A}$: drift, prior, likelihood, inference, and control.
@@ -136,7 +136,7 @@ where $\xi_w^\Delta$ is the per-window drift increment (the AR(1) form of (\ref{
 
 \textbf{Derivation target.} A Markovian transition kernel $p(z_{w+1}\mid z_w, u_w)$ in explicit closed form, together with the linear-Gaussian rules that propagate the first and second moments of any Gaussian belief through the kernel.
 
-\textbf{Derivation.} We adopt a stationary first-order autoregressive (AR(1)) model with control, written in residual form $\delta_w \equiv z_w - z_\mathrm{ref}$:
+\textbf{Derivation.} We adopt a stationary first-order autoregressive (AR(1)) model with control, written in residual form $\delta_w \equiv z_w - z_\mathrm{ref}$. In general operator form the transition is $\delta_{w+1} = R\,\delta_w + u_w + \xi_w$ with innovation covariance $Q = \Sigma_\mathrm{drift} - R\,\Sigma_\mathrm{drift}\,R^\top$ (Methods~\S\ref{subsec:problem-formulation}); the Brownian random-walk model is the separate special case $R=I$ with a directly specified increment covariance $\Sigma_\mathrm{step}$. We carry the derivation in the scalar case $R = \rho I$, for which
 \begin{equation}
 \delta_{w+1} \;=\; \rho\,\delta_w \;+\; u_w \;+\; \xi_w, \qquad \xi_w \sim \mathcal{N}(0,\, Q), \qquad Q \;=\; (1-\rho^2)\,\Sigma_\mathrm{drift},
 \label{eq:supp_dynamics_ar1}
@@ -152,7 +152,7 @@ Hence $\delta_{w+1}\sim\mathcal{N}(0,\Sigma_\mathrm{drift})$, and by induction t
 \begin{equation*}
 z_{w+1} = z_w + u_w + \underbrace{\bigl[-(1-\rho)(z_w - z_\mathrm{ref}) + \xi_w\bigr]}_{\xi_w^\Delta},
 \end{equation*}
-so the increment-form noise $\xi_w^\Delta$ of~(\ref{eq:supp_dynamics}) is the AR(1) ``mean-reversion plus innovation'' decomposed. When $\rho\!\to\!1$ with $(1-\rho^2)\Sigma_\mathrm{drift}\!\to\! q\,I$ fixed, mean reversion vanishes and $\xi_w^\Delta\!\to\!\sqrt{q}\,\varepsilon_w$ — the Brownian limit referred to in the main text. The empirical runs use $\rho\!\approx\!0.61$ (correlation length $\tau\!=\!2.0$ in the config), close enough to the Brownian limit for the moderate-drift regimes considered here. We retain $\rho<1$ for the derivation because it guarantees finite-variance stationarity.
+so the increment-form noise $\xi_w^\Delta$ of~(\ref{eq:supp_dynamics}) is the AR(1) ``mean-reversion plus innovation'' decomposed. Setting $R=I$ removes the mean-reversion term and recovers the Brownian random-walk special case that the main text specifies directly through its per-window increment covariance $\Sigma_\mathrm{step}$; the same process also arises as the $\rho\!\to\!1$ scaling limit in which $(1-\rho^2)\,\Sigma_\mathrm{drift}$ is held fixed at $\Sigma_\mathrm{step}$. The image-task drift-severity and cross-architecture stress tests use this Brownian special case; the matched-variance AR(1) stress test uses a moderate decay ($\rho\!\approx\!0.61$, correlation length $\tau\!=\!2.0$); and the dynamic PIN experiment uses the block-wise rates given below. We retain $\rho<1$ in the derivation because it guarantees finite-variance stationarity.
 
 \textbf{Moment propagation (Kalman predict).} Given a window-$w$ Gaussian belief $z_w\mid y_{1:w} \sim \mathcal{N}(\mu_w, \Sigma_w)$ and applied control $u_w$, write $z_{w+1}$ in the affine form $z_{w+1} = A\,z_w + b + \xi_w$ with $A = \rho\,I$, $b = (1-\rho)\,z_\mathrm{ref} + u_w$ and $\xi_w \sim \mathcal{N}(0, (1-\rho^2)\,\Sigma_\mathrm{drift})$ independent of $z_w$ (obtained from (\ref{eq:supp_dynamics_ar1}) by converting $\delta = z - z_\mathrm{ref}$ back to $z$). The affine-Gaussian identities $\mathbb{E}[Az+b] = A\,\mathbb{E}[z] + b$ and $\mathrm{Cov}[Az+b+\xi] = A\,\mathrm{Cov}[z]\,A^\top + \mathrm{Cov}[\xi]$ then give
 \begin{align*}
@@ -596,7 +596,7 @@ With the above accept/reject rule, $\Phi(z^{(k+1)}) \leq \Phi(z^{(k)})$ on every
 For $\mu_\mathrm{LM}$ large enough, $\delta^{(k)}$ approaches a scaled gradient-descent step on $\Phi$ (the regularized Hessian is dominated by $\mu_\mathrm{LM}\,I$). The reject rule increases $\mu_\mathrm{LM}$ until this regime is reached, so every iteration admits an accepted step in $\mathcal{O}(\log\,1/\mu_{\mathrm{LM},0})$ rejections per outer step. Boundedness follows from finiteness of the accept/reject ratio when $\Phi$ is locally smooth; see~\cite{bell1994iterated, skoglund2015extended} for the full proof.
 \end{proof}
 
-The hyperparameter choices $K_\mathrm{GN}\!=\!5$, $C_\mathrm{CG}\!=\!15$, $\mu_{\mathrm{LM},0}\!=\!10^{-3}$ are supported by the $K_\mathrm{GN}\!\in\!\{3, 5, 7, 10\}$ ablation reported in~\S\ref{subsec:dynamic}: $K_\mathrm{GN}\!\in\!\{3,5,7\}$ form a flat plateau in pooled prediction-recovery, while $K_\mathrm{GN}\!=\!10$ over-iterates into a regime where the linearization no longer captures the cos/sin-folded nonlinearity and motion-relevant directions degrade.
+The hyperparameter choices $K_\mathrm{GN}\!=\!5$, $C_\mathrm{CG}\!=\!15$, $\mu_{\mathrm{LM},0}\!=\!10^{-3}$ are supported by the $K_\mathrm{GN}\!\in\!\{3, 5, 7, 10\}$ ablation reported in~\S\ref{subsec:dynamic}: $K_\mathrm{GN}\!\in\!\{3,5,7\}$ form a flat plateau in pooled probe-prediction recovery, while $K_\mathrm{GN}\!=\!10$ over-iterates into a regime where the linearization no longer captures the cos/sin-folded nonlinearity and motion-relevant directions degrade.
 
 \textit{Step 8 --- posterior covariance from the converged Hessian.} Once the GN iteration converges at $\hat z^\star$, the per-coordinate posterior variance used by the next-window relay~(\ref{eq:supp_relay}) and by adaptive probe selection is the diagonal of the inverse Hessian:
 \begin{equation}
@@ -931,7 +931,7 @@ The covariance-dependent MMSE form $u = -\alpha\,S\,(\mu - z_\mathrm{ref})$ with
 
 \section{Supplementary Notation Glossary}\label{supp:glossary}
 
-The unified notation used throughout the main paper and these Supplementary Notes is collected in Supplementary Table~\ref{tab:supp-glossary} below. Each symbol denotes one quantity throughout; where conventions in the literature would have re-used a letter, we rename one occurrence so that no symbol carries two meanings (e.g.\ Gauss--Newton iterations are denoted $K_\mathrm{GN}$, seeds are lower-case~$n$, the MRR ring radius is $R_\mathrm{ring}$ to free $R$ from the observation-noise covariance which is written $\Sigma_\mathrm{obs}$).
+The unified notation used throughout the main paper and these Supplementary Notes is collected in Supplementary Table~\ref{tab:supp-glossary} below. Each symbol denotes one quantity throughout; where conventions in the literature would have re-used a letter, we rename one occurrence so that no symbol carries two meanings (e.g.\ Gauss--Newton iterations are denoted $K_\mathrm{GN}$, seeds are lower-case~$n$, the observation-noise covariance is written $\Sigma_\mathrm{obs}$ rather than the Kalman-conventional $R$, and the MRR ring radius is $R_\mathrm{ring}$, so that $R$ denotes only the drift-decay operator).
 
 \input{tables/notation_glossary_supp.tex}
 
@@ -944,7 +944,7 @@ The unified notation used throughout the main paper and these Supplementary Note
 \section*{Extended Data}
 \addcontentsline{toc}{section}{Extended Data}
 
-\noindent The Extended Data figures and tables that follow extend the main results: cross-dataset replication on MNIST (Fig.~\ref{fig:cross_arch_mnist}); $N$-scaling beyond the 16-mode baseline (Fig.~\ref{fig:n25_fab_weak}); the $K_\mathrm{GN}$-ablation mechanism (Fig.~\ref{fig:section25-mechanism}) and $\varepsilon$-robustness sweep (Fig.~\ref{fig:section25-eps-scan}) for the dynamic-drift recipe; and the software-corrector benchmark (Fig.~\ref{fig:fab_vs_residual}). The tables cover the $W=50$ confirmatory $N=10$ extension, the physical-parameter provenance summary (Table~\ref{tab:drift_realism}), the published-drift projection, model-mismatch retention sweeps on both datasets, the EKF $K$-budget sweep, the drift-severity regime, the $N$-scale rank diagnostic, and the per-cell deployment-gap and pairwise-comparison summary (Table~\ref{tab:cross_arch_pairwise}).\par\medskip
+\noindent The Extended Data figures and tables that follow extend the main results: cross-dataset replication on MNIST (Fig.~\ref{fig:cross_arch_mnist}); $N$-scaling beyond the 16-mode baseline (Fig.~\ref{fig:n25_fab_weak}); the $K_\mathrm{GN}$-ablation mechanism (Fig.~\ref{fig:section25-mechanism}) and $\varepsilon$-robustness sweep (Fig.~\ref{fig:section25-eps-scan}) for the dynamic-drift recipe; and the software-corrector benchmark (Fig.~\ref{fig:fab_vs_residual}). The tables cover the $W=50$ confirmatory ten-seed extension, the physical-parameter provenance summary (Table~\ref{tab:drift_realism}), the published-drift projection, model-mismatch retention sweeps on both datasets, the EKF $K$-budget sweep, the drift-severity regime, the $N$-scale rank diagnostic, and the per-cell deployment-gap and pairwise-comparison summary (Table~\ref{tab:cross_arch_pairwise}).\par\medskip
 \FloatBarrier
 
 \begin{figure}[ht]
@@ -959,21 +959,21 @@ The unified notation used throughout the main paper and these Supplementary Note
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{figures/clem_n25_fab_weak_acc_trajectory.pdf}
-\caption[N-scaling: 25-mode Clements.]{\textbf{N-scaling: FAB-vs-MM holds at 25-mode Clements} (Fashion-MNIST, $N\!=\!8$ paired drift seeds, trained-state reference accuracy $77.1\%$). Protocol matches the 16-mode benchmark ($\sigma_{\theta,\mathrm{step}}\!=\!0.020$\,rad/window, $P\!=\!500$, $W\!=\!50$); only mesh size and resulting 600-d phase vector change. \textbf{a,} Accuracy trajectories with 95\% CI: FAB (blue) holds $\sim\!65\%$ across deployment; MM (orange) decays to $\sim\!35\%$; WEAK (red) terminates at $\sim\!40\%$ but takes $\approx\!21$\,h vs FAB's $\approx\!7$\,h per seed. \textbf{b,} Per-seed terminal-window $\Delta_\mathrm{FAB-MM}$: $N\!=\!25$ mean $+28.2$\,pp matches the $N\!=\!16$ baseline $+27.2$\,pp (statistically indistinguishable). Plateau aggregate $w\!\in\![40,49]$: $\Delta\!=\!+30.7\!\pm\!4.0$\,pp ($d\!=\!+7.6$, $p\!=\!1.1\!\times\!10^{-2}$ vs $+27.2$). WEAK/MM ordering reverses at $N\!=\!25$ (MM over-regularizes at larger mesh); FAB-vs-WEAK gap $\Delta\!=\!+23.4\!\pm\!4.2$\,pp ($p\!=\!3.9\!\times\!10^{-3}$).}
+\caption[N-scaling: 25-mode Clements.]{\textbf{N-scaling: FAB-vs-MM holds at 25-mode Clements} (Fashion-MNIST, $N\!=\!8$ paired drift seeds, trained-state reference accuracy $77.1\%$). Protocol matches the 16-mode benchmark ($\sigma_{\theta,\mathrm{step}}\!=\!0.020$\,rad/window, $P\!=\!500$, $W\!=\!50$); only mesh size and resulting 600-d phase vector change. \textbf{a,} Accuracy trajectories with 95\% CI: FAB (blue) holds $\sim\!65\%$ across deployment, MM (orange) decays to $\sim\!35\%$, and the weakly-informative arm (WEAK, red) ends near $\sim\!40\%$; all three arms run to the terminal window $w\!=\!49$. \textbf{b,} Per-seed terminal-window $\Delta_\mathrm{FAB-MM}$: the $N\!=\!25$ mean $+28.2$\,pp ($d\!=\!+3.7$) is comparable to the $N\!=\!16$ baseline $+27.2$\,pp, and the late-window plateau aggregate $w\!\in\![40,49]$ is $\Delta\!=\!+30.7\!\pm\!2.8$\,pp ($d\!=\!+7.6$). The WEAK/MM ordering reverses relative to $N\!=\!16$, with WEAK ending slightly above MM, yet FAB still exceeds WEAK by $\Delta\!=\!+23.4\!\pm\!8.3$\,pp (95\% CI; one-sided Wilcoxon $p\!=\!3.9\!\times\!10^{-3}$).}
 \label{fig:n25_fab_weak}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.73\linewidth]{figures/section25_K_mechanism.pdf}
-\caption[Gauss--Newton $K_\mathrm{GN}=5$ vs $K_\mathrm{GN}=10$ ablation.]{Mechanism of the $K_\mathrm{GN}=5$-versus-$K_\mathrm{GN}=10$ Gauss-Newton ablation on $W=15$, $\varepsilon=20$ runs. \textbf{a,} Probe-likelihood MSE per window: $K_\mathrm{GN}=10$ (dotted, red) achieves a tighter probe fit than $K_\mathrm{GN}=5$ (solid, blue) across all three actions. \textbf{b,} Calibrated MPJPE per window: $K_\mathrm{GN}=10$ produces a higher motion-prediction error than $K_\mathrm{GN}=5$ despite the better probe fit. Black dashed line marks the constant reference. \textbf{c,} Over-fit ratio MPJPE$_{K_\mathrm{GN}=10}$/MPJPE$_{K_\mathrm{GN}=5}$: above the parity line at every window for every action. \textbf{d,} Joint scatter of probe-MSE versus calibrated MPJPE per window: a lower probe MSE does not imply a lower calibrated MPJPE, evidencing decoupling between probe-fit and motion-fit. \textbf{e,} Pooled motion-recovery fraction across the three actions: $K_\mathrm{GN}=5$ stays above the $\mathrm{PASS}_{T1}=0.30$ threshold at every window; $K_\mathrm{GN}=10$ dips below at multiple late windows. \textbf{f,} Final-window calibrated MPJPE per action: $K_\mathrm{GN}=5$ wins by 36--83\%. In the cos/sin-folded nonlinear regime $\rho_\mathrm{nonlin}(\varepsilon{=}20)=0.68$, over-iterating the Gauss-Newton inner loop improves probe-detected directions of state space at the cost of motion-relevant directions.}
+\caption[Gauss--Newton $K_\mathrm{GN}\in\{3,5,7,10\}$ sweep and over-iteration mechanism.]{Gauss-Newton $K_\mathrm{GN}\in\{3,5,7,10\}$ sweep on $W=15$, $\varepsilon=20$ runs, illustrating the over-iteration mechanism; the panels contrast the plateau choice $K_\mathrm{GN}=5$ with the over-iterated $K_\mathrm{GN}=10$. \textbf{a,} Probe-likelihood MSE per window: $K_\mathrm{GN}=10$ (dotted, red) achieves a tighter probe fit than $K_\mathrm{GN}=5$ (solid, blue) across all three actions. \textbf{b,} Calibrated MPJPE per window: $K_\mathrm{GN}=10$ produces a higher motion-prediction error than $K_\mathrm{GN}=5$ despite the better probe fit. Black dashed line marks the constant reference. \textbf{c,} Over-fit ratio MPJPE$_{K_\mathrm{GN}=10}$/MPJPE$_{K_\mathrm{GN}=5}$: above the parity line at every window for every action. \textbf{d,} Joint scatter of probe-MSE versus calibrated MPJPE per window: a lower probe MSE does not imply a lower calibrated MPJPE, consistent with decoupling between probe-fit and motion-fit. \textbf{e,} Pooled probe-prediction recovery fraction $r_\mathrm{pred}$ across the three actions: $K_\mathrm{GN}=5$ stays above the $\mathrm{PASS}_{T1}=0.30$ threshold at every window; $K_\mathrm{GN}=10$ dips below at multiple late windows. \textbf{f,} Final-window calibrated MPJPE per action: $K_\mathrm{GN}=5$ wins by 36--83\%. In the cos/sin-folded nonlinear regime $\rho_\mathrm{nonlin}(\varepsilon{=}20)=0.68$, this is consistent with over-iteration improving probe-detected directions of state space at the cost of motion-relevant ones.}
 \label{fig:section25-mechanism}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{figures/section25_eps_scan.pdf}
-\caption[$\varepsilon$-robustness sweep at $W=15$.]{$\varepsilon$-robustness sweep at $W=15$. Pooled prediction-recovery fraction across $\varepsilon \in \{5, 10, 20, 30\}$, three actions and five seeds per condition. Pooled $\mathrm{pred}_\mathrm{rec}$ stays above the $\mathrm{PASS}_{T1}=0.30$ threshold at every $\varepsilon$ level: $+0.485$ ($\varepsilon{=}5$), $+0.468$ ($\varepsilon{=}10$), $+0.351$ ($\varepsilon{=}20$, from the $W=50$ confirmatory run, $N=30$) and $+0.339$ ($\varepsilon{=}30$). The predicted monotone degradation is confirmed.}
+\caption[$\varepsilon$-robustness sweep (mixed horizon).]{$\varepsilon$-robustness sweep combining $W=15$ sidecar runs ($\varepsilon\in\{5,10,30\}$) with the $W=50$ $\varepsilon=20$ anchor, three actions and five seeds per condition. The pooled $r_\mathrm{pred}$ point estimate is above $\mathrm{PASS}_{T1}=0.30$ at every level: $+0.485$ ($\varepsilon{=}5$), $+0.468$ ($\varepsilon{=}10$), $+0.351$ ($\varepsilon{=}20$, from the $W=50$ confirmatory run, $n=30$) and $+0.339$ ($\varepsilon{=}30$). The values are consistent with monotone degradation in $\varepsilon$ (the $\varepsilon{=}20$ point is the $W=50$ anchor; the others are $W=15$ sidecar runs).}
 \label{fig:section25-eps-scan}
 \end{figure}
 
@@ -986,7 +986,7 @@ The unified notation used throughout the main paper and these Supplementary Note
 
 \begin{table}[tbp]
 \centering
-\caption[$N=10$ confirmatory extension ($\varepsilon=20$, $W=50$).]{$N=10$ confirmatory extension at standard drift $\varepsilon=20$, $W=50$ deployment windows. Per-action prediction-recovery fraction at the deepest window $w=49$ for the three MSR-Action3D archetypes, computed on $N=10$ paired seeds per action (five baseline seeds plus five extension seeds from job 31151). Pooled across actions: $\mathrm{pred}_\mathrm{rec}=+0.351 \pm 0.097$ ($n=30$, bootstrap 95\% CI $[+0.317, +0.384]$), comfortably above the $\mathrm{PASS}_{T1}=0.30$ threshold and consistent with the $N=15$ pooled result reported in Section~\ref{subsec:dynamic}.}
+\caption[Ten-seed confirmatory extension ($\varepsilon=20$, $W=50$).]{Ten-seed confirmatory extension at standard drift $\varepsilon=20$, $W=50$ deployment windows. Per-action probe-prediction recovery fraction $r_\mathrm{pred}$ at the deepest window $w=49$ for the three MSR-Action3D archetypes, computed on ten paired seeds per action (five baseline plus five extension seeds). Pooled across actions: $r_\mathrm{pred}=+0.351 \pm 0.097$ ($n=30$, bootstrap 95\% CI $[+0.317, +0.384]$), above the $\mathrm{PASS}_{T1}=0.30$ threshold and consistent with the 15-run pooled result reported in Section~\ref{subsec:dynamic}, though the \textit{forward-punch} $r_\mathrm{pred}$ sits near the threshold.}
 \label{tab:section25-N10}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
@@ -1014,5 +1014,7 @@ Pooled         & 30 & $+0.351 \pm 0.097$ & $+0.539 \pm 0.181$ & \checkmark \\
 \input{tables/sigma_regime.tex}
 
 \input{tables/nscale_rank.tex}
+
+\input{tables/reck_probe_pool.tex}
 \FloatBarrier
 

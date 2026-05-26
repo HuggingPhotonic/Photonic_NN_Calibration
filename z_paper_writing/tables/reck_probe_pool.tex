@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption[Reck-mesh probe-pool sweep.]{Probe-pool sweep on the 16-mode Reck Fashion-MNIST classifier under matched protocol ($\sigma_{\theta,\mathrm{step}}=0.020$~rad/window, $W=50$, $n=12$ paired drift seeds per cell). Cal accuracy at the deepest window $w=49$ for each prior, and the paired-$t$ FAB-versus-MM gap with 95\% CI. The FAB-MM gap stays significant across the full candidate-pool range $P\in\{50,\ldots,1000\}$ and varies within a limited band; the smaller absolute gap than the Clements mesh (Extended Data Table~\ref{tab:sigma_regime}) reflects a tighter Reck MM baseline.}
+\label{tab:reck_probe_pool}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$P$ (pool) & FAB & MM & WEAK & FAB-MM $\Delta \pm$CI95 & paired $p$ \\
+\midrule
+$50$   & $0.690$ & $0.580$ & $0.359$ & $+0.110 \pm 0.032$ & $3.3\times 10^{-5}$ \\
+$100$  & $0.696$ & $0.531$ & $0.352$ & $+0.165 \pm 0.041$ & $7.3\times 10^{-6}$ \\
+$250$  & $0.691$ & $0.543$ & $0.326$ & $+0.148 \pm 0.056$ & $3.1\times 10^{-4}$ \\
+$500$  & $0.698$ & $0.573$ & $0.357$ & $+0.124 \pm 0.065$ & $3.2\times 10^{-3}$ \\
+$1000$ & $0.684$ & $0.554$ & $0.354$ & $+0.130 \pm 0.045$ & $1.4\times 10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

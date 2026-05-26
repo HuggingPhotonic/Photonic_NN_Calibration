@@ -20,7 +20,8 @@ Symbol & Meaning & First defined \\
 $N$ & Number of optical modes in the photonic mesh & §\ref{subsec:architectures} \\
 $n$ & Number of paired drift seeds per cell & §\ref{subsec:architectures} \\
 $d$ & Dimension of the latent photonic state $z$ (i.e., $\dim z$) & §\ref{subsec:problem-formulation} \\
-$D$ & Output dimension of the photonic forward map (e.g., 10 for 10-class logits) & §\ref{subsec:architectures} \\
+$D$ & Stacked probe-response dimension, $D = K\,d_y$ & §\ref{subsec:problem-formulation} \\
+$d_y$ & Per-probe output dimension of the forward map (e.g., 10 for 10-class logits) & §\ref{subsec:problem-formulation} \\
 $w$ & Deployment-window index, $w \in \{0, 1, \dots, W-1\}$ & §\ref{subsec:problem-formulation} \\
 $W$ & Total number of deployment windows ($W=50$ standard) & §\ref{subsec:problem-formulation} \\
 $K$ & Probe budget per window (number of probe inputs supplied to the device) & §\ref{subsec:architectures} \\
@@ -35,19 +36,24 @@ $N_\mathrm{MC}$ & Number of Monte-Carlo samples in the FAB push-forward & §\ref
 $z, z_w$ & Hidden photonic state vector at window $w$, $z_w \in \mathbb{R}^{d}$ & §\ref{subsec:problem-formulation} \\
 $z_\mathrm{ref}$ & Pre-deployment target state at which the network was trained & §\ref{subsec:problem-formulation} \\
 $z_\mathrm{cal}, z_\mathrm{drifted}$ & Post-control and pre-control deployed states (used in metric definitions) & §\ref{subsec:section25-protocol} \\
+$\delta_w$ & Residual state, $\delta_w = z_w - z_\mathrm{ref}$ & §\ref{subsec:problem-formulation} \\
 \midrule
 \multicolumn{3}{l}{\emph{Probes, observations, forward map}} \\
 $x_w$ & Probe input at window $w$ (e.g., a digit image or a pose tensor) & §\ref{subsec:problem-formulation} \\
 $y_w$ & Noisy probe-response observation, $y_w \in \mathbb{R}^{D}$ & §\ref{subsec:problem-formulation} \\
-$h(z, x)$ & Photonic forward map (intensity at the output ports) & §\ref{subsec:problem-formulation} \\
+$h(z, x)$ & Architecture-specific photonic forward map; returns output-port intensities (mesh) or task-level probe outputs (PIN) & §\ref{subsec:problem-formulation} \\
 $\eta_w$ & Observation noise, $\eta_w \sim \mathcal{N}(0, \Sigma_\mathrm{obs})$ & §\ref{subsec:problem-formulation} \\
 $\sigma_\mathrm{obs}$ & Per-port observation-noise standard deviation & §\ref{subsec:section25-protocol} \\
 $\Sigma_\mathrm{obs}$ & Observation-noise covariance matrix, $\Sigma_\mathrm{obs} = \sigma_\mathrm{obs}^2 I_D$ & §\ref{subsec:closed-loop-method} \\
 $U$ & Mesh transfer unitary, $U \in \mathbb{C}^{N\times N}$ (used in $\mathrm{fid}(U_\mathrm{cal}, U_\mathrm{ref})$) & §\ref{subsec:architectures} \\
 \midrule
 \multicolumn{3}{l}{\emph{Drift kernel and prior}} \\
-$\xi_w$ & Per-window drift increment, $\xi_w \sim \mathcal{N}(0, \Sigma_\mathrm{drift})$ & §\ref{subsec:problem-formulation} \\
-$\Sigma_\mathrm{drift}$ & Drift covariance set by phase-drift measurements on deployed silicon-photonic chips & §\ref{subsec:problem-formulation} \\
+$\xi_w$ & AR(1) innovation (process noise), $\xi_w \sim \mathcal{N}(0, Q)$ & §\ref{subsec:problem-formulation} \\
+$R$ & Drift-decay operator ($R=\rho I$ scalar; block diagonal for PIN) & §\ref{subsec:problem-formulation} \\
+$Q$ & AR(1) innovation covariance, $Q = \Sigma_\mathrm{drift} - R\,\Sigma_\mathrm{drift}\,R^\top$ & §\ref{subsec:problem-formulation} \\
+$\Sigma_\mathrm{drift}$ & Stationary marginal drift covariance of the AR(1) model & §\ref{subsec:problem-formulation} \\
+$\Sigma_\mathrm{step}$ & Per-window increment covariance of the Brownian special case ($R=I$) & §\ref{subsec:problem-formulation} \\
+$\Sigma_0$ & Initial prior covariance ($\Sigma_0 = \Sigma_\mathrm{FAB}$ for the FAB arm) & §\ref{subsec:problem-formulation} \\
 $\sigma_{\theta,\mathrm{step}}$ & Per-window drift step on the splitting-angle block & §\ref{subsec:stability} \\
 $\sigma_{\varphi,\mathrm{step}}$ & Per-window drift step on the external-phase block & §\ref{subsec:stability} \\
 $\rho_\mathrm{MZI}, \rho_\mathrm{NL}$ & AR(1) decay coefficients on splitting and nonlinear blocks & §\ref{subsec:section25-protocol} \\
@@ -67,7 +73,8 @@ $\mathcal{L}(\mu_w, \sigma_w)$ & Evidence lower bound (ELBO) at window $w$ & §\
 $h_\theta$ & Per-dimension posterior entropy on the $\theta$ block (in nats) & §\ref{subsec:identifiability} \\
 \midrule
 \multicolumn{3}{l}{\emph{Control map and IEKF}} \\
-$u_w$ & Control update applied to the deployed mesh at window $w$ & §\ref{subsec:problem-formulation} \\
+$u_w$ & State-space control increment in the transition (applied at window $w$) & §\ref{subsec:problem-formulation} \\
+$a_w$ & Physical actuator command (lower-dimensional hardware control), mapped into $u_w$ & §\ref{subsec:problem-formulation} \\
 $W^{(j)}$ & Per-coordinate posterior-to-control shrinkage weight (Eq.~\ref{eq:shrinkage}) & §\ref{subsec:closed-loop-method} \\
 $\sigma_q$ & Fixed shrinkage scale used in $W^{(j)}$ (set to $0.005$) & §\ref{subsec:closed-loop-method} \\
 $J_k$ & Jacobian $\partial h / \partial z$ at the $k$-th GN iterate & §\ref{subsec:closed-loop-method} \\
@@ -96,7 +103,7 @@ $\mathrm{rank}_{90\%}$ & Eigenvalue rank carrying 90\% of $G_T$'s cumulative ene
 $g, L_c$ & Coupler gap and coupler length (MZI directional coupler) & §\ref{subsec:prior-construction} \\
 $w_\mathrm{guide}, h_\mathrm{guide}$ & Waveguide width and height & §\ref{subsec:prior-construction} \\
 $L_\mathrm{ps}$ & Phase-shifter length (MZI external phase block) & §\ref{subsec:prior-construction} \\
-$R_\mathrm{ring}$ & MRR ring radius (renamed from $R$ to avoid clash with $\Sigma_\mathrm{obs}$) & §\ref{subsec:prior-construction} \\
+$R_\mathrm{ring}$ & MRR ring radius (written $R_\mathrm{ring}$ so that $R$ denotes the drift-decay operator) & §\ref{subsec:prior-construction} \\
 $n_\mathrm{eff}$ & Effective refractive index from MODE eigensolver & §\ref{subsec:prior-construction} \\
 $\theta_\mathrm{cpl}(g, L_c)$ & varFDTD coupler look-up table (splitting angle as function of geometry) & §\ref{subsec:prior-construction} \\
 \end{longtable}

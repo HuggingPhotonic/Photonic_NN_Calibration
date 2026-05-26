@@ -277,12 +277,12 @@ info_d = two_category_panel(
 ax = ax_e
 n25_gap = (load_terminal(N25_BASE, "fab", "", S23_GLOB)
            - load_terminal(N25_BASE, "weak", "", S23_GLOB))
-N16_MEAN, N16_SE = 0.272, 0.076
+N16_MEAN, N16_CI95 = 0.272, 0.076  # 95% CI half-width (matches main text / Table S12)
 ref_color = PALETTE['neutral_mid']
 info_e = two_category_panel(
     ax,
     {1: n25_gap},
-    {0: (N16_MEAN, 1.96 * N16_SE, ref_color)},
+    {0: (N16_MEAN, N16_CI95, ref_color)},
     [r'$N{=}16$', r'$N{=}25$'],
     r'FAB$-$MM  cal accuracy gap',
     r'mesh size   $\sigma_\theta{=}0.020$',

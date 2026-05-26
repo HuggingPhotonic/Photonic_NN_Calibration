@@ -196,7 +196,7 @@ def _recovery_panel(
     ax.fill_between(w, pooled_mean - pooled_sd, pooled_mean + pooled_sd,
                     color=color_for("fab"), alpha=0.12, lw=0, zorder=1)
     ax.plot(w, pooled_mean, color=color_for("fab"), lw=2.4,
-            label=r"pooled $r_\mathrm{pred}(w)$", zorder=3)
+            label=r"pooled $r_\mathrm{motion}(w)$", zorder=3)
     ax.axhline(PASS_T1, color=color_for("threshold"), lw=1.2, ls="--",
                label=fr"$\mathrm{{PASS}}_{{T1}}={PASS_T1}$")
     ax.axhline(0.0, color=color_for("neutral_mid"), lw=0.8, ls=":", alpha=0.7)
@@ -212,7 +212,7 @@ def _recovery_panel(
     ax.set_xlim(0, W_TOTAL - 1)
     ax.set_ylim(-0.2, 1.05)
     ax.set_xlabel("deployment window $w$")
-    ax.set_ylabel(r"$r_\mathrm{pred}(w)$")
+    ax.set_ylabel(r"$r_\mathrm{motion}(w)$")
     ax.text(0.0, 1.02, "d  Motion-recovery fraction",
             transform=ax.transAxes,
             fontsize=plt.rcParams['axes.titlesize'],

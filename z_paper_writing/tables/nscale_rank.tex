@@ -1,13 +1,13 @@
 \begin{table}[t]
 \centering
-\caption[Rank scaling: $N=16$ vs $N=25$ Clements.]{\raggedright\sloppy Architecture-rank scaling under matched protocol on Clements Fashion-MNIST classifiers. Gradient-covariance $G_T$ eigenvalue rank carrying 90\% of the cumulative energy at $z_\mathrm{ref}$, measured on freshly pretrained mesh sizes. The absolute rank stays at 7--8 across the 1.6$\times$ growth in the phase-parameter dimension; the rank \emph{fraction} therefore shrinks with $N$, leaving the unidentified subspace ample room for prior structure to contribute at production-relevant mesh sizes. The right-most column reports the paired FAB$-$MM gap at the terminal calibration window measured under matched protocol; see Extended Data Fig.~\ref{fig:n25_fab_weak} for the $N=25$ trajectory. The shaded row marks the larger-$N$ headline: enlarging the mesh leaves the gap intact, with the $N=25$ late-window aggregate slightly exceeding the $N=16$ baseline ($p=1.1\times10^{-2}$).}
+\caption[Rank scaling: $N=16$ vs $N=25$ Clements.]{\raggedright\sloppy Architecture-rank scaling under matched protocol on Clements Fashion-MNIST classifiers. Gradient-covariance $G_T$ eigenvalue rank carrying 90\% of the cumulative energy at $z_\mathrm{ref}$, measured on freshly pretrained mesh sizes. The absolute rank stays at 7--8 across the 1.6$\times$ growth in the phase-parameter dimension; the rank \emph{fraction} therefore shrinks with $N$, leaving room for prior structure to contribute as the mesh grows. The right-most column reports the paired FAB$-$MM gap at the terminal calibration window measured under matched protocol; see Extended Data Fig.~\ref{fig:n25_fab_weak} for the $N=25$ trajectory. The shaded row marks the larger-$N$ headline: enlarging the mesh leaves the gap intact, with the $N=25$ terminal gap comparable to the $N=16$ baseline.}
 \label{tab:nscale_rank}
 \setlength{\tabcolsep}{3pt}{\footnotesize\begin{tabular}{@{}rrrrrrr@{}}
 \toprule
 $N$ (mode) & $n_\mathrm{phase}$ & rank @ 90\% & rank fraction & null $\theta$-fraction & test accuracy & $\Delta_{\mathrm{FAB-MM}}$ at $w_\mathrm{end}$ \\
 \midrule
-$16$ & $240$ & $8$ & $3.3\%$ & $0.39$ & $0.706$ & $+0.265 \pm 0.084$ \\
-\rowcolor{winshade}$25$ & $600$ & $7$ & $1.2\%$ & $0.38$ & $\mathbf{0.771}$ & $\mathbf{+0.282 \pm 0.075}$ \\
+$16$ & $240$ & $8$ & $3.3\%$ & $0.39$ & $0.706$ & $+0.272 \pm 0.076$ \\
+\rowcolor{winshade}$25$ & $600$ & $7$ & $1.2\%$ & $0.38$ & $\mathbf{0.771}$ & $\mathbf{+0.282 \pm 0.052}$ \\
 \bottomrule
 \end{tabular}}
 \end{table}
