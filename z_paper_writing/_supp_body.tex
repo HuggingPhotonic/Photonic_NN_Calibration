@@ -819,6 +819,35 @@ This note collects the device-physics simulations, Monte-Carlo push-forward para
 
 \textbf{Robustness checks.} The MZI external-phase block was independently re-derived under an alternative LUT axis interpretation; the resulting four-component Gaussian-mixture fit differs from the moment-matched Gaussian fit by total-variation distance $<\!5\!\times\!10^{-3}$ on $[-\pi, \pi]$ and KL divergence $<\!10^{-4}$, well within the Monte-Carlo noise of $N_\mathrm{MC}{=}30{,}000$. Empirical 95\% coverage of the moment-matched Gaussians against the underlying push-forward distributions is $94.7\%$, satisfying the $[90, 98]\%$ admissibility gate. Numerical values, intermediate Gaussian-mixture fits and per-sample statistics are archived in the provenance JSON files listed under Code availability.
 
+\subsection{Hybrid PIN latent-state decomposition}\label{supp:pin-dim}
+
+The hybrid PIN forward map of Methods~\S\ref{subsec:arch-instantiation} is the autoregressive optical-convolution pose-generation backbone of Section~\ref{subsec:dynamic}, which stacks $15$ optical-convolution layers. Each layer exposes six learnable parameters: four MZI splitting/external-phase kernels (\texttt{kernel1\_1}, \texttt{kernel1\_2}, \texttt{kernel2\_1}, \texttt{kernel2\_2}) and two microring nonlinearity-coefficient tensors (\texttt{nl\_coef\_in}, \texttt{nl\_coef\_out}). The per-layer channel width $W$ takes three values across the stack ($W{=}20$ for six layers, $W{=}24$ for six, $W{=}80$ for three), so the total channel count is $\sum_\ell W_\ell = 6{\cdot}20 + 6{\cdot}24 + 3{\cdot}80 = 504$. Each channel carries $20$ MZI-phase coordinates (the $(6,W)$ and $(W,4,1)$ kernels contribute $2{\cdot}6W + 2{\cdot}4W = 20W$ per layer) and $2$ microring coordinates ($\texttt{nl\_coef\_in}$ plus $\texttt{nl\_coef\_out}$). The latent state therefore has $20\times 504 = 10{,}080$ MZI coordinates and $2\times 504 = 1{,}008$ microring coordinates, totalling $11{,}088$ (Table~\ref{tab:pin-dim}). The calibrator operates directly on this flat latent state; the FAB prior of Eq.~\ref{eq:fab-sigmas} loads its MZI $(\sigma_\theta, \sigma_\varphi)$ blocks onto the kernel coordinates and its microring $(\sigma_{\Delta\lambda}, \sigma_{\varphi_\mathrm{rt}})$ blocks onto the nonlinearity-coefficient coordinates.
+
+\begin{table}[htbp]
+\centering
+\caption[Hybrid PIN latent-state dimension breakdown.]{\textbf{Per-tensor decomposition of the $11{,}088$-dimensional hybrid PIN latent state.} Parameter tensors of the $15$-layer optical-convolution backbone, partitioned into the MZI phase block and the microring nonlinearity block. Per-layer shapes carry the layer channel width $W\!\in\!\{20,24,80\}$ ($6$, $6$ and $3$ layers respectively, $\sum_\ell W_\ell = 504$). The flattened sizes summed over the $15$ layers give $10{,}080$ (MZI phase) and $1{,}008$ (microring), totalling $11{,}088$.}
+\label{tab:pin-dim}
+\begin{tabular}{@{}llccr@{}}
+\toprule
+Parameter & Block & Per-layer shape & Layers & Total \\
+\midrule
+\texttt{kernel1\_1} & MZI phase & $(6, W)$ & 15 & $3{,}024$ \\
+\texttt{kernel1\_2} & MZI phase & $(6, W)$ & 15 & $3{,}024$ \\
+\texttt{kernel2\_1} & MZI phase & $(W, 4, 1)$ & 15 & $2{,}016$ \\
+\texttt{kernel2\_2} & MZI phase & $(W, 4, 1)$ & 15 & $2{,}016$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{MZI phase block subtotal}} & $\mathbf{10{,}080}$ \\
+\midrule
+\texttt{nl\_coef\_in} & microring & $(1, W, 1)$ & 15 & $504$ \\
+\texttt{nl\_coef\_out} & microring & $(1, W, 1)$ & 15 & $504$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Microring block subtotal}} & $\mathbf{1{,}008}$ \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Latent-state total}} & $\mathbf{11{,}088}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 
 \section{Algorithm pseudocode}\label{sec:supp-algorithms}
 

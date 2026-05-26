@@ -1,10 +1,10 @@
 \begin{table}[htbp]
 \centering
-\caption[Model-mismatch retention (MNIST).]{\textbf{Model-mismatch retention on the 16-mode Clements--MNIST configuration --- cross-dataset replication of Extended Data Table~\ref{tab:sprint2_mismatch_fashion}.} The FAB-versus-no-prior paired terminal-window accuracy gap $\Delta$ is measured at $w\!=\!49$ with $N\!=\!5$ paired seeds. Axis definitions follow Extended Data Table~\ref{tab:sprint2_mismatch_fashion}. The retention pattern matches Fashion. The drift, readout-noise and 8-bit DAC quantization axes preserve $\geq 92\%$ of the FAB advantage. The LUT-bias axis collapses retention to $13\%$, reproducing the Fashion sensitivity to fabrication-distribution mismatch. The same $N=5$ Wilcoxon resolution-floor caveat as Extended Data Table~\ref{tab:sprint2_mismatch_fashion} applies; all rows clear the $p=0.022$ floor.}
+\caption[Model-mismatch retention (MNIST).]{\textbf{Model-mismatch retention on the 16-mode Clements--MNIST configuration --- cross-dataset replication of Extended Data Table~\ref{tab:sprint2_mismatch_fashion}.} The FAB-versus-WEAK paired terminal-window accuracy gap $\Delta$ is measured at $w\!=\!49$ with $N\!=\!5$ paired seeds. Axis definitions follow Extended Data Table~\ref{tab:sprint2_mismatch_fashion}. The retention pattern matches Fashion. The drift, readout-noise and 8-bit DAC quantization axes preserve $\geq 92\%$ of the FAB advantage. The LUT-bias axis collapses retention to $13\%$, reproducing the Fashion sensitivity to fabrication-distribution mismatch. The same $N=5$ Wilcoxon resolution-floor caveat as Extended Data Table~\ref{tab:sprint2_mismatch_fashion} applies; all rows clear the $p=0.022$ floor.}
 \label{tab:sprint2_mismatch_mnist}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
-Mismatch axis & $n$ & FAB acc & no-prior acc & $\Delta$ & Wilcoxon $p$ & retention \\
+Mismatch axis & $n$ & FAB acc & WEAK acc & $\Delta$ & Wilcoxon $p$ & retention \\
 \midrule
 Baseline & 5 & 0.712 & 0.215 & $+0.496\pm0.028$ & 0.022 & 100\% \\
 Drift student-$t_3$ & 5 & 0.641 & 0.145 & $+0.496\pm0.080$ & 0.022 & 100\% \\
