@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pnn-bayes"
+version = "0.1.0"
+description = "Physics-informed Bayesian calibration of analogue computing hardware: a computational framework for closing the digital-to-deployed gap, with reference implementations on photonic neural networks."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = { text = "MIT" }
+authors = [
+    { name = "Fan Feng" },
+]
+keywords = [
+    "Bayesian inference",
+    "calibration",
+    "analogue computing",
+    "photonic neural networks",
+    "variational inference",
+    "iterated extended Kalman smoother",
+    "physics-informed prior",
+    "fabrication tolerances",
+    "digital twin",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "numpy>=1.26,<3.0",
+    "scipy>=1.11,<2.0",
+    "torch>=2.1,<3.0",
+    "torchvision>=0.16,<1.0",
+    "scikit-learn>=1.3,<2.0",
+    "h5py>=3.10,<4.0",
+    "matplotlib>=3.8,<4.0",
+]
+
+[project.urls]
+Repository = "https://github.com/HuggingPhotonic/Photonic_NN_Calibration"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pnn_bayes*"]
+namespaces = false
