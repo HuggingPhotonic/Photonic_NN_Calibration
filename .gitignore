@@ -12,6 +12,14 @@ outputs/
 source_data/
 data/
 _remote_data/
+/outputs
+/source_data
+/data
+/_remote_data
+/fabricated_prior
+/reported_tables
+/figures
+/results
 *.pt
 *.pth
 *.ckpt

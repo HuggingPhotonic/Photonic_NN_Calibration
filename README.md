@@ -14,6 +14,8 @@ The framework treats the physical state of a deployed analog processor as a late
 - `experiments/`: the analysis and rendering code directly associated with the submitted numerical results.
 - `scripts/`: small supporting analysis and rendering entry points.
 - `assets/`: three selected figures used in this README.
+- `run`: the single entry point used by the Code Ocean capsule.
+- `REPRODUCE.md`: the figure-to-data map and exact reproduction commands.
 - `environment.yml`, `requirements.txt` and `pyproject.toml`: Python environment and packaging metadata.
 
 The repository deliberately excludes manuscript files, cover letters, internal notes, preregistration records, development logs, raw experimental outputs, model checkpoints and third-party datasets. The fixed numerical data and complete review snapshot are shared separately through Figshare. A public archival link will be added when that record is released.
@@ -77,6 +79,28 @@ Isotropized-deployment interventions test whether the advantage depends on covar
 </p>
 
 The plotting scripts expect the corresponding Figshare source-data snapshot at the paths documented inside each script. The repository does not duplicate those records.
+
+For a compact end-to-end check that does not require downloaded data, run:
+
+```bash
+python experiments/reproduction/run_representative_calibration.py
+```
+
+This check constructs a fabrication-structured prior, generates sparse noisy
+probe measurements from a drifted Clements mesh, estimates the latent state by
+iterated linearized-Gaussian inference, applies posterior-shrinkage control and
+reports the held-out optical error before and after control.
+
+To regenerate the submitted numerical figures from the fixed Figshare records,
+follow [`REPRODUCE.md`](REPRODUCE.md). After the Figshare archive has been
+extracted, the complete automated run is:
+
+```bash
+PNN_DATA_ROOT=/path/to/photonic_bayesian_calibration_v6 ./run
+```
+
+The same command is used in Code Ocean, where the Figshare snapshot is attached
+as the capsule's data asset.
 
 ## Licence
 

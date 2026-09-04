@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+data_root="${PNN_DATA_ROOT:-}"
+
+if [[ -z "$data_root" && -d "$repo_root/source_data" ]]; then
+  data_root="$repo_root"
+fi
+if [[ -z "$data_root" && -d /data ]]; then
+  data_root="$(find /data -maxdepth 3 -type d -name source_data -print -quit | sed 's#/source_data$##')"
+fi
+if [[ -z "$data_root" || ! -d "$data_root/source_data" ]]; then
+  echo "Figshare data not found. Set PNN_DATA_ROOT to the extracted photonic_bayesian_calibration_v6 directory." >&2
+  exit 2
+fi
+
+for directory in source_data outputs _remote_data fabricated_prior data reported_tables; do
+  if [[ ! -e "$repo_root/$directory" && -e "$data_root/$directory" ]]; then
+    ln -s "$data_root/$directory" "$repo_root/$directory"
+  fi
+done
+
+for filename in _ed_confusion.npz _ed_pin4.npz _ed_probe.npz _ed_recon_images.npz _fig2_motion.npz; do
+  source_file="$data_root/experiments/figures/$filename"
+  target_file="$repo_root/experiments/figures/$filename"
+  if [[ ! -e "$target_file" && -e "$source_file" ]]; then
+    ln -s "$source_file" "$target_file"
+  fi
+done
+
+mkdir -p "$repo_root/figures/regenerated"
+if [[ -d /results && -w /results ]]; then
+  results_dir=/results
+else
+  results_dir="$repo_root/results"
+  mkdir -p "$results_dir"
+fi
+
+export PYTHONPATH="$repo_root${PYTHONPATH:+:$PYTHONPATH}"
+cd "$repo_root"
+
+python experiments/reproduction/run_representative_calibration.py \
+  --output "$results_dir/representative_calibration.json"
+
+python experiments/figures/fig2_deployment_gap.py
+python experiments/figures/render_fig_c4_s22_identifiability.py
+python experiments/figures/render_main_fig4_fig5.py
+python experiments/pin_motion_pilot/_plot_w50_trajectory.py
+
+python experiments/figures/ed_per_arch_a.py
+python experiments/figures/ed_per_arch_b.py
+python experiments/figures/ed_per_arch_c.py
+python experiments/figures/ed_per_arch_d.py
+python experiments/figures/render_fig_c4_s22_intuition.py
+python experiments/baselines/figure_fab_vs_residual_K_sweep.py
+python experiments/figures/section23_stability_composite.py
+
+python scripts/render_fig_c4_prior_derivation.py
+python experiments/figures/render_fig_c4_s22_steps.py
+python experiments/task_recovery_pilot/analyse_clem_n25_fab_weak.py
+python experiments/pin_motion_pilot/_plot_K_mechanism.py
+python experiments/figures/section25_eps_scan.py
+
+python experiments/figures/regen_cross_arch_pairwise.py --check
+python experiments/clements_pilot/sprint2/aggregate_ekf_kbudget.py --check
+
+find "$repo_root/figures/regenerated" -maxdepth 1 -type f -exec cp {} "$results_dir/" \;
+echo "Reproduction complete. Outputs: $results_dir"

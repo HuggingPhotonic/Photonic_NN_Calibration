@@ -44,6 +44,9 @@ dependencies = [
     "matplotlib>=3.8,<4.0",
 ]
 
+[project.optional-dependencies]
+test = ["pytest>=8,<9"]
+
 [project.urls]
 Repository = "https://github.com/HuggingPhotonic/Photonic_NN_Calibration"
 
