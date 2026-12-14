@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+title: "porttrack: Physics-informed sparse tracking of drifting analog neural networks"
+message: "If you use this software or the accompanying benchmark protocols, please cite the paper below."
+type: software
+authors:
+  - given-names: Fan
+    family-names: Feng
+    email: f.feng1@aston.ac.uk
+    affiliation: "Aston Institute of Photonic Technologies, Aston University"
+  - given-names: Jaroslaw E.
+    family-names: Prilepsky
+    affiliation: "Aston Institute of Photonic Technologies, Aston University"
+  - given-names: Pedro
+    family-names: Freire
+    affiliation: "Aston Institute of Photonic Technologies, Aston University"
+  - given-names: Sergei K.
+    family-names: Turitsyn
+    affiliation: "Aston Institute of Photonic Technologies, Aston University"
+repository-code: "https://github.com/HuggingPhotonic/Photonic_NN_Calibration"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-14"
+preferred-citation:
+  type: article
+  title: "Physics-informed sparse tracking of drifting analog neural networks"
+  authors:
+    - given-names: Fan
+      family-names: Feng
+    - given-names: Jaroslaw E.
+      family-names: Prilepsky
+    - given-names: Pedro
+      family-names: Freire
+    - given-names: Sergei K.
+      family-names: Turitsyn
+  year: 2026
+  journal: "Science Advances (submitted)"

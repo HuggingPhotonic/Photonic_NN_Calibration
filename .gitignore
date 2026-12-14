@@ -1,34 +1,38 @@
-.DS_Store
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
-.venv/
-venv/
-.pytest_cache/
-.ruff_cache/
+*$py.class
+
+# Packaging & distribution
 build/
 dist/
 *.egg-info/
+.eggs/
+wheels/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing & linting caches
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+
+# Notebooks & editors
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+
+# Generated run outputs & large external datasets
 outputs/
-source_data/
-data/
-_remote_data/
-/outputs
-/source_data
-/data
-/_remote_data
-/fabricated_prior
-/reported_tables
-/figures
-/results
+logs/
 *.pt
 *.pth
-*.ckpt
 *.npz
-*.npy
-*.mat
 *.h5
-*.log
-*.pdf
-*.tex
-*.zip
-*.tar.gz
+!data/foundry_priors/*.json

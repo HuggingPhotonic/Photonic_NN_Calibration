@@ -1,56 +1,88 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pnn-bayes"
-version = "0.1.0"
-description = "Physics-informed Bayesian calibration of analogue computing hardware: a computational framework for closing the digital-to-deployed gap, with reference implementations on photonic neural networks."
+name = "porttrack"
+version = "1.0.0"
+description = "Physics-informed Bayesian port tracking for drifting photonic and electronic analog neural networks."
 readme = "README.md"
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [
-    { name = "Fan Feng" },
+    { name = "Fan Feng", email = "f.feng1@aston.ac.uk" },
+    { name = "Jaroslaw E. Prilepsky" },
+    { name = "Pedro Freire" },
+    { name = "Sergei K. Turitsyn" },
 ]
 keywords = [
-    "Bayesian inference",
-    "calibration",
-    "analogue computing",
+    "analog neural networks",
     "photonic neural networks",
-    "variational inference",
-    "iterated extended Kalman smoother",
-    "physics-informed prior",
-    "fabrication tolerances",
-    "digital twin",
+    "phase-change memory",
+    "Bayesian state tracking",
+    "extended Kalman filter",
+    "physics-informed priors",
+    "Mach-Zehnder interferometer",
+    "microring resonator",
+    "in-memory computing",
+    "online calibration",
 ]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Scientific/Engineering :: Physics",
 ]
 dependencies = [
-    "numpy>=1.26,<3.0",
-    "scipy>=1.11,<2.0",
+    "numpy>=1.24,<3.0",
+    "scipy>=1.10,<2.0",
     "torch>=2.1,<3.0",
-    "torchvision>=0.16,<1.0",
-    "scikit-learn>=1.3,<2.0",
-    "h5py>=3.10,<4.0",
-    "matplotlib>=3.8,<4.0",
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8,<9"]
+viz = [
+    "matplotlib>=3.7,<4.0",
+]
+benchmarks = [
+    "scikit-learn>=1.3,<2.0",
+    "pandas>=2.0,<3.0",
+    "h5py>=3.10,<4.0",
+    "tqdm>=4.65",
+]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.4",
+]
+all = [
+    "porttrack[viz,benchmarks,dev]",
+]
+
+[project.scripts]
+porttrack-demo = "porttrack.cli:main"
 
 [project.urls]
+Homepage = "https://github.com/HuggingPhotonic/Photonic_NN_Calibration"
 Repository = "https://github.com/HuggingPhotonic/Photonic_NN_Calibration"
+Issues = "https://github.com/HuggingPhotonic/Photonic_NN_Calibration/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["pnn_bayes*"]
-namespaces = false
+where = ["src"]
+include = ["porttrack*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

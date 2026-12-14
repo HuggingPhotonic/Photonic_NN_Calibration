@@ -1,0 +1,11 @@
+{
+  "provenance": "dispersion-corrected from mrr_prior_samples.npz (S11.14.5)",
+  "n_eff0": 2.0590510991110818,
+  "n_g": 4.2,
+  "scale_factor": 0.4902502616931147,
+  "delta_lambda_nm": {
+    "mean": -0.06919322718110255,
+    "std": 0.8510340841472374
+  },
+  "sigma_theta_at_3nm_scale": 0.2836780280490791
+}
