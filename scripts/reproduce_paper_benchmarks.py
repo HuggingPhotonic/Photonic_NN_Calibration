@@ -50,29 +50,41 @@ def run_proposition1_check() -> dict[str, float]:
 
 
 def run_nis_freeze_check(seed: int = 0) -> dict[str, float]:
-    """Verify label-free NIS theta-freezing controller activates under persistent drift."""
+    """Verify label-free Schmidt-Kalman NIS theta-freezing triggers under curvature surge."""
     mesh = ClementsMesh(n_modes=6, sigma_read=0.02, shot_coeff=0.0)
     rng = torch.Generator(device="cpu").manual_seed(seed)
     z_ref = 0.4 * torch.randn(mesh.state_dim, dtype=torch.float64, generator=rng)
     U_ref = mesh.unitary(z_ref)
     probes = random_optical_probes(10, 6, seed=seed + 5)
-    prior = build_photonic_fab_prior(mesh.n_mzi, z_ref=z_ref, sigma_theta_step=0.03, sigma_phi_step=0.12)
-    ctrl = NISFreezeController(mesh.block_slices["theta"], nis_threshold=1.8, consecutive_limit=2)
+
+    # Filter assumes nominal 20/100 mrad drift while hardware experiences a strong curvature surge
+    prior = build_photonic_fab_prior(mesh.n_mzi, z_ref=z_ref, sigma_theta_step=0.02, sigma_phi_step=0.10)
+    drift = mesh.sample_drift_trajectory(40, sigma_theta_step=0.02, sigma_phi_step=0.10, seed=seed + 9)
+    # Inject a persistent unmodeled phase/splitter disturbance starting at window 12
+    drift[12:] = drift[12:] + mesh.sample_drift_trajectory(28, sigma_theta_step=0.12, sigma_phi_step=0.45, seed=seed + 99)
+
+    ctrl = NISFreezeController(
+        mesh.block_slices["theta"],
+        nis_threshold=2.5,
+        consecutive_limit=2,
+        median_threshold=2.0,
+        freeze_state_estimate=True,
+    )
     tracker = PortTracker(mesh, prior, z_ref=z_ref, controller=ctrl)
-    drift = mesh.sample_drift_trajectory(40, sigma_theta_step=0.04, sigma_phi_step=0.14, seed=seed + 9)
     res = tracker.rollout(
         probes,
         drift,
         metric_fn=lambda z_c, _: {"fidelity": unitary_fidelity(mesh.unitary(z_c), U_ref)},
         seed=seed,
     )
-    frozen_steps = sum(1 for s in res.steps if s.action.trigger_reason is not None)
+    frozen_windows = [s.window for s in res.steps if s.action.trigger_reason is not None]
     out = {
         "final_fidelity": res.summary["final_fidelity"],
         "mean_nis": res.summary["mean_nis"],
-        "frozen_windows": float(frozen_steps),
+        "first_freeze_window": float(frozen_windows[0]) if frozen_windows else -1.0,
+        "frozen_windows": float(len(frozen_windows)),
     }
-    print(f"\nNIS freeze check (40 windows): {out}")
+    print(f"\nSchmidt-Kalman NIS theta-freeze check (40 windows with window-12 drift surge): {out}")
     return out
 
 

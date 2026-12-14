@@ -1,15 +1,27 @@
 #!/usr/bin/env python3
-"""Compare two-block EKF, isotropic scalar EKF, and label-free electronic readout refitting.
+"""Small-scale 8-mode mechanism demo: two-block EKF vs. scalar EKF vs. electronic readout refit.
 
-Illustrates three findings from Fig. 5C and Fig. 8A-B:
-  1. Under strong drift anisotropy (r_Q = 19.04x), a two-block prior shields
-     slow splitting angles (theta) from fast phase noise (phi), beating an
-     equal-RMS scalar EKF.
-  2. Under half-window update delay (eta_lat = 0.50 via exact Brownian bridge),
-     probe-driven physical write-back retains its advantage over label-free
-     exponential-ridge electronic readout refitting.
-  3. Offline probe screening via observed share (1 - eta_{perp,SNR}) separates
-     well-conditioned full-rank phase probes from rank-deficient banks.
+Scope note
+----------
+This standalone CPU script demonstrates the physical mechanism on a compact
+8-mode synthetic classification problem (d = 56) so it finishes in ~2 s on any
+laptop. For the full 16-mode Fashion-MNIST benchmark (n = 24 fresh independent
+drift realizations, 46 unlabeled probes/task images, Tables S51-S52: 73.73%
+two-block EKF vs. 68.72% scalar EKF vs. 59.52% electronic affine refit), use
+the full experiment drivers and per-realization records in the Zenodo Review Archive.
+
+Protocol fairness guarantee
+---------------------------
+Every arm (Uncalibrated, Electronic readout refit, Scalar EKF, Two-block EKF)
+is scored on the IDENTICAL 5-node within-window Brownian bridge
+``nodes = (0.0, 0.25, 0.50, 0.75, 1.0)`` with half-window update delay
+``eta_lat = 0.50``:
+  * Pre-update interval ``[0, 0.50]`` evaluated at midpoint ``tau = 0.25`` using
+    the pre-update hardware state (optical arms) or previous-window readout head
+    (electronic arm).
+  * Post-update interval ``[0.50, 1.00]`` evaluated at midpoint ``tau = 0.75``
+    using the updated hardware state (optical arms) or newly refitted readout
+    head (electronic arm).
 
 Usage:
     python examples/optical_two_block_vs_electronic.py
@@ -36,6 +48,7 @@ def main() -> None:
     n_probes = 16
     n_windows = 25
     eta_lat = 0.50
+    bridge_nodes = (0.0, 0.25, 0.50, 0.75, 1.0)
 
     rng = torch.Generator(device="cpu").manual_seed(seed)
     mesh = ClementsMesh(n_modes=n_modes, sigma_read=0.02, shot_coeff=0.004)
@@ -62,6 +75,11 @@ def main() -> None:
         ]
     )
 
+    print("=" * 78)
+    print(" Mechanism Demo (8-mode synthetic) — Optical Two-Block vs. Electronic Refit")
+    print(" (Full 16-mode Fashion-MNIST n=24 benchmark: Tables S51-S52 & Review Archive)")
+    print("=" * 78)
+
     # 1. Offline probe-bank screening (Fig. 8B)
     ranked = screen_probe_banks(
         {
@@ -75,7 +93,7 @@ def main() -> None:
     for name, rep in ranked:
         print(f"  {name:<24s}: observed share = {rep.observed_share:.3f} (d_eff = {rep.d_eff:.1f}/{rep.state_dim})")
 
-    # 2. Paired evaluation stream + held-out test inputs
+    # 2. Shared paired test inputs, calibration inputs, drift steps, bridges, and detector noise
     test_inputs = random_optical_probes(200, n_modes, seed=999)
     ref_logits = mesh.forward_intensities(z_ref, test_inputs) @ W_head + b_head
     ref_labels = ref_logits.argmax(dim=-1)
@@ -84,19 +102,27 @@ def main() -> None:
     ref_cal_logits = mesh.forward_intensities(z_ref, task_cal_inputs) @ W_head + b_head
 
     drift_inc = mesh.sample_drift_trajectory(n_windows, sigma_theta_step=sigma_th, sigma_phi_step=sigma_ph, seed=seed)
+    bridges = [
+        sample_brownian_bridge(step_std, drift_inc[w], nodes=bridge_nodes, seed=seed + 1000 + w)
+        for w in range(n_windows)
+    ]
     obs_noise = torch.randn(n_windows, n_probes * n_modes, dtype=torch.float64, generator=rng) * 0.02
 
-    # Evaluate physical arms under half-window update delay (eta_lat = 0.50)
-    def eval_delayed_optical(mode: str | None) -> float:
+    def score_head(z_state: torch.Tensor, W: torch.Tensor, b: torch.Tensor) -> float:
+        pred = (mesh.forward_intensities(z_state, test_inputs) @ W + b).argmax(dim=-1)
+        return float((pred == ref_labels).to(torch.float64).mean().item())
+
+    # Unified 2-segment time-weighted evaluation (tau=0.25 pre-update, tau=0.75 post-update)
+    def eval_optical_arm(mode: str | None) -> float:
         if mode is None:
             z_cur = z_ref.clone()
             accs = []
             for w in range(n_windows):
-                bridge = sample_brownian_bridge(step_std, drift_inc[w], nodes=(0.0, eta_lat, 1.0), seed=seed + w)
-                z_mid = z_cur + bridge[1]
-                z_cur = z_cur + bridge[2]
-                pred = (mesh.forward_intensities(z_mid, test_inputs) @ W_head + b_head).argmax(dim=-1)
-                accs.append(float((pred == ref_labels).to(torch.float64).mean().item()))
+                B = bridges[w]
+                acc_pre = score_head(z_cur + B[1], W_head, b_head)   # tau = 0.25
+                acc_post = score_head(z_cur + B[3], W_head, b_head)  # tau = 0.75
+                accs.append(eta_lat * acc_pre + (1.0 - eta_lat) * acc_post)
+                z_cur = z_cur + B[4]
             return 100.0 * sum(accs[-10:]) / 10.0
 
         prior = build_photonic_fab_prior(
@@ -110,21 +136,19 @@ def main() -> None:
         z_cur = z_ref.clone()
         accs = []
         for w in range(n_windows):
-            bridge = sample_brownian_bridge(step_std, drift_inc[w], nodes=(0.0, eta_lat, 1.0), seed=seed + w)
-            # Probe at tau = 0
+            B = bridges[w]
+            # Sample probes at tau = 0
             y_obs = mesh.forward_probes(z_cur, full_probes) + obs_noise[w]
             rep = tracker.step(y_obs, full_probes)
-            # Pre-update half-window [0, eta_lat] uses uncorrected z_cur + bridge;
-            # Post-update half-window [eta_lat, 1] applies action u_w at tau = eta_lat.
-            z_pre = z_cur + bridge[1]
-            z_post = z_cur + bridge[2] + rep.action.delta_u
-            acc_pre = float(((mesh.forward_intensities(z_pre, test_inputs) @ W_head + b_head).argmax(-1) == ref_labels).to(torch.float64).mean().item())
-            acc_post = float(((mesh.forward_intensities(z_post, test_inputs) @ W_head + b_head).argmax(-1) == ref_labels).to(torch.float64).mean().item())
+            # Pre-update [0, 0.50]: evaluated at tau = 0.25 before write-back takes effect
+            acc_pre = score_head(z_cur + B[1], W_head, b_head)
+            # Post-update [0.50, 1.00]: actuator step u_w takes effect at tau = 0.50, evaluated at tau = 0.75
+            acc_post = score_head(z_cur + B[3] + rep.action.delta_u, W_head, b_head)
             accs.append(eta_lat * acc_pre + (1.0 - eta_lat) * acc_post)
-            z_cur = z_post
+            z_cur = z_cur + B[4] + rep.action.delta_u
         return 100.0 * sum(accs[-10:]) / 10.0
 
-    # Evaluate label-free electronic readout refit on unlabeled calibration inputs
+    # Electronic readout refit under the IDENTICAL 2-segment time-weighted schedule
     refit = ExponentialRidgeReadoutRefit(
         n_modes,
         n_classes,
@@ -136,20 +160,23 @@ def main() -> None:
     z_e = z_ref.clone()
     elec_accs = []
     for w in range(n_windows):
-        bridge = sample_brownian_bridge(step_std, drift_inc[w], nodes=(0.0, eta_lat, 1.0), seed=seed + w)
+        B = bridges[w]
+        # Pre-update [0, 0.50]: uses previous window's readout head at tau = 0.25
+        acc_pre = score_head(z_e + B[1], refit.weight, refit.bias)
+        # Update readout head from calibration readings sampled at tau = 0 (effective at tau = 0.50)
         cal_feat = mesh.forward_intensities(z_e, task_cal_inputs)
         refit.update(cal_feat, ref_cal_logits)
-        z_mid = z_e + bridge[1]
-        pred = refit.predict(mesh.forward_intensities(z_mid, test_inputs)).argmax(dim=-1)
-        elec_accs.append(float((pred == ref_labels).to(torch.float64).mean().item()))
-        z_e = z_e + bridge[2]
+        # Post-update [0.50, 1.00]: uses newly refitted readout head at tau = 0.75
+        acc_post = score_head(z_e + B[3], refit.weight, refit.bias)
+        elec_accs.append(eta_lat * acc_pre + (1.0 - eta_lat) * acc_post)
+        z_e = z_e + B[4]
     elec_late10 = 100.0 * sum(elec_accs[-10:]) / 10.0
 
-    print("\nLate-10 time-weighted accuracy under 19.04x anisotropy & eta_lat = 0.50:")
-    print(f"  Uncalibrated                 : {eval_delayed_optical(None):6.2f}%")
+    print("\nUnified late-10 time-weighted accuracy (19.04x anisotropy, eta_lat = 0.50):")
+    print(f"  Uncalibrated                 : {eval_optical_arm(None):6.2f}%")
     print(f"  Electronic readout refit     : {elec_late10:6.2f}%")
-    print(f"  Scalar (MM) EKF              : {eval_delayed_optical('MM'):6.2f}%")
-    print(f"  Two-block (FAB) EKF          : {eval_delayed_optical('FAB'):6.2f}%")
+    print(f"  Scalar (MM) EKF              : {eval_optical_arm('MM'):6.2f}%")
+    print(f"  Two-block (FAB) EKF          : {eval_optical_arm('FAB'):6.2f}%")
 
 
 if __name__ == "__main__":

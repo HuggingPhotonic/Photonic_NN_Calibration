@@ -73,8 +73,15 @@ class NISFreezeController(BaseController):
     Monitors per-window normalized innovation squared (``NIS``). Once either:
       1. ``consecutive_limit`` consecutive windows exceed ``nis_threshold``, or
       2. the 5-window sliding median of ``NIS`` exceeds ``median_threshold``,
-    actuation on the slow/fragile coordinate slice (e.g. MZI splitting angles ``theta``)
-    is frozen while fast external phases ``phi`` remain tracked.
+    the controller latches a Schmidt-Kalman freeze on ``freeze_slice`` (e.g. MZI
+    splitting angles ``theta``): both state-estimate updates on ``freeze_slice``
+    (zero Kalman gain on frozen coordinates when ``freeze_state_estimate=True``)
+    and actuation on ``freeze_slice`` are halted, while fast external phases
+    ``phi`` continue tracking normally.
+
+    This differs intentionally from :class:`PhaseDominatedController`, which keeps
+    ``theta`` inside the recursive state estimate while suppressing only ``theta``
+    actuation (Table S46A).
     """
 
     def __init__(
@@ -87,6 +94,7 @@ class NISFreezeController(BaseController):
         median_window: int = 5,
         gain: float = 1.0,
         latch: bool = True,
+        freeze_state_estimate: bool = True,
     ) -> None:
         self.freeze_slice = freeze_slice
         self.nis_threshold = float(nis_threshold)
@@ -95,14 +103,21 @@ class NISFreezeController(BaseController):
         self.median_window = int(median_window)
         self.gain = float(gain)
         self.latch = bool(latch)
+        self.freeze_state_estimate = bool(freeze_state_estimate)
         self._consec = 0
         self._nis_hist: deque[float] = deque(maxlen=self.median_window)
         self._frozen = False
+        self._last_trigger: str | None = None
 
     def reset(self) -> None:
         self._consec = 0
         self._nis_hist.clear()
         self._frozen = False
+        self._last_trigger = None
+
+    @property
+    def is_frozen(self) -> bool:
+        return self._frozen
 
     def compute_action(
         self,
@@ -125,8 +140,10 @@ class NISFreezeController(BaseController):
 
         if trigger is not None:
             self._frozen = True
+            self._last_trigger = trigger
         elif not self.latch:
             self._frozen = False
+            self._last_trigger = None
 
         u = self.gain * (z_ref.detach().to(torch.float64) - posterior.mean.detach().to(torch.float64))
         frozen_mask = torch.zeros_like(u, dtype=torch.bool)
@@ -141,15 +158,19 @@ class NISFreezeController(BaseController):
             delta_u=u,
             frozen_mask=frozen_mask,
             active_write_fraction=active_frac,
-            trigger_reason=trigger if self._frozen else None,
+            trigger_reason=self._last_trigger if self._frozen else None,
+            freeze_state_estimate=bool(self._frozen and self.freeze_state_estimate),
         )
 
 
 class PhaseDominatedController(BaseController):
     """Long-horizon phase-dominated actuation retaining ``theta`` in state estimation (Fig. 6B).
 
-    Suppresses splitting-angle write-back (via ``theta_gain`` or per-window cap
-    ``theta_cap``) while maintaining full actuation on fast external phases ``phi``.
+    Unlike :class:`NISFreezeController` (which executes a Schmidt-Kalman freeze on
+    both state estimation and actuation), this controller keeps ``theta`` inside
+    the Bayesian state estimate (``freeze_state_estimate=False``) while capping
+    ``theta`` actuation (default ``0.0016 rad/window``, Table S46A) and applying
+    full actuation on fast external phases ``phi``.
     """
 
     def __init__(
@@ -178,7 +199,11 @@ class PhaseDominatedController(BaseController):
         if self.theta_cap is not None:
             u_th = u_th.clamp(-self.theta_cap, self.theta_cap)
         u[self.theta_slice] = u_th
-        return ControlAction(delta_u=u, active_write_fraction=1.0)
+        return ControlAction(
+            delta_u=u,
+            active_write_fraction=1.0,
+            freeze_state_estimate=False,
+        )
 
 
 class PCMSelectiveRefreshController(BaseController):

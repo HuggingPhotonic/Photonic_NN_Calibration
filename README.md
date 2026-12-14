@@ -311,10 +311,10 @@ refit = ExponentialRidgeReadoutRefit(in_dim=16, out_dim=10, ridge_alpha=0.5, for
 bridge = sample_brownian_bridge(drift_std=prior.process_std, step_total=drift[0], nodes=(0.0, 0.5, 1.0), seed=0)
 ```
 
-See the runnable end-to-end scripts in [`examples/`](examples/):
-- [`examples/quickstart_cpu_demo.py`](examples/quickstart_cpu_demo.py) — `<5 s` optical MZI + PCM CPU demo
-- [`examples/optical_two_block_vs_electronic.py`](examples/optical_two_block_vs_electronic.py) — two-block EKF vs. scalar EKF vs. electronic refit under update delay + probe screening
-- [`examples/pcm_four_month_refresh.py`](examples/pcm_four_month_refresh.py) — four-month PCM ideal vs. age-preserving selective vs. clock-reset refresh vs. GDC
+See the runnable **small-scale synthetic mechanism demonstrations** in [`examples/`](examples/) (designed to verify the physical mechanisms in seconds on any laptop CPU; full 16-mode Fashion-MNIST and 11,088-parameter Dynamic PIN experiment drivers, checkpoints, and per-realization source data are archived in the Zenodo Review Archive — see [`REPRODUCE.md`](REPRODUCE.md)):
+- [`examples/quickstart_cpu_demo.py`](examples/quickstart_cpu_demo.py) — `<5 s` optical MZI + PCM CPU mechanism demo
+- [`examples/optical_two_block_vs_electronic.py`](examples/optical_two_block_vs_electronic.py) — 8-mode synthetic comparison of two-block EKF vs. scalar EKF vs. electronic refit under a unified 5-node Brownian-bridge delay protocol + offline probe screening
+- [`examples/pcm_four_month_refresh.py`](examples/pcm_four_month_refresh.py) — 20-interval synthetic IBM PCM mechanism demo comparing ideal vs. age-preserving selective vs. clock-reset refresh vs. GDC
 
 ---
 
@@ -361,9 +361,11 @@ Photonic_NN_Calibration/
 
 ## Reproducing the Manuscript
 
-For the complete display-by-display mapping of **Figures 1–8**, **Tables 1–2**, **Supplementary Figures S1–S8**, **Tables S1–S52**, and **Algorithms S1–S5**—including external measured datasets, sample sizes, hardware budgets, and Zenodo checkpoint archiving—see **[`REPRODUCE.md`](REPRODUCE.md)**.
+`porttrack` is the clean, lightweight **reference implementation** of the core tracking, observability, risk, and controller algorithms plus fast synthetic CPU mechanism demonstrations. Full manuscript multi-seed experiment scripts (including MF-VI, BD-VI, 15-layer 11,088-parameter Dynamic PIN motion generation, and black-box baselines), trained model checkpoints, Ansys Lumerical lookup tables, and machine-readable per-realization source-data records are provided in the **Zenodo Review Archive** (reviewer link in the Cover Letter; public CC BY 4.0 DOI minted upon acceptance).
 
-Quick CPU verification of core regimes:
+For the exact display-by-display mapping of **Figures 1–8**, **Tables 1–2**, **Supplementary Figures S1–S8**, **Tables S1–S52**, and **Algorithms S1–S5**, see **[`REPRODUCE.md`](REPRODUCE.md)**.
+
+Quick CPU verification of core reference primitives and mechanism demos:
 
 ```bash
 python scripts/reproduce_paper_benchmarks.py --suite all --out outputs/cpu_verification.json

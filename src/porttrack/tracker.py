@@ -124,6 +124,23 @@ class PortTracker:
 
         action: ControlAction = self.controller.compute_action(posterior, self.z_ref, window=w)
 
+        # True Schmidt-Kalman state-estimate freeze: zero the Kalman gain on frozen coordinates
+        # so measurement curvature cannot leak into frozen slow modes (distinct from
+        # PhaseDominatedController, which sets freeze_state_estimate=False).
+        if action.freeze_state_estimate and action.frozen_mask is not None and bool(action.frozen_mask.any()):
+            mask = action.frozen_mask.to(posterior.mean.device)
+            frozen_mean = torch.where(mask, self.prior_mean, posterior.mean)
+            frozen_std = torch.where(mask, self.prior_std, posterior.std)
+            posterior = PosteriorState(
+                mean=frozen_mean,
+                std=frozen_std,
+                nis=posterior.nis,
+                residual_norm=posterior.residual_norm,
+                effective_rank=posterior.effective_rank,
+                elapsed_ms=posterior.elapsed_ms,
+                n_iters=posterior.n_iters,
+            )
+
         # Advance O(1)-memory Gaussian prior to window w + 1 (Eq. 10)
         q_std_w = (
             self._window_tensor(self.prior_spec.process_std, w)

@@ -119,22 +119,48 @@ def test_observability_and_probe_screening_and_qr() -> None:
 
 
 def test_nis_freeze_controller_triggers_and_latches() -> None:
+    from porttrack import ClementsMesh, PhaseDominatedController, PortTracker, build_photonic_fab_prior, random_optical_probes
     from porttrack.core.types import PosteriorState
 
-    ctrl = NISFreezeController(slice(0, 4), nis_threshold=2.0, consecutive_limit=2)
+    ctrl = NISFreezeController(slice(0, 4), nis_threshold=2.0, consecutive_limit=2, freeze_state_estimate=True)
     z_ref = torch.zeros(8, dtype=torch.float64)
     p_low = PosteriorState(torch.ones(8, dtype=torch.float64), torch.ones(8, dtype=torch.float64), 0.9, 0.1, 4.0, 1.0)
     p_hi = PosteriorState(torch.ones(8, dtype=torch.float64), torch.ones(8, dtype=torch.float64), 3.2, 0.5, 4.0, 1.0)
 
     a0 = ctrl.compute_action(p_low, z_ref, window=0)
     assert a0.trigger_reason is None
+    assert a0.freeze_state_estimate is False
     assert torch.allclose(a0.delta_u[:4], -torch.ones(4, dtype=torch.float64))
 
     ctrl.compute_action(p_hi, z_ref, window=1)
     a2 = ctrl.compute_action(p_hi, z_ref, window=2)
     assert a2.trigger_reason is not None
+    assert a2.freeze_state_estimate is True
     assert torch.allclose(a2.delta_u[:4], torch.zeros(4, dtype=torch.float64))
     assert torch.allclose(a2.delta_u[4:], -torch.ones(4, dtype=torch.float64))
+
+    # Verify PortTracker applies true Schmidt-Kalman state freeze for NISFreezeController
+    # vs. state-retained actuation cap for PhaseDominatedController.
+    mesh = ClementsMesh(n_modes=4, sigma_read=0.02, shot_coeff=0.0)
+    z0 = torch.zeros(mesh.state_dim, dtype=torch.float64)
+    probes = random_optical_probes(6, 4, seed=1)
+    prior = build_photonic_fab_prior(mesh.n_mzi, z_ref=z0)
+    y_perturbed = mesh.forward_probes(z0 + 0.35, probes)
+
+    sk_ctrl = NISFreezeController(mesh.block_slices["theta"], nis_threshold=0.01, consecutive_limit=1, freeze_state_estimate=True)
+    t_sk = PortTracker(mesh, prior, z_ref=z0, controller=sk_ctrl)
+    prior_th_before = t_sk.prior_mean[mesh.block_slices["theta"]].clone()
+    rep_sk = t_sk.step(y_perturbed, probes)
+    assert rep_sk.action.freeze_state_estimate is True
+    assert torch.allclose(rep_sk.posterior.mean[mesh.block_slices["theta"]], prior_th_before)
+    assert torch.allclose(rep_sk.action.delta_u[mesh.block_slices["theta"]], torch.zeros_like(prior_th_before))
+
+    pd_ctrl = PhaseDominatedController(mesh.block_slices["theta"], theta_gain=1.0, theta_cap=0.0016)
+    t_pd = PortTracker(mesh, prior, z_ref=z0, controller=pd_ctrl)
+    rep_pd = t_pd.step(y_perturbed, probes)
+    assert rep_pd.action.freeze_state_estimate is False
+    assert not torch.allclose(rep_pd.posterior.mean[mesh.block_slices["theta"]], prior_th_before)
+    assert float(rep_pd.action.delta_u[mesh.block_slices["theta"]].abs().max().item()) <= 0.0016 + 1e-12
 
 
 def test_bundled_foundry_prior_json_loads() -> None:

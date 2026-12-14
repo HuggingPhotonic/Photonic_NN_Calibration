@@ -18,7 +18,7 @@ authors:
     affiliation: "Aston Institute of Photonic Technologies, Aston University"
 repository-code: "https://github.com/HuggingPhotonic/Photonic_NN_Calibration"
 license: MIT
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-14"
 preferred-citation:
   type: article

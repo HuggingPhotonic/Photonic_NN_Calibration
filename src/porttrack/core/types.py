@@ -89,6 +89,7 @@ class ControlAction:
     frozen_mask: torch.Tensor | None = None
     active_write_fraction: float = 1.0
     trigger_reason: str | None = None
+    freeze_state_estimate: bool = False
 
 
 @dataclass(frozen=True)

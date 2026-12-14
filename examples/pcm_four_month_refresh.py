@@ -1,13 +1,23 @@
 #!/usr/bin/env python3
-"""Four-month IBM PCM crossbar tracking: mean decay vs. selective refresh aging-clock boundary.
+"""Small-scale mechanism demo: 4-month IBM PCM mean decay vs. selective refresh clock boundary.
 
-Demonstrates the two core cross-substrate PCM findings (Fig. 8D-F and Table S47):
-  1. First-moment power-law prediction (PHYS or online scalar a_hat) drives
-     tracking recovery across 20 s -> 10^7 s (~4 months) even when 99.4% of
-     single-step drift variance is unresolved by external ports.
-  2. Under realistic IBM programming noise (sigma_prog), selective write-back
-     (|delta_hat| > 1.5 sigma_prog) preserves performance with low write overhead
-     ONLY when incremental trims keep the aged relaxation clock intact; melt-quench
+Scope note
+----------
+This lightweight CPU script runs on a synthetic random 16->16->10 crossbar over
+20 log-spaced intervals (scoring late-8 logit RMSE) so anyone can verify the
+qualitative physics in <1 s. For the exact manuscript benchmark reported in
+Fig. 8F and Table S47 (n = 24 independent realizations, 30 intervals, 2,000
+Fashion-MNIST test images, 7-node physical time-weighted classification accuracy:
+70.59% age-preserving selective [7.29% active writes] vs. 56.37% reset-clock
+selective vs. 56.44% GDC), see the per-realization records and analysis scripts
+in the Zenodo Review Archive.
+
+Demonstrates the two core cross-substrate PCM mechanisms (Fig. 8D-F, Table S47):
+  1. First-moment power-law prediction drives recovery across 20 s -> 10^7 s
+     (~4 months) despite severe boundary underdetermination.
+  2. Under IBM programming noise (sigma_prog), selective write-back
+     (|delta_hat| > 1.5 sigma_prog) beats GDC with low write overhead ONLY when
+     incremental trims preserve each cell's aged relaxation clock; melt-quench
      clock resets trigger rapid post-write decay that erases interval-averaged gain.
 
 Usage:
@@ -118,7 +128,10 @@ def main() -> None:
     y_ref_probes = crossbar.forward_probes(z_ref, probes)
     y_ref_test = crossbar.forward_logits(z_ref, test_x)
 
-    print("Four-month IBM PCM crossbar refresh comparison (20 s -> 10^7 s):")
+    print("=" * 80)
+    print(" Mechanism Demo (synthetic crossbar, 20 intervals) — 4-Month IBM PCM Refresh")
+    print(" (Full Fashion-MNIST n=24 7-node accuracy benchmark: Table S47 & Review Archive)")
+    print("=" * 80)
     print(f"{'Strategy':<36s} {'Late-8 Interval RMSE':>22s} {'Mean Active Writes':>20s}")
     print("-" * 80)
     for label, mode in (
