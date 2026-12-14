@@ -361,7 +361,7 @@ Photonic_NN_Calibration/
 
 ## Reproducing the Manuscript
 
-`porttrack` is the clean, lightweight **reference implementation** of the core tracking, observability, risk, and controller algorithms plus fast synthetic CPU mechanism demonstrations. Full manuscript multi-seed experiment scripts (including MF-VI, BD-VI, 15-layer 11,088-parameter Dynamic PIN motion generation, and black-box baselines), trained model checkpoints, Ansys Lumerical lookup tables, and machine-readable per-realization source-data records are provided in the **Zenodo Review Archive** (reviewer link in the Cover Letter; public CC BY 4.0 DOI minted upon acceptance).
+`porttrack` is the clean, lightweight **reference implementation** of the core tracking, observability, risk, and controller algorithms plus fast synthetic CPU mechanism demonstrations. Full manuscript multi-seed experiment scripts (including MF-VI, BD-VI, 15-layer 11,088-parameter Dynamic PIN motion generation, and black-box baselines), trained model checkpoints, Ansys Lumerical lookup tables, and machine-readable per-realization source-data records are archived on Zenodo (**DOI: [10.5281/zenodo.25213238](https://doi.org/10.5281/zenodo.25213238)**; restricted during peer review with a private reviewer link provided in the manuscript and cover letter, public under CC BY 4.0 upon acceptance).
 
 For the exact display-by-display mapping of **Figures 1–8**, **Tables 1–2**, **Supplementary Figures S1–S8**, **Tables S1–S52**, and **Algorithms S1–S5**, see **[`REPRODUCE.md`](REPRODUCE.md)**.
 
@@ -396,4 +396,4 @@ If you use `porttrack` or the benchmark protocols in your research, please cite:
 ## License
 
 - **Code**: Released under the [MIT License](LICENSE).
-- **Precomputed foundry prior summaries, checkpoints, and source-data archives**: Released under CC BY 4.0 (archived on Zenodo with a citable DOI upon acceptance).
+- **Precomputed foundry prior summaries, checkpoints, and source-data archives**: Deposited at Zenodo ([10.5281/zenodo.25213238](https://doi.org/10.5281/zenodo.25213238), released publicly under CC BY 4.0 upon acceptance).

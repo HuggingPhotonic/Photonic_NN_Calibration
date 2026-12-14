@@ -122,7 +122,7 @@ res = tracker.rollout(probes, drift, metric_fn=lambda z, _: {"fidelity": phase_i
 print(f"末 10 窗保真度: {res.summary['late10_fidelity']:.3f}, 单窗耗时: {res.summary['median_cpu_ms']:.2f} ms")
 ```
 
-更多完整脚本位于 `examples/` 与 `scripts/`（均为可在笔记本 CPU 数秒内运行的小规模机理演示脚本；论文完整的 MF-VI/BD-VI、15 层 11,088 参数动态 PIN 动作生成驱动、预训练权重、Lumerical 查找表及全套逐次实验源数据均已收录在 Zenodo 审稿归档包中，详见 [`REPRODUCE.md`](REPRODUCE.md)）：
+更多完整脚本位于 `examples/` 与 `scripts/`（均为可在笔记本 CPU 数秒内运行的小规模机理演示脚本；论文完整的 MF-VI/BD-VI、15 层 11,088 参数动态 PIN 动作生成驱动、预训练权重、Lumerical 查找表及全套逐次实验源数据均已归档至 Zenodo，**DOI：[10.5281/zenodo.25213238](https://doi.org/10.5281/zenodo.25213238)**，审稿期间受限访问并提供审稿人私密链接，录用后按 CC BY 4.0 公开，详见 [`REPRODUCE.md`](REPRODUCE.md)）：
 - `examples/quickstart_cpu_demo.py`：5 秒纯 CPU 光学 MZI + IBM PCM 机理演示
 - `examples/optical_two_block_vs_electronic.py`：8 模合成基准下，统一 5 节点布朗桥延迟计分协议的双块 EKF vs 标量 EKF vs 电子重拟合 + 探针筛选
 - `examples/pcm_four_month_refresh.py`：20 区间合成 IBM PCM 机理演示（理想写回 vs 保留时钟选择性写入 vs 重置时钟退化 vs GDC）
