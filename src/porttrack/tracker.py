@@ -139,6 +139,9 @@ class PortTracker:
                 effective_rank=posterior.effective_rank,
                 elapsed_ms=posterior.elapsed_ms,
                 n_iters=posterior.n_iters,
+                prior_std=posterior.prior_std,
+                svd_s=posterior.svd_s,
+                svd_vh=posterior.svd_vh,
             )
 
         # Advance O(1)-memory Gaussian prior to window w + 1 (Eq. 10)

@@ -66,6 +66,9 @@ class PosteriorState:
     effective_rank: float
     elapsed_ms: float
     n_iters: int = 1
+    prior_std: torch.Tensor | None = None
+    svd_s: torch.Tensor | None = None
+    svd_vh: torch.Tensor | None = None
 
 
 @dataclass(frozen=True)

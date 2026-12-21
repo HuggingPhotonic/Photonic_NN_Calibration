@@ -163,28 +163,58 @@ class NISFreezeController(BaseController):
         )
 
 
-class PhaseDominatedController(BaseController):
-    """Long-horizon phase-dominated actuation retaining ``theta`` in state estimation (Fig. 6B).
+def _wrap_centered(x: torch.Tensor, half_period: float) -> torch.Tensor:
+    period = 2.0 * half_period
+    return torch.remainder(x + half_period, period) - half_period
 
-    Unlike :class:`NISFreezeController` (which executes a Schmidt-Kalman freeze on
-    both state estimation and actuation), this controller keeps ``theta`` inside
-    the Bayesian state estimate (``freeze_state_estimate=False``) while capping
-    ``theta`` actuation (default ``0.0016 rad/window``, Table S46A) and applying
-    full actuation on fast external phases ``phi``.
+
+def _obs_project(
+    x: torch.Tensor,
+    prior_std: torch.Tensor,
+    svd_s: torch.Tensor,
+    svd_vh: torch.Tensor,
+    tau: float,
+) -> torch.Tensor:
+    """Observability-weighted projection ``L V diag(s^2 / (s^2 + tau)) V^T L^{-1} x``."""
+    scale = prior_std.detach().to(torch.float64).clamp_min(1e-12)
+    s2 = svd_s.detach().to(torch.float64).square()
+    f = s2 / (s2 + float(tau))
+    vh = svd_vh.detach().to(torch.float64)
+    return scale * (vh.T @ (f * (vh @ (x / scale))))
+
+
+class PhaseDominatedController(BaseController):
+    """Long-horizon phase-dominated actuation retaining ``theta`` in state estimation.
+
+    Matches the ``OBS_PROJ_PHI_T100`` control law used in the 320- and 1,000-window
+    Clements-16 benchmarks: both ``theta`` and ``phi`` remain jointly estimated
+    (``freeze_state_estimate=False``), while the wrapped residual
+    ``d_w = wrap(z_ref - mu_w)`` passes through the whitened-SVD observability
+    projection ``P(tau) d_w = L_w V_w diag(s_k^2 / (s_k^2 + tau)) V_w^T L_w^{-1} d_w``
+    with strong regularization ``tau_theta = 100.0`` on the ``theta`` block and light
+    regularization ``tau_phi = 0.1`` on the ``phi`` block.
     """
 
     def __init__(
         self,
         theta_slice: slice,
         *,
-        theta_gain: float = 0.0,
-        theta_cap: float | None = 0.0016,
-        phi_gain: float = 1.0,
+        tau_theta: float = 100.0,
+        tau_phi: float = 0.1,
+        gain: float = 1.0,
+        wrap_angles: bool = True,
+        theta_gain: float | None = None,
+        theta_cap: float | None = None,
+        phi_gain: float | None = None,
     ) -> None:
         self.theta_slice = theta_slice
-        self.theta_gain = float(theta_gain)
-        self.theta_cap = theta_cap
-        self.phi_gain = float(phi_gain)
+        self.tau_theta = float(tau_theta)
+        self.tau_phi = float(tau_phi)
+        self.gain = float(gain)
+        self.wrap_angles = bool(wrap_angles)
+        self.theta_gain = None if theta_gain is None else float(theta_gain)
+        self.theta_cap = None if theta_cap is None else float(theta_cap)
+        self.phi_gain = None if phi_gain is None else float(phi_gain)
 
     def compute_action(
         self,
@@ -194,11 +224,35 @@ class PhaseDominatedController(BaseController):
         window: int = 0,
     ) -> ControlAction:
         diff = z_ref.detach().to(torch.float64) - posterior.mean.detach().to(torch.float64)
-        u = self.phi_gain * diff
-        u_th = self.theta_gain * diff[self.theta_slice]
-        if self.theta_cap is not None:
-            u_th = u_th.clamp(-self.theta_cap, self.theta_cap)
-        u[self.theta_slice] = u_th
+
+        use_projection = (
+            self.theta_gain is None
+            and self.theta_cap is None
+            and self.phi_gain is None
+            and posterior.prior_std is not None
+            and posterior.svd_s is not None
+            and posterior.svd_vh is not None
+        )
+        if use_projection:
+            if self.wrap_angles:
+                d_wrap = _wrap_centered(diff, torch.pi)
+                d_wrap[self.theta_slice] = _wrap_centered(diff[self.theta_slice], 2.0 * torch.pi)
+            else:
+                d_wrap = diff
+            u_phi_proj = _obs_project(d_wrap, posterior.prior_std, posterior.svd_s, posterior.svd_vh, self.tau_phi)
+            u_th_proj = _obs_project(d_wrap, posterior.prior_std, posterior.svd_s, posterior.svd_vh, self.tau_theta)
+            u = u_phi_proj.clone()
+            u[self.theta_slice] = u_th_proj[self.theta_slice]
+            u = self.gain * u
+        else:
+            pg = self.gain if self.phi_gain is None else self.phi_gain
+            tg = 0.0 if self.theta_gain is None else self.theta_gain
+            u = pg * diff
+            u_th = tg * diff[self.theta_slice]
+            if self.theta_cap is not None:
+                u_th = u_th.clamp(-self.theta_cap, self.theta_cap)
+            u[self.theta_slice] = u_th
+
         return ControlAction(
             delta_u=u,
             active_write_fraction=1.0,

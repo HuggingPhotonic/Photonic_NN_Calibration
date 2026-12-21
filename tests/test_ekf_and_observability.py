@@ -140,9 +140,9 @@ def test_nis_freeze_controller_triggers_and_latches() -> None:
     assert torch.allclose(a2.delta_u[4:], -torch.ones(4, dtype=torch.float64))
 
     # Verify PortTracker applies true Schmidt-Kalman state freeze for NISFreezeController
-    # vs. state-retained actuation cap for PhaseDominatedController.
+    # vs. state-retained block observability projection for PhaseDominatedController.
     mesh = ClementsMesh(n_modes=4, sigma_read=0.02, shot_coeff=0.0)
-    z0 = torch.zeros(mesh.state_dim, dtype=torch.float64)
+    z0 = torch.full((mesh.state_dim,), 0.7, dtype=torch.float64)
     probes = random_optical_probes(6, 4, seed=1)
     prior = build_photonic_fab_prior(mesh.n_mzi, z_ref=z0)
     y_perturbed = mesh.forward_probes(z0 + 0.35, probes)
@@ -155,12 +155,24 @@ def test_nis_freeze_controller_triggers_and_latches() -> None:
     assert torch.allclose(rep_sk.posterior.mean[mesh.block_slices["theta"]], prior_th_before)
     assert torch.allclose(rep_sk.action.delta_u[mesh.block_slices["theta"]], torch.zeros_like(prior_th_before))
 
-    pd_ctrl = PhaseDominatedController(mesh.block_slices["theta"], theta_gain=1.0, theta_cap=0.0016)
+    pd_ctrl = PhaseDominatedController(mesh.block_slices["theta"], tau_theta=100.0, tau_phi=0.1)
     t_pd = PortTracker(mesh, prior, z_ref=z0, controller=pd_ctrl)
     rep_pd = t_pd.step(y_perturbed, probes)
     assert rep_pd.action.freeze_state_estimate is False
     assert not torch.allclose(rep_pd.posterior.mean[mesh.block_slices["theta"]], prior_th_before)
-    assert float(rep_pd.action.delta_u[mesh.block_slices["theta"]].abs().max().item()) <= 0.0016 + 1e-12
+    # Exact match against L V diag(s^2 / (s^2 + tau)) V^T L^{-1} d_wrap
+    post = rep_pd.posterior
+    assert post.prior_std is not None and post.svd_s is not None and post.svd_vh is not None
+    d_raw = z0 - post.mean
+    d_wrap = torch.remainder(d_raw + torch.pi, 2.0 * torch.pi) - torch.pi
+    d_wrap[mesh.block_slices["theta"]] = torch.remainder(d_raw[mesh.block_slices["theta"]] + 2.0 * torch.pi, 4.0 * torch.pi) - 2.0 * torch.pi
+    s2 = post.svd_s.square()
+    ref_phi = post.prior_std * (post.svd_vh.T @ ((s2 / (s2 + 0.1)) * (post.svd_vh @ (d_wrap / post.prior_std))))
+    ref_th = post.prior_std * (post.svd_vh.T @ ((s2 / (s2 + 100.0)) * (post.svd_vh @ (d_wrap / post.prior_std))))
+    ref_u = ref_phi.clone()
+    ref_u[mesh.block_slices["theta"]] = ref_th[mesh.block_slices["theta"]]
+    assert torch.allclose(rep_pd.action.delta_u, ref_u, atol=1e-12, rtol=1e-11)
+    assert rep_pd.action.delta_u[mesh.block_slices["theta"]].norm() < rep_pd.action.delta_u[mesh.block_slices["phi"]].norm()
 
 
 def test_bundled_foundry_prior_json_loads() -> None:

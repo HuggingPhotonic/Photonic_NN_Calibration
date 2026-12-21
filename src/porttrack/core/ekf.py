@@ -141,6 +141,9 @@ def whitened_svd_ekf(
         effective_rank=d_eff,
         elapsed_ms=elapsed_ms,
         n_iters=1,
+        prior_std=sc64,
+        svd_s=sv,
+        svd_vh=Vh,
     )
 
 
@@ -201,6 +204,9 @@ def iterated_ekf(
     res_norm = 0.0
     post_std = sc64.clone()
 
+    sv_final: torch.Tensor | None = None
+    vh_final: torch.Tensor | None = None
+
     for it in range(n_iters):
         y_k = forward_fn(z_k).detach().to(torch.float64).reshape(-1)
         J_k = torch.func.jacfwd(forward_fn)(z_k).detach().to(torch.float64)
@@ -227,8 +233,8 @@ def iterated_ekf(
         if it == n_iters - 1:
             post_std = torch.cholesky_inverse(L).diagonal().clamp_min(0.0).sqrt()
             A = (J_k / sig_vec.unsqueeze(1)) * sc64.unsqueeze(0)
-            sv = torch.linalg.svdvals(A)
-            s2 = sv.square()
+            _, sv_final, vh_final = torch.linalg.svd(A, full_matrices=False)
+            s2 = sv_final.square()
             d_eff = float(torch.sum(s2 / (1.0 + s2)).item())
 
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
@@ -240,6 +246,9 @@ def iterated_ekf(
         effective_rank=d_eff,
         elapsed_ms=elapsed_ms,
         n_iters=n_iters,
+        prior_std=sc64,
+        svd_s=sv_final,
+        svd_vh=vh_final,
     )
 
 
