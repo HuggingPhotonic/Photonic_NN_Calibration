@@ -77,7 +77,7 @@ Evaluated on $n = 24$ independent drift realizations on Clements-16 ($r_Q = 19.0
 
 | Tested Condition | Calibration Choice | Manuscript Evidence |
 |---|---|---|
-| Mild phase steps (tested at $\le 44.5\text{ mrad}$) | Use one tuned drift variance | Section 2.3, Fig. S3E |
+| Mild phase steps (tested at $\le 44.5\text{ mrad}$) | Use one tuned drift variance | Section 2.3 |
 | Phase steps $\approx 100\text{ mrad}$, $r_Q = 2.75\text{–}19$ | Set separate phase and splitter variances | Fig. 3C,D |
 | Multiple candidate probe banks | Rank banks by full-state visibility ($1-\eta_{\perp,\mathrm{SNR}}$) | Fig. 4C |
 | 46 probes exciting all modes evenly | Retune optical heaters | Fig. 4A,B |
