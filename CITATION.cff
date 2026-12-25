@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "porttrack: Physics-informed sparse tracking of drifting analog neural networks"
+title: "porttrack: Photonic Neural Network Calibration from Sparse Measurements"
 message: "If you use this software or the accompanying benchmark protocols, please cite the paper below."
 type: software
 authors:
@@ -19,7 +19,7 @@ authors:
 repository-code: "https://github.com/HuggingPhotonic/Photonic_NN_Calibration"
 license: MIT
 version: "1.0.2"
-date-released: "2026-12-21"
+date-released: "2026-12-24"
 preferred-citation:
   type: article
   title: "Photonic Neural Network Calibration from Sparse Measurements"

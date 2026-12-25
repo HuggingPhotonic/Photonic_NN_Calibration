@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "porttrack"
 version = "1.0.2"
-description = "Physics-informed Bayesian port tracking for drifting photonic and electronic analog neural networks."
+description = "Physics-informed Bayesian port tracking for drifting photonic neural networks."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -16,15 +16,13 @@ authors = [
     { name = "Sergei K. Turitsyn" },
 ]
 keywords = [
-    "analog neural networks",
     "photonic neural networks",
-    "phase-change memory",
+    "integrated photonics",
     "Bayesian state tracking",
     "extended Kalman filter",
-    "physics-informed priors",
     "Mach-Zehnder interferometer",
     "microring resonator",
-    "in-memory computing",
+    "partial observability",
     "online calibration",
 ]
 classifiers = [

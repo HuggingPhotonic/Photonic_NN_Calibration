@@ -1,100 +1,101 @@
-# REPRODUCE.md — Display-by-Display Manuscript Reproduction Guide
+# REPRODUCE.md: Display-by-Display Manuscript Reproduction Guide
 
-This guide defines the exact scope of the public `porttrack` reference package and maps every main figure (**Figs. 1–8**), main table (**Tables 1–2**), supplementary figure (**Figs. S1–S8**), supplementary table (**Tables S1–S52**), and algorithm (**Algorithms S1–S5**) in *Physics-informed sparse tracking of drifting analog neural networks* to its code and data sources.
+This guide defines the scope of the public `porttrack` reference package (v1.0.2) and maps every main figure (**Figs. 1 to 5**), main table (**Tables 1 and 2**), Supporting Information figure (**figs. S1 to S6**), Supporting Information table (**Tables S1 and S2**), algorithm (**Algorithm S1**), and main-text equation (**Eqs. 1 to 6**) in *Photonic Neural Network Calibration from Sparse Measurements* to its code and archived data sources.
 
 ---
 
 ## 1. Three-Tier Reproducibility Scope
 
-To keep the public GitHub repository lightweight (~2.3 MB) and immediately runnable on any CPU while maintaining full auditability for peer review, artifacts are organized into three explicit tiers:
+To keep the public GitHub repository lightweight (~2.3 MB) and runnable on any laptop CPU while keeping full auditability for peer review, artifacts are split into three tiers:
 
 | Tier | Contents | Where Hosted | Runtime / Hardware |
 |---|---|---|---|
-| **Tier 1 — Reference Library (`porttrack`)** | Architecture-agnostic 64-bit whitened-SVD EKF (`D >= d` and `D < d`), damped IEKF, exact Eq. (12) observability $\eta_{\perp,\mathrm{SNR}}$, Proposition 1 excess-risk decomposition, 64-bit pivoted-QR probe selection, Schmidt–Kalman NIS $\theta$-freeze vs. phase-dominated actuation, PCM selective refresh, 5 circuit forward models, and exponential-ridge electronic refitting + Brownian bridge | This GitHub repository (`src/porttrack/`) | CPU, milliseconds per step |
-| **Tier 2 — Small-Scale CPU Mechanism Demos** | Self-contained synthetic demonstrations reproducing the qualitative mechanisms (Clements-8 FAB vs. MM vs. WEAK, 8-mode two-block vs. scalar vs. electronic refit under unified Brownian-bridge delay, 20-interval IBM PCM selective refresh vs. clock reset, Proposition 1 split, and Schmidt–Kalman NIS freeze trigger) | This GitHub repository (`porttrack-demo`, `examples/`, `scripts/reproduce_paper_benchmarks.py`) | Laptop CPU, <10 s total, zero downloads |
-| **Tier 3 — Full Manuscript Benchmarks & Source Data** | Full multi-seed experiment drivers (including MF-VI, BD-VI, 15-layer 11,088-parameter Dynamic PIN motion generation, and black-box SPSA/CMA-ES/GP-BO baselines), trained model checkpoints, Ansys Lumerical varFDTD/MODE lookup tables, and machine-readable per-realization JSON records producing every exact table/figure number (e.g., Tables S1–S52) | **Zenodo Archive** ([10.5281/zenodo.25213238](https://doi.org/10.5281/zenodo.25213238); restricted during peer review via private link in the manuscript/cover letter; public CC BY 4.0 upon acceptance) | Multi-core CPU / GPU workstation |
+| **Tier 1: Reference Library (`porttrack`)** | Architecture-agnostic 64-bit whitened-SVD EKF (`D >= d` and `D < d`), damped IEKF, pre-deployment observability $\eta(G)$ (Eq. 6), one-step excess-risk decomposition (Eq. S4), 64-bit column-pivoted QR probe selection, NIS $\theta$-freeze and block observability-weighted phase-dominated actuation controllers, photonic circuit forward models (Clements, Reck, MRR, Kerr PIN), and exponentially weighted affine ridge electronic refitting with Brownian-bridge latency | This GitHub repository (`src/porttrack/`) | CPU, milliseconds per step |
+| **Tier 2: Small-Scale CPU Mechanism Demos** | Self-contained synthetic demonstrations reproducing the core physical mechanisms (8-mode Clements FAB vs. MM vs. WEAK, 8-mode two-block vs. scalar vs. electronic refitting under Brownian-bridge delay, excess-risk decomposition, and NIS $\theta$-freeze trigger) | This GitHub repository (`porttrack-demo`, `examples/`, `scripts/reproduce_paper_benchmarks.py`) | Laptop CPU, <10 s total, zero downloads |
+| **Tier 3: Full Manuscript Benchmarks and Source Data** | Full multi-seed experiment drivers (including MF-VI, BD-VI, 15-layer 11,088-parameter Dynamic PIN iterative 3D motion refinement, startup passive-coupler fitting, and model-free SPSA/CMA-ES/GP-BO comparators), trained model checkpoints, Ansys Lumerical varFDTD/EME lookup tables, and machine-readable per-realization JSON/CSV records producing every main and Supporting Information number | **Zenodo Archive** ([10.5281/zenodo.25213238](https://doi.org/10.5281/zenodo.25213238); restricted during peer review via editorial private link; CC BY 4.0 upon acceptance) | Multi-core CPU / GPU workstation |
 
 ---
 
-## 2. Fast CPU Verification (Tiers 1 & 2, <10 s on Any Laptop)
+## 2. Fast CPU Verification (Tiers 1 and 2, <10 s on Any Laptop)
 
 ```bash
-# 1. Install package + test tools
+# 1. Install package and test tools
 pip install -e ".[viz,dev]"
 
-# 2. Run unit & regression tests (EKF == Cholesky for D>=d & D<d, NIS identity,
-#    Proposition 1 risk split, Eq. 12 observability, Schmidt-Kalman vs. phase-dominated
-#    controllers, 5 hardware circuit models, end-to-end rollout)
+# 2. Run unit and regression tests (whitened-SVD EKF vs. Cholesky for D>=d and D<d,
+#    NIS identity, excess-risk split, Eq. 6 observability, NIS freeze vs. phase-dominated
+#    projection controllers, hardware circuit models, end-to-end rollout)
 pytest -v
 
-# 3. Standalone <5 s CPU demonstration (8-mode Clements MZI + 832-cell IBM PCM)
-porttrack-demo --mode all
+# 3. Standalone <5 s CPU demonstration
+porttrack-demo --mode optical
 
-# 4. Mechanism demo: unified Brownian-bridge delay comparison (8-mode synthetic)
+# 4. Mechanism demo: Brownian-bridge delay comparison (8-mode synthetic optical vs. electronic)
 python examples/optical_two_block_vs_electronic.py
 
-# 5. Mechanism demo: 4-month IBM PCM selective refresh vs. clock reset (synthetic)
-python examples/pcm_four_month_refresh.py
-
-# 6. Export structured JSON verification (optical, PCM, Proposition 1, triggered NIS freeze)
+# 5. Export structured JSON verification (optical tracking, excess risk, triggered NIS freeze)
 python scripts/reproduce_paper_benchmarks.py --suite all --out outputs/cpu_verification.json
 ```
 
 ---
 
-## 3. Exact Mapping of Supplementary Algorithms S1–S5
+## 3. Mapping of Equations, Algorithm S1, and Reference Modules
 
-Each algorithm in Supplementary Text Section S8 (`_supp_body_sciadv.tex`) maps as follows:
-
-| Manuscript Algorithm | Exact Title in Supplementary Materials | Public `porttrack` Reference Implementation | Full Manuscript Multi-Seed Code (Zenodo Review Archive) |
+| Manuscript Component | Location in Paper | Public `porttrack` Module | Full Multi-Seed Implementation (Zenodo Archive) |
 |---|---|---|---|
-| **Algorithm S1** | Closed-loop deployment calibration over a deployment horizon of $W$ windows | `porttrack.tracker.PortTracker` (`step`, `rollout`) | `experiment_code/src/tasks/utils/window_loop.py` & per-round runners |
-| **Algorithm S2** | Variational inference with mean-field Gaussian posterior (smooth regime) | *Full variational solvers archived in Tier 3* | `experiment_code/src/inference/vi.py` (MF-VI) & `vi_structured.py` (BD-VI) |
-| **Algorithm S3** | Five-step Hessian-free Gauss–Newton iterated extended Kalman filter (IEKF, no backward smoothing across windows, with Levenberg–Marquardt damping) | Dense damped IEKF reference: `porttrack.core.ekf.iterated_ekf` | 11,088-D matrix-free CG-GN-IEKF: `experiment_code/src/tasks/generation/pin_motion_calibrator.py` |
-| **Algorithm S4** | Bayesian shrinkage state-feedback control law | `porttrack.core.controllers.{UnityGainController,FractionalGainController}` | `experiment_code/src/calibrator/base.py` & per-architecture pilots |
-| **Algorithm S5** | Greedy Fisher-information adaptive probe selection (plus one-time 64-bit pivoted-QR task-gradient probe bank) | Offline pivoted-QR & probe screening: `porttrack.core.observability.{greedy_qr_probe_selection,screen_probe_banks}` | Adaptive A-optimal probe selector: `experiment_code/src/probes/adaptive.py` |
+| **Eqs. 1 to 5** (MZI readout, observation model, EKF update, feedback law, state propagation) | Methods 4.1 and 4.2 | `porttrack.core.ekf.whitened_svd_ekf`, `porttrack.tracker.PortTracker` | `02_drivers_and_analysis/` (diagonal marginal variance recursion `update_diag` on Clements-16 / MRR-1024; 0.8x diagonal contraction on 11,088-D PIN) |
+| **Eq. 6** (Unified unresolved drift share $\eta(G)$ for $G \in \{I, G_T\}$) | Methods 4.3 | `porttrack.core.observability.compute_observability` | `02_drivers_and_analysis/` (`l1_observability` suite) |
+| **Eqs. S1 and S2** (MZI cell matrix and dual-bank MRR crosstalk / Lorentzian model) | Supporting Information S1.1 | `porttrack.architectures.{clements,reck,mrr_bank}` | `02_drivers_and_analysis/` |
+| **Eq. S3** (64-bit whitened-SVD EKF update and NIS identity) | Supporting Information S2.1 | `porttrack.core.ekf.whitened_svd_ekf` | `02_drivers_and_analysis/` |
+| **Eq. S4** (One-step excess control risk decomposition) | Supporting Information S2.2 | `porttrack.core.ekf.compute_excess_control_risk` | `02_drivers_and_analysis/` |
+| **Algorithm S1** (Unified physics-informed external-port calibration loop) | Supporting Information S3 | `porttrack.tracker.PortTracker` (`step`, `rollout`) | Per-architecture drivers in `02_drivers_and_analysis/` (1-step SVD-EKF, 1-/3-step IEKF, 5-step matrix-free CG-GN-IEKF, MF-VI, BD-VI) |
+| **Offline 64-bit pivoted-QR probe selection and screening** | Methods 4.2 and 4.3; Algorithm S1 | `porttrack.core.observability.{greedy_qr_probe_selection,screen_probe_banks}` | `02_drivers_and_analysis/` (500 random unit-norm complex candidates projected onto the 95% task-gradient basis) |
+| **NIS $\theta$-freeze controller** | Methods 4.3; Fig. 5D; Algorithm S1 | `porttrack.core.controllers.NISFreezeController` (`freeze_state_estimate=True`) | Consecutive-window ($\tau_\mathrm{NIS} = 3$ matched, $\tau_\mathrm{NIS} = 2$ isotropic and wafer-based foundry prior) and 5-window sliding-median ($> 2.0$) arms |
+| **Phase-dominated actuation** | Methods 4.3; Fig. 5D; Algorithm S1 | `porttrack.core.controllers.PhaseDominatedController` (`freeze_state_estimate=False`) | Joint $(\theta, \varphi)$ estimation with block observability-weighted projection ($\tau_\theta = 100$, $\tau_\varphi = 0.1$) |
+| **Label-free electronic readout refitting and Brownian-bridge delay** | Methods 4.4; Fig. 4A; Supporting Information S4 | `porttrack.baselines.{ExponentialRidgeReadoutRefit,sample_brownian_bridge}` | Exponentially weighted ridge regression toward pretrained readout $\Theta_\mathrm{ref}$ with 6-node trapezoidal bridge integration ($\tau \in \{0, 0.083, 0.25, 0.50, 0.75, 1\}$) |
 
-### Additional Reference Primitives in `porttrack` (Methods & Sections S10–S12)
+---
 
-| Manuscript Component | Public `porttrack` Module | Role |
+## 4. Display-by-Display Provenance Map (Main and Supporting Information)
+
+### Main Manuscript Displays (Figs. 1 to 5 and Tables 1 to 2)
+
+| Display | Scientific Content | Public `porttrack` Module(s) | Full Quantitative Source Data and Scripts (Zenodo Archive) |
+|---|---|---|---|
+| **Fig. 1** | Four-stage recursive tracking loop (A), 220-nm SOI foundry lookup-table prior (B), prior covariance geometry (C), uncorrected MZI drift degradation (D), and thermal detuning curves (E) | `tracker`, `core.{priors,ekf}`, `architectures.{clements,mrr_bank}` | `01_checkpoints_and_luts/`, `04_source_data_figures/fig1/` |
+| **Fig. 2** | 11,088-parameter Dynamic PIN iterative 3D motion refinement (A), persistent closed-loop vs. within-window MPJPE (B), paired pose recovery vs. full-state error increase (C), full-state vs. task-weighted observability (D), and terminal window-49 error across actions (E) | `architectures.pin_kerr`, `core.controllers.FractionalGainController`, `core.observability` | `02_drivers_and_analysis/` (`x4_closed_loop.py`, `l1_pin_motion.py`), `03_per_seed_results_and_tables/`, `04_source_data_figures/fig2/` |
+| **Fig. 3** | Checked BD-VI cross-window memory ablation (A), SiEPIC/openEBL-2024-10 wafer coupler and phase-spread validation (B), direct-EKF drift anisotropy sweep $r_Q \in [1, 19]$ (C), and $r_Q = 19$ trajectories including online two-block adaptation (D) | `core.{priors,ekf}`, `architectures.clements` | `01_checkpoints_and_luts/`, `03_per_seed_results_and_tables/`, `04_source_data_figures/fig3/` |
+| **Fig. 4** | Matched 46-input optical retuning vs. electronic readout refitting reversal under half-window update delay (A), calibration-input singular-value spectra (B), 15-layout pre-deployment probe screening ($\rho = +0.90$, C), and single-window CPU solve times vs. measured interferometer correlation time $\tau = 1.77\text{ s}$ (D) | `core.{ekf,observability}`, `baselines.{ExponentialRidgeReadoutRefit,sample_brownian_bridge}` | `03_per_seed_results_and_tables/` (`phase2b_taskdist_elec`, `batch1_controls`), `04_source_data_figures/fig4/` |
+| **Fig. 5** | Initial static phase-offset retention bounds (A), forward-model mismatch tolerances and 3.2-s startup coupler fit (B), $M = 1, 10, 100$ Kaplan-Meier lock survival and exact tangent-linearized control (C), and 320-/1,000-window NIS $\theta$-freezing vs. phase-dominated actuation (D) | `core.controllers.{NISFreezeController,PhaseDominatedController}`, `architectures.clements` | `03_per_seed_results_and_tables/` (`expB_stabilization`, `supp4_calib`), `04_source_data_figures/fig5/` |
+| **Table 1** | Cross-architecture hardware inventory, observability, CPU runtime, and headline tracking outcomes across Clements-16, Reck-16, MRR-1024, Compact PIN, and Dynamic PIN | All `porttrack` photonic modules | `03_per_seed_results_and_tables/` |
+| **Table 2** | Practical operating guide mapping pre-deployment checks and tested boundaries to calibration choices | `core.{observability,controllers,priors}` | Synthesized from `03_per_seed_results_and_tables/` |
+
+### Supporting Information Displays (figs. S1 to S6 and Tables S1 to S2)
+
+| Display | Scientific Content | Zenodo Archive Path |
 |---|---|---|
-| **64-bit whitened-SVD 1-step EKF** (complementary-projector variance for $D \ge d$ and $D < d$) | `porttrack.core.ekf.whitened_svd_ekf` | Sub-second Clements-16 (62.6–150 ms) and IBM PCM (3.6 ms) solver |
-| **Proposition 1 excess control risk decomposition** | `porttrack.core.ekf.compute_excess_control_risk` | Separates first-moment loss vs. second-moment Kalman-gain coupling |
-| **Threshold-free boundary observability $\eta_{\perp,\mathrm{SNR}}$** (Eq. 12) | `porttrack.core.observability.compute_observability` | Computes $d_\mathrm{eff}$, $\eta_{\perp,\mathrm{SNR}}$, block shares, and $\eta_{\perp,\mathrm{task}}^\mathrm{SNR}$ |
-| **Schmidt–Kalman NIS $\theta$-freezing** (Fig. 6B,C; Table S43C) | `porttrack.core.controllers.NISFreezeController` (`freeze_state_estimate=True`) | Freezes both $\theta$ state-estimate updates and $\theta$ actuation once NIS triggers |
-| **Phase-dominated actuation** (Fig. 6B / AS Fig. 5B; `OBS_PROJ_PHI_T100`) | `porttrack.core.controllers.PhaseDominatedController` (`freeze_state_estimate=False`) | Retains $\theta$ and $\varphi$ in joint state estimation while applying block observability-weighted projection ($\tau_\theta = 100$, $\tau_\varphi = 0.1$) |
-| **PCM noise-gated selective refresh** (Fig. 8F; Table S47) | `porttrack.core.controllers.PCMSelectiveRefreshController` + `PCMDriftWorld` | Gates writes by $|\hat{\delta}_j| > 1.5\sigma_\mathrm{prog}$; simulates retained vs. reset aging clocks |
-| **Label-free electronic readout refit + Brownian-bridge latency** (Fig. 5C; Tables S48–S52) | `porttrack.baselines.{ExponentialRidgeReadoutRefit,sample_brownian_bridge}` | Exponentially weighted affine ridge refit and exact intra-window delay bridge |
+| **Table S1** | Hardware parameters, exact drift scales ($Q_\mathrm{true}$), initial prior scaling, probe budgets, and solver constants across all four photonic circuit families | `03_per_seed_results_and_tables/` |
+| **Table S2** | Consolidated controlled comparisons, ablations, paired BCa 95% CIs, Holm-adjusted $p_\mathrm{H}$, and Dynamic PIN cluster sign-flip $p$ values | `03_per_seed_results_and_tables/` |
+| **fig. S1** | Coupled-mode TE$_0$ leakage simulation (A), passive-coupler Jacobian rotation $\Delta\theta_J$ (B), and 20-joint MSR-Action3D skeleton progression (C) | `04_source_data_figures/figs1/` |
+| **fig. S2** | Cross-architecture 50-window recovery across four photonic platforms, 24-h SiN microresonator drift replay on MRR-1024, and 16-task paired contrasts | `04_source_data_figures/figs2/` |
+| **fig. S3** | Unresolved state vs. task drift map (A), pooled mixed- vs. uniform-device contrasts (B), causal isotropic-drift swap (C, D), and checked BD-VI memory decomposition (E) | `04_source_data_figures/figs3/` |
+| **fig. S4** | Free-running interferometer drift trace and $1/f^2$ PSD (A, B), probe-budget $K$ scaling vs. electronic post-processing (C), and 16- to 25-mode mesh scaling (D, E) | `04_source_data_figures/figs4/` |
+| **fig. S5** | Phase-invariant unitary fidelity across anisotropy (A), 8-mode open-loop low-SNR phase residuals and VI convergence (B, C), coupler-width robustness (D), and Dynamic PIN ST-GCN FID / diversity curves (E) | `04_source_data_figures/figs5/` |
+| **fig. S6** | Proposed eight-mode silicon-photonic chip-in-the-loop validation bench and end-to-end single-window latency budget | `04_source_data_figures/figs6/` |
 
 ---
 
-## 4. Display-by-Display Provenance Map (Figs. 1–8 & Tables 1–2)
-
-| Display | Scientific Content | Public `porttrack` Mechanism Module(s) | Full Quantitative Source Data & Scripts (Zenodo Review Archive) |
-|---|---|---|---|
-| **Fig. 1** | Closed-loop pipeline, foundry prior ($\sigma_\theta = 0.095\text{ rad}, \sigma_\varphi = \pi/\sqrt{3}$), posterior geometry, dual-substrate headline | `tracker`, `core.{priors,ekf}`, `architectures.{clements,pcm_crossbar}` | `foundry_priors/`, `source_data/fair_2block_q/`, `source_data/pcm_e5/` |
-| **Fig. 2** | Foundry Monte Carlo validation vs. SiEPIC/openEBL-2024-10 ($1{,}520$ TE traces); thermal drift & IBM PCM power-law modeling | `core.priors.load_foundry_prior_summary`, `architectures.pcm_crossbar` | `foundry_priors/` (Lumerical varFDTD/MODE tables & samples), IBM `aihwkit` `86681d9` |
-| **Fig. 3** | Cross-architecture 50-window recovery across Clements-16, Reck-16, MRR-1024 (+ 24-h SiN replay), and Compact PIN | `architectures.{clements,reck,mrr_bank,pin_kerr}`, `core.ekf.iterated_ekf` | `experiment_code/src/inference/{vi,vi_structured}.py`, `checkpoints/`, Dacha et al. 24-h SiN trace |
-| **Fig. 4** | Boundary observability $\eta_{\perp,\mathrm{SNR}}$, task vs. state sensitivity, and FAB–MM subspace alignment controls | `core.observability.compute_observability`, `core.ekf.compute_excess_control_risk` | `source_data/expB_stabilization/` & archival alignment records |
-| **Fig. 5** | Probe-budget ($K$) scaling, CPU timing vs. $\tau \approx 1.8\text{ s}$, and label-free physical write-back vs. electronic readout refit under latency | `core.ekf.whitened_svd_ekf`, `baselines.{ExponentialRidgeReadoutRefit,sample_brownian_bridge}` | `source_data/phase2_elec_latency/` (Tables S48–S50), `source_data/phase2b_taskdist_elec/` (Tables S51–S52), `source_data/expB_stabilization/` (Table S46C) |
-| **Fig. 6** | Static phase offset tolerance, 320/1,000-window lock loss, NIS $\theta$-freeze, phase-dominated actuation, forward mismatch + startup port calibration | `core.controllers.{NISFreezeController,PhaseDominatedController}`, `architectures.clements` | `source_data/expB_stabilization/` (Table S46A), `source_data/supp4_calib_pcm_grid_snr/`, `source_data/fair_2block_q/` (Table S43C) |
-| **Fig. 7** | 11,088-parameter Dynamic PIN 3D motion generation: task recovery (−48.9% MPJPE) decoupled from full-state error ($1.05\times\text{–}1.23\times$) | `architectures.pin_kerr`, `core.controllers.FractionalGainController` | `experiment_code/src/tasks/generation/pin_motion_*.py`, `source_data/phase1_pin_pcm/` (Table S40B) |
-| **Fig. 8** | Optical anisotropy ($r_Q \in [1\times, 19\times]$), 15-layout probe screening ($\rho = +0.90$), coupler sensitivity, and 4-month IBM PCM selective refresh vs. clock reset | `core.observability.screen_probe_banks`, `architectures.pcm_crossbar.PCMDriftWorld`, `core.controllers.PCMSelectiveRefreshController` | `source_data/fair_2block_q/` (Table S43), `source_data/pcm_e5/` (Tables S31–S33), `source_data/phase1_pin_pcm/` (Table S47, $n=24$ 7-node time-weighted accuracy) |
-| **Table 1** | Hardware inventory, observability, runtime, and headline outcomes across all 5 architectures | All `porttrack` modules | Synthesized across all Review Archive suites (Tables S1–S52) |
-| **Table 2** | Computable pre-deployment diagnostics, empirical operating boundaries, and control rules | `core.{observability,controllers,priors}` | Synthesized from Tables S33–S52 in the Review Archive |
-
----
-
-## 5. External Datasets, Third-Party Restrictions & Compute Budget
+## 5. External Datasets, Third-Party Restrictions, and Compute Notes
 
 | Resource | License / Access | Usage in Manuscript |
 |---|---|---|
-| **Foundry prior summaries** | CC BY 4.0 (`data/foundry_priors/` in GitHub; full LUTs & samples in Review Archive) | Eq. (6) MZI coupler ($\sigma_\theta = 0.0953\text{ rad}$), wrapped phase ($\sigma_\varphi = \pi/\sqrt{3}$), MRR detuning ($\sigma_{\Delta\lambda} \approx 1.74\text{ nm}$) |
-| **IBM `aihwkit` PCM models** | Apache 2.0 (commit `86681d9`, coefficients in `pcm_crossbar.py`) | Mushroom (`PCMLikeDevice`) and two-device (`Hermes2Device`) power-law drift + $1/f$ noise |
-| **SiEPIC/openEBL-2024-10** | Open silicon-photonic wafer probe-station spectra | Empirical validation of 220-nm SOI fabrication dispersion (Fig. 2, Table S28) |
-| **Dacha et al. (2025)** | CC BY 4.0 (`doi:10.5281/zenodo.17144471`) | 24-hour free-running SiN microresonator drift replay on MRR-1024 (Fig. 3B, Table S26) |
-| **Elmas et al. (2025)** | *Appl. Opt.* 64, 3995 (**third-party — not redistributed**, available from those authors on reasonable request) | Free-running MZI volatility ($0.15\text{–}0.25\text{ rad}\,\text{s}^{-1/2}$, $\tau \approx 1.77\text{ s}$) |
-| **MNIST / Fashion-MNIST / MSR-Action3D** | Public ML benchmarks | Classification, 784-px reconstruction, and 120-frame 3D skeleton generation |
+| **Foundry prior summaries** | CC BY 4.0 (`data/foundry_priors/` in GitHub; full Lumerical LUTs and samples in Zenodo) | MZI coupler ($\sigma_\theta = 0.095\text{ rad}$), wrapped phase ($\sigma_\varphi = \pi/\sqrt{3} \approx 1.81\text{ rad}$), and MRR detuning ($\sigma_{\Delta\lambda} \approx 1.74\text{ nm}$) |
+| **SiEPIC/openEBL-2024-10** | Open silicon-photonic wafer probe-station spectra | Empirical validation of 220-nm SOI fabrication dispersion (Fig. 3B, SI S1.2) |
+| **Dacha et al. (2025)** | CC BY 4.0 (`doi:10.5281/zenodo.17144471`) | 24-hour free-running SiN microresonator drift replay on MRR-1024 (fig. S2B) |
+| **Elmas et al. (2025)** | *Appl. Opt.* 64, 3995 (**third-party, not redistributed**; available from those authors on reasonable request) | Free-running MZI volatility ($0.15\text{--}0.25\text{ rad}\,\text{s}^{-1/2}$, median $\tau = 1.77\text{ s}$; Fig. 4D, fig. S4A,B) |
+| **MNIST / Fashion-MNIST / MSR-Action3D** | Public ML benchmarks | Classification, 16-to-784 reconstruction, and 200-frame iterative 3D human motion refinement |
 
-- **Laptop CPU (Tier 1 & 2)**: All unit tests (`pytest`), `porttrack-demo`, and `examples/` run in <10 s total on any modern CPU.
-- **Workstation / Cluster (Tier 3)**: Full multi-seed BD-VI / MF-VI sweeps and 50-window 11,088-parameter Dynamic PIN rollouts (151–171 s/window on 8-thread CPU) are archived with precomputed per-realization outputs and analysis scripts in the Zenodo Review Archive so reviewers can verify every statistic without re-running weeks of compute.
+### Compute Budget and Single-Window Reproducibility Note
+- **Laptop CPU (Tiers 1 and 2)**: All `porttrack` unit tests (`pytest`), `porttrack-demo`, and `examples/` run in <10 s on any CPU.
+- **Workstation / Cluster (Tier 3)**: Multi-seed BD-VI / MF-VI runs and 50-window 11,088-parameter Dynamic PIN rollouts (159 to 177 s/window on 8-thread AMD EPYC CPUs) are archived with full per-realization JSON/NPZ outputs in Zenodo so every reported statistic can be verified directly without weeks of compute.
+- **Exact single-window Dynamic PIN verification**: Closed-loop Dynamic PIN probes are sampled strictly from non-`s10_e01` MSR-Action3D sequence files under `pose_generate/data/processed/` (26, 25, and 19 sequences providing 952, 748, and 528 eight-frame contexts for High wave, Forward punch, and Side kick, respectively; zero overlap with the held-out `s10_e01` evaluation sequences across all 60,000 probe draws). Reproducing exact per-window numerical values requires matching (i) that non-`s10_e01` processed file list, (ii) PyTorch version and CPU RNG state (used in `torch.randn_like` for observation noise), and (iii) the saved per-window state archives (`*_states.npz`) and deterministic single-window reference check (`reference_single_window_a5_s10840_w0`, cross-verified on 8-thread Linux x86_64 and 4-thread macOS ARM64) included in Tier 3.
