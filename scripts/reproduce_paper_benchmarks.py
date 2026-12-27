@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Unified CLI benchmark runner reproducing core Science Advances regimes on CPU.
+"""Unified CLI benchmark runner reproducing core photonic tracking regimes on CPU.
 
 Exports structured JSON summaries for:
-  * ``optical``            : Clements MZI FAB vs MM vs WEAK vs Uncalibrated
-  * ``pcm``                : 4-month IBM PCM PHYS vs Online a_hat vs Zero-mean vs GDC
-  * ``proposition1``       : Exact verification of Proposition 1 excess control risk split
+  * ``optical``            : Clements MZI FAB vs. MM vs. WEAK vs. Uncalibrated
+  * ``excess-risk``        : Exact verification of Equation S4 excess control risk split
   * ``nis-freeze``         : Long-horizon NIS prediction-residual theta-freezing check
 
 Usage:
@@ -28,11 +27,11 @@ from porttrack import (
     random_optical_probes,
     unitary_fidelity,
 )
-from porttrack.cli import run_optical_demo, run_pcm_demo
+from porttrack.cli import run_optical_demo
 
 
-def run_proposition1_check() -> dict[str, float]:
-    """Verify Proposition 1 excess control risk decomposition on a coupled rank-1 probe."""
+def run_excess_risk_check() -> dict[str, float]:
+    """Verify Equation S4 excess control risk decomposition on a coupled rank-1 probe."""
     J = torch.tensor([[1.0, 1.0]], dtype=torch.float64)
     sigma_obs = 0.25
     sig_th, sig_ph = 0.095, 1.814
@@ -43,7 +42,7 @@ def run_proposition1_check() -> dict[str, float]:
     mu_zero = torch.zeros(2, dtype=torch.float64)
 
     res = compute_excess_control_risk(J, sigma_obs, mu_true, cov_true, mu_zero, cov_mm)
-    print("\nProposition 1 coupled-probe risk decomposition:")
+    print("\nEquation S4 coupled-probe excess risk decomposition:")
     for k, v in res.items():
         print(f"  {k:<24s}: {v:.6f}")
     return res
@@ -92,7 +91,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Reproduce core porttrack paper benchmarks on CPU.")
     parser.add_argument(
         "--suite",
-        choices=("optical", "pcm", "proposition1", "nis-freeze", "all"),
+        choices=("optical", "excess-risk", "nis-freeze", "all"),
         default="all",
     )
     parser.add_argument("--seed", type=int, default=0)
@@ -102,10 +101,8 @@ def main() -> int:
     payload: dict[str, object] = {}
     if args.suite in ("optical", "all"):
         payload["optical"] = run_optical_demo(seed=args.seed)
-    if args.suite in ("pcm", "all"):
-        payload["pcm"] = run_pcm_demo(seed=args.seed)
-    if args.suite in ("proposition1", "all"):
-        payload["proposition1"] = run_proposition1_check()
+    if args.suite in ("excess-risk", "all"):
+        payload["excess_risk"] = run_excess_risk_check()
     if args.suite in ("nis-freeze", "all"):
         payload["nis_freeze"] = run_nis_freeze_check(seed=args.seed)
 

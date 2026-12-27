@@ -1,4 +1,4 @@
-"""Kerr-nonlinear Photonic Integrated Network (PIN) primitives (Eq. 3)."""
+"""Kerr-nonlinear Photonic Integrated Network (PIN) primitives."""
 
 from __future__ import annotations
 
@@ -18,7 +18,13 @@ def kerr_poly6_activation(
     gain: torch.Tensor,
     poly_coeffs: Sequence[float] = DEFAULT_POLY6_COEFFS,
 ) -> torch.Tensor:
-    """Apply all-optical Kerr nonlinear phase shift ``x * exp(i * g * phi_poly6(|x|^2))`` (Eq. 3)."""
+    """Apply compact-PIN Kerr nonlinear phase shift ``x * exp(i * g * phi_poly6(I_tilde))``.
+
+    Rescales per-sample optical intensities prior to evaluating the 6th-order
+    polynomial phase curve (a compact surrogate for Yan et al.'s classification
+    PIN; the 15-layer 3D motion-refinement PIN uses direct quadratic Kerr phase
+    modulation ``x * exp(i * sigmoid(g) * |x|^2)`` without intensity rescaling).
+    """
     intensity = x.real.square() + x.imag.square()
     # Normalize per-sample to keep polynomial argument bounded
     denom = intensity.amax(dim=-1, keepdim=True).clamp_min(1e-8)

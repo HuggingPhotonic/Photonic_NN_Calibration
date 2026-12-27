@@ -48,7 +48,7 @@ def build_photonic_fab_prior(
     mode: PriorMode = "FAB",
     reset_each_window: bool = False,
 ) -> PriorSpec:
-    """Construct the foundry-calibrated two-block MZI prior (Eq. 6).
+    """Construct the foundry-calibrated two-block MZI prior (Supporting Information S1.2).
 
     Default values match the 1,550 nm Ansys Lumerical varFDTD/MODE Monte Carlo
     propagation (``sigma_theta = 0.0953 rad``, ``sigma_phi = pi/sqrt(3) rad``)
@@ -103,7 +103,7 @@ def propagate_prior(
     write_var: torch.Tensor | None = None,
     control_diag: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Constant-memory O(1) state-space prediction step (Eq. 10).
+    """Constant-memory O(1) state-space prediction step (Equation 5).
 
     Computes:
       ``mu_{w+1}^- = A_w mu_w + B_w u_w + c_w``

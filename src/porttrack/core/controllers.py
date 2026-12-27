@@ -1,4 +1,4 @@
-"""Closed-loop actuation laws, NIS prediction-residual freezing, and PCM selective refresh."""
+"""Closed-loop actuation laws, NIS prediction-residual freezing, and reduced-theta actuation."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ class BaseController(ABC):
 
 
 class UnityGainController(BaseController):
-    """Full-gain proportional correction ``u_w = z_ref - mu_w`` (Eq. 9, ``gamma = 1``)."""
+    """Full-gain proportional correction ``u_w = z_ref - mu_w`` (Equation 4, ``gamma = 1``)."""
 
     def compute_action(
         self,
@@ -42,10 +42,11 @@ class UnityGainController(BaseController):
 
 
 class FractionalGainController(BaseController):
-    """Damped proportional shrinkage ``u_w = gamma * W * (z_ref - mu_w)`` (Eq. 9).
+    """Damped proportional shrinkage ``u_w = gamma * W * (z_ref - mu_w)`` (Equation 4).
 
     Used with ``gamma = 0.5`` on the 11,088-parameter Kerr-nonlinear dynamic PIN
-    (14/15 bounded trajectories, -48.9% 3D pose error despite internal state growth).
+    (15 independent drift realizations, -39.6% late-10-window 3D pose error
+    despite internal parameter-distance growth).
     """
 
     def __init__(self, gain: float = 0.5, weights: torch.Tensor | None = None) -> None:
@@ -68,7 +69,7 @@ class FractionalGainController(BaseController):
 
 
 class NISFreezeController(BaseController):
-    """Label-free Schmidt-Kalman prediction-residual ``theta``-freezing guard (Fig. 6B,C).
+    """Label-free Schmidt-Kalman prediction-residual ``theta``-freezing guard (Figure 4D).
 
     Monitors per-window normalized innovation squared (``NIS``). Once either:
       1. ``consecutive_limit`` consecutive windows exceed ``nis_threshold``, or
@@ -80,8 +81,8 @@ class NISFreezeController(BaseController):
     ``phi`` continue tracking normally.
 
     This differs intentionally from :class:`PhaseDominatedController`, which keeps
-    ``theta`` inside the recursive state estimate while suppressing only ``theta``
-    actuation (Table S46A).
+    ``theta`` inside the recursive state estimate while attenuating only ``theta``
+    actuation via observability-weighted projection.
     """
 
     def __init__(
@@ -257,45 +258,4 @@ class PhaseDominatedController(BaseController):
             delta_u=u,
             active_write_fraction=1.0,
             freeze_state_estimate=False,
-        )
-
-
-class PCMSelectiveRefreshController(BaseController):
-    """Noise-gated selective PCM write-back ``|delta_hat_j| > k * sigma_prog_j`` (Fig. 8F).
-
-    Avoids injecting programming noise into cells whose estimated conductance
-    drift is still smaller than ``threshold_sigma * sigma_prog``. With
-    ``threshold_sigma = 1.5`` on the 832-cell IBM PCM crossbar, this holds
-    70.59% physical time-weighted accuracy while writing only 7.29% of active cells
-    under an age-preserving incremental trim model.
-    """
-
-    def __init__(
-        self,
-        sigma_prog: torch.Tensor,
-        *,
-        threshold_sigma: float = 1.5,
-        gain: float = 1.0,
-    ) -> None:
-        self.sigma_prog = sigma_prog.detach().to(torch.float64).reshape(-1)
-        self.threshold_sigma = float(threshold_sigma)
-        self.gain = float(gain)
-
-    def compute_action(
-        self,
-        posterior: PosteriorState,
-        z_ref: torch.Tensor,
-        *,
-        window: int = 0,
-    ) -> ControlAction:
-        diff = z_ref.detach().to(torch.float64) - posterior.mean.detach().to(torch.float64)
-        thresh = self.threshold_sigma * self.sigma_prog.to(diff.device)
-        write_mask = diff.abs() > thresh
-        u = torch.where(write_mask, self.gain * diff, torch.zeros_like(diff))
-        active_frac = float(write_mask.to(torch.float64).mean().item())
-        return ControlAction(
-            delta_u=u,
-            frozen_mask=~write_mask,
-            active_write_fraction=active_frac,
-            trigger_reason="selective_threshold" if active_frac < 1.0 else None,
         )

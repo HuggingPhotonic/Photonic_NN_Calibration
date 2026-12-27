@@ -1,8 +1,8 @@
-"""Numerically stable 64-bit whitened-SVD EKF, IEKF, NIS, and Proposition 1 risk diagnostics.
+"""Numerically stable 64-bit whitened-SVD EKF, IEKF, NIS, and excess-risk diagnostics.
 
 Implements the exact linearised Gaussian posterior used across all sub-second
-photonic (MZI) and electronic (PCM crossbar) tracking benchmarks in:
-  *Physics-informed sparse tracking of drifting analog neural networks* (2026).
+photonic neural network tracking benchmarks in:
+  *Photonic Neural Network Calibration from Sparse Measurements* (2026).
 
 Key numerical property
 ----------------------
@@ -13,8 +13,9 @@ Per-coordinate posterior variance is computed in complementary-projector form:
 where ``A = U diag(s) V^T`` is the reduced SVD of the whitened Jacobian
 ``A = Sigma_obs^{-1/2} J diag(sigma)``. This expression is algebraically
 identical to ``sigma_j^2 sum_k V_{jk}^2 / (1 + s_k^2)`` when ``D >= d``, and
-remains exact in the underdetermined regime ``D < d`` (e.g., PCM crossbars
-with ``D = 120 < d = 416``), where the naive form drops null-space variance.
+remains exact in the underdetermined regime ``D < d`` (e.g., ``K = 10`` probes
+on a 16-mode mesh with ``D = 160 < d = 240``), where the naive form drops
+null-space variance.
 """
 
 from __future__ import annotations
@@ -261,7 +262,7 @@ def compute_excess_control_risk(
     cov_assumed: torch.Tensor,
     weight_matrix: torch.Tensor | None = None,
 ) -> dict[str, float]:
-    """Exact one-step excess control risk decomposition (Proposition 1).
+    """Exact one-step excess control risk decomposition (Equation S4).
 
     Computes:
       ``E[delta_q^{+T} M delta_q^+] - E[delta_*^{+T} M delta_*^+]``

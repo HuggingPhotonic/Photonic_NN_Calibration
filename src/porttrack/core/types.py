@@ -22,7 +22,7 @@ class PriorSpec:
         Initial prior standard deviation ``sigma_0^-`` of shape ``(d,)``.
     process_std:
         Per-window process-drift standard deviation ``Q_w^{1/2}`` of shape
-        ``(d,)`` (or ``(W, d)`` for time-varying process variance such as PCM).
+        ``(d,)`` (or ``(W, d)`` for time-varying process variance).
     mode:
         Shaping mode applied to prior and process standard deviations:
         ``"FAB"`` / ``"PHYS"`` / ``"TWO_BLOCK"`` (preserve structure),
@@ -38,7 +38,7 @@ class PriorSpec:
     weak_mult:
         Multiplier on RMS std for ``mode="WEAK"`` (default ``4.0``).
     weak_floor:
-        Floor on std for ``mode="WEAK"`` (default ``0.25`` rad; set ``0.0`` for PCM).
+        Floor on std for ``mode="WEAK"`` (default ``0.25`` rad).
     reset_each_window:
         If ``True``, disables cross-window posterior covariance recursion (reset MM/FAB control).
     """
@@ -73,7 +73,7 @@ class PosteriorState:
 
 @dataclass(frozen=True)
 class ObservabilityReport:
-    """Threshold-free SNR-weighted boundary observability diagnostics (Eq. 12)."""
+    """Threshold-free SNR-weighted boundary observability diagnostics (Equation 6)."""
 
     state_dim: int
     obs_dim: int

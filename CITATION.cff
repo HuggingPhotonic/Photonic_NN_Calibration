@@ -19,7 +19,7 @@ authors:
 repository-code: "https://github.com/HuggingPhotonic/Photonic_NN_Calibration"
 license: MIT
 version: "1.0.2"
-date-released: "2026-12-24"
+date-released: "2026-12-25"
 preferred-citation:
   type: article
   title: "Photonic Neural Network Calibration from Sparse Measurements"

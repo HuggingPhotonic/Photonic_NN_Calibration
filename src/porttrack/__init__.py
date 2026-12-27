@@ -1,13 +1,13 @@
-"""porttrack: Physics-informed sparse tracking of drifting analog neural networks.
+"""porttrack: Photonic Neural Network Calibration from Sparse Measurements.
 
 Reference implementation accompanying:
   F. Feng, J. E. Prilepsky, P. Freire, and S. K. Turitsyn,
-  *Physics-informed sparse tracking of drifting analog neural networks* (2026).
+  *Photonic Neural Network Calibration from Sparse Measurements* (2026).
 
 Provides a unified, architecture-agnostic Bayesian state-space tracking library
-spanning integrated photonics (Clements & Reck MZI meshes, microring weight
-banks, Kerr-nonlinear photonic integrated networks) and electronic in-memory
-computing (IBM-calibrated phase-change memory crossbars).
+for integrated photonic neural networks, including Clements and Reck
+Mach-Zehnder interferometer (MZI) meshes, microring resonator (MRR) weight
+banks, and Kerr-nonlinear photonic integrated networks (PINs).
 """
 
 from __future__ import annotations
@@ -19,18 +19,11 @@ __license__ = "MIT"
 from .architectures import (
     AnalogCircuit,
     ClementsMesh,
-    Hermes2Device,
     KerrPINLayer,
     MRRPhysicsConfig,
     MRRWeightBank,
-    PCMCrossbar,
-    PCMDriftWorld,
-    PCMLikeDevice,
     ReckMesh,
-    apply_gdc_rescaling,
     clements_unitary,
-    estimate_online_scalar_decay,
-    pcm_log_timestamps,
     phase_invariant_fidelity,
     random_optical_probes,
     unitary_fidelity,
@@ -45,7 +38,6 @@ from .core import (
     FractionalGainController,
     NISFreezeController,
     ObservabilityReport,
-    PCMSelectiveRefreshController,
     PhaseDominatedController,
     PosteriorState,
     PriorMode,
@@ -102,7 +94,6 @@ __all__ = [
     "FractionalGainController",
     "NISFreezeController",
     "PhaseDominatedController",
-    "PCMSelectiveRefreshController",
     # Architectures
     "AnalogCircuit",
     "ClementsMesh",
@@ -110,17 +101,10 @@ __all__ = [
     "MRRWeightBank",
     "MRRPhysicsConfig",
     "KerrPINLayer",
-    "PCMCrossbar",
-    "PCMDriftWorld",
-    "PCMLikeDevice",
-    "Hermes2Device",
     "clements_unitary",
     "unitary_fidelity",
     "phase_invariant_fidelity",
     "random_optical_probes",
-    "pcm_log_timestamps",
-    "estimate_online_scalar_decay",
-    "apply_gdc_rescaling",
     # Baselines
     "ExponentialRidgeReadoutRefit",
     "sample_brownian_bridge",

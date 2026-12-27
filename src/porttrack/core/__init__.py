@@ -4,7 +4,6 @@ from .controllers import (
     BaseController,
     FractionalGainController,
     NISFreezeController,
-    PCMSelectiveRefreshController,
     PhaseDominatedController,
     UnityGainController,
 )
@@ -63,5 +62,4 @@ __all__ = [
     "FractionalGainController",
     "NISFreezeController",
     "PhaseDominatedController",
-    "PCMSelectiveRefreshController",
 ]

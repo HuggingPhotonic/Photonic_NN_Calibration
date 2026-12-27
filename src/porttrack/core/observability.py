@@ -1,4 +1,4 @@
-"""Threshold-free boundary observability (Eq. 12), probe screening, and QR probe selection."""
+"""Threshold-free boundary observability (Equation 6), probe screening, and QR probe selection."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def compute_observability(
     block_slices: Mapping[str, slice] | None = None,
     task_gram: torch.Tensor | None = None,
 ) -> ObservabilityReport:
-    """Compute threshold-free SNR-weighted unresolved drift shares (Eq. 12).
+    """Compute threshold-free SNR-weighted unresolved drift shares (Equation 6).
 
     Evaluates:
       ``eta_{perp,SNR} = tr(Sigma_step (I + Sigma_step^{1/2} F Sigma_step^{1/2})^{-1}) / tr(Sigma_step)``
@@ -88,7 +88,7 @@ def screen_probe_banks(
 ) -> list[tuple[str, ObservabilityReport]]:
     """Rank candidate probe banks offline by observed drift share ``1 - eta_{perp,SNR}``.
 
-    Implements the pre-deployment probe-geometry screening rule (Fig. 8B,
+    Implements the pre-deployment probe-geometry screening rule (Figure 2D,
     Spearman ``rho = +0.90`` with closed-loop gain across 15 layouts).
     """
     scored = [

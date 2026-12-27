@@ -1,4 +1,4 @@
-"""Microring resonator (MRR) add-drop weight bank with thermal crosstalk (Eq. 2)."""
+"""Microring resonator (MRR) add-drop weight bank with thermal crosstalk (Equation S2)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from .base import AnalogCircuit
 
 @dataclass(frozen=True)
 class MRRPhysicsConfig:
-    """Physical constants of a silicon/SiN microring weight bank (Eq. 2).
+    """Physical constants of a silicon/SiN microring weight bank (Equation S2).
 
     Note: ``gamma_ring = lambda_c / (2 * q_eff)`` with default ``q_eff = 4500``.
     """
@@ -42,7 +42,7 @@ def _build_thermal_kernel(rows: int, cols: int, strength: float, decay: float) -
 
 
 class MRRWeightBank(AnalogCircuit):
-    """Differentiable signed or unsigned microring weight bank (Eq. 2).
+    """Differentiable signed or unsigned microring weight bank (Equation S2).
 
     For ``signed=True`` (balanced photodetection ``y = y_+ - y_-``), the state
     vector concatenates positive-bank and negative-bank heater drives so

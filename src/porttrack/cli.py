@@ -15,17 +15,8 @@ from .architectures.clements import (
     random_optical_probes,
     unitary_fidelity,
 )
-from .architectures.pcm_crossbar import (
-    PCMCrossbar,
-    PCMDriftWorld,
-    PCMLikeDevice,
-    apply_gdc_rescaling,
-    estimate_online_scalar_decay,
-    pcm_log_timestamps,
-)
-from .core.ekf import whitened_svd_ekf
 from .core.observability import compute_observability
-from .core.priors import build_photonic_fab_prior, propagate_prior
+from .core.priors import build_photonic_fab_prior
 from .tracker import PortTracker
 
 
@@ -119,7 +110,7 @@ def run_optical_demo(
 
     elapsed = time.perf_counter() - t_start
     print("-" * 80)
-    print(f"Elapsed wall time: {elapsed:.2f} s  (interferometer thermal timescale tau ~ 1,800 ms)")
+    print(f"Elapsed wall time: {elapsed:.2f} s  (reference interferometer phase correlation time tau ~ 1.77 s)")
 
     if plot_path is not None:
         import matplotlib.pyplot as plt
@@ -146,89 +137,6 @@ def run_optical_demo(
     return out_summary
 
 
-def run_pcm_demo(n_windows: int = 15, seed: int = 0) -> dict[str, dict[str, float]]:
-    """Run a compact 4-month IBM PCM crossbar power-law drift demonstration (<1 s CPU)."""
-    t_start = time.perf_counter()
-    rng = torch.Generator(device="cpu").manual_seed(seed + 42)
-    crossbar = PCMCrossbar(in_dim=16, hidden_dim=16, out_dim=10, adc_sigma=0.02, device_model=PCMLikeDevice())
-    z_ref = (torch.randn(crossbar.state_dim, dtype=torch.float64, generator=rng) * 8.0).clamp(-22.0, 22.0)
-    probes = torch.randn(12, 16, dtype=torch.float64, generator=rng)
-    test_x = torch.randn(128, 16, dtype=torch.float64, generator=rng)
-    y_ref_probes = crossbar.forward_probes(z_ref, probes)
-    y_ref_test = crossbar.forward_logits(z_ref, test_x)
-
-    times = pcm_log_timestamps(20.0, 1.0e7, n_windows=n_windows)
-    a0, q0 = crossbar.build_physics_transition(z_ref, times[0], times[1])
-    J0 = crossbar.jacobian(z_ref, probes)
-    obs = compute_observability(J0, sigma_obs=0.02, step_var=q0.square())
-
-    print("\n" + "=" * 80)
-    print(" porttrack CPU Demo — 832-Cell IBM PCM Crossbar (20 s to 10^7 s ~ 4 Months)")
-    print("=" * 80)
-    print(f"Architecture  : 16->16->10 differential PCM crossbar (d = {crossbar.state_dim}, D = {12 * 10} port reads)")
-    print(f"Observability : d_eff = {obs.d_eff:.1f}/{obs.state_dim}, eta_{{perp,SNR}} = {obs.eta_perp_snr:.4f}")
-    print("-" * 80)
-    print(f"{'Method':<22} {'Final Logit RMSE':>18} {'Late-5 RMSE':>14} {'CPU/win (ms)':>14}")
-    print("-" * 80)
-
-    summary: dict[str, dict[str, float]] = {}
-    for label, mode in (
-        ("Uncalibrated", "uncal"),
-        ("GDC (read-only)", "gdc"),
-        ("Zero-mean EKF", "zero_mean"),
-        ("Online a_hat EKF", "online_a"),
-        ("PHYS mean EKF", "phys"),
-    ):
-        world = PCMDriftWorld(z_ref, crossbar.device_model, prog_noise=False, seed=seed)
-        mu = z_ref.clone()
-        sd = q0.clone()
-        rmses, cpu_ms = [], []
-        for w in range(n_windows):
-            dt = float(times[w + 1] - times[w])
-            z_true = world.advance(dt)
-            y_obs = crossbar.forward_probes(z_true, probes)
-            t0 = time.perf_counter()
-            if mode == "uncal":
-                logits = crossbar.forward_logits(z_true, test_x)
-            elif mode == "gdc":
-                logits = apply_gdc_rescaling(crossbar.forward_logits(z_true, test_x), y_ref_probes, y_obs)
-            else:
-                a_phys, q_std = crossbar.build_physics_transition(z_ref, times[w], times[w + 1])
-                if mode == "zero_mean":
-                    a_use = torch.ones_like(a_phys)
-                elif mode == "online_a":
-                    a_hat = estimate_online_scalar_decay(y_ref_probes, y_obs, num_layers=2)
-                    a_use = torch.full_like(a_phys, a_hat)
-                else:
-                    a_use = a_phys
-
-                mu_pred = a_use * mu
-                sd_pred = torch.sqrt((a_use * sd).square() + q_std.square())
-                y_pred = crossbar.forward_probes(mu_pred, probes)
-                J = crossbar.jacobian(mu_pred, probes)
-                post = whitened_svd_ekf(J, y_pred, y_obs, 0.02, mu_pred, sd_pred)
-                u = z_ref - post.mean
-                world.apply_write(u, write_mode="ideal")
-                mu, sd = propagate_prior(post.mean, post.std, u, torch.zeros_like(q_std))
-                logits = crossbar.forward_logits(world.signed_weights, test_x)
-            cpu_ms.append((time.perf_counter() - t0) * 1000.0)
-            rmses.append(float(torch.sqrt(torch.mean((logits - y_ref_test).square())).item()))
-
-        summary[label] = {
-            "final_rmse": rmses[-1],
-            "late5_rmse": float(np.mean(rmses[-5:])),
-            "median_cpu_ms": float(np.median(cpu_ms)),
-        }
-        print(
-            f"{label:<22} {summary[label]['final_rmse']:>18.4f} "
-            f"{summary[label]['late5_rmse']:>14.4f} {summary[label]['median_cpu_ms']:>14.2f}"
-        )
-
-    print("-" * 80)
-    print(f"Elapsed PCM wall time: {time.perf_counter() - t_start:.2f} s")
-    return summary
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="porttrack-demo",
@@ -236,9 +144,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--mode",
-        choices=("optical", "pcm", "all"),
-        default="all",
-        help="Which hardware substrate demo to run (default: all).",
+        choices=("optical", "all"),
+        default="optical",
+        help="Which demonstration mode to run (default: optical).",
     )
     parser.add_argument("--n-modes", type=int, default=8, help="Clements MZI mode count (default: 8).")
     parser.add_argument("--n-windows", type=int, default=25, help="Optical tracking windows (default: 25).")
@@ -247,16 +155,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--plot", type=Path, default=None, help="Optional PNG path for optical fidelity plot.")
     args = parser.parse_args(argv)
 
-    if args.mode in ("optical", "all"):
-        run_optical_demo(
-            n_modes=args.n_modes,
-            n_windows=args.n_windows,
-            n_probes=args.n_probes,
-            seed=args.seed,
-            plot_path=args.plot,
-        )
-    if args.mode in ("pcm", "all"):
-        run_pcm_demo(seed=args.seed)
+    run_optical_demo(
+        n_modes=args.n_modes,
+        n_windows=args.n_windows,
+        n_probes=args.n_probes,
+        seed=args.seed,
+        plot_path=args.plot,
+    )
     return 0
 
 

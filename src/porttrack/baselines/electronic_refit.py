@@ -13,7 +13,7 @@ class ExponentialRidgeReadoutRefit:
     Leaves drifted physical states untouched and refits a digital affine readout
     head ``y_hat = X W + b`` each window from unlabeled calibration inputs
     (fixed probes, fixed task images, or refreshed task images) regressed onto
-    frozen offline reference outputs ``T_ref`` (Fig. 5C and Tables S48-S52).
+    stored offline reference outputs ``T_ref`` (Figure 2A,C and Equation S5).
 
     Minimizes over ``(W, b)``:
       ``sum_{s=0}^{w} beta^{w - s} ||[X_s, 1] Theta - T_s||_F^2 + lambda ||W - W_0||_F^2``
@@ -93,7 +93,7 @@ def sample_brownian_bridge(
 
     Enables latency-aware closed-loop evaluation where the circuit continues to
     drift during host compute time ``eta_lat in [0, 1)`` while preserving the
-    exact total per-window drift variance ``drift_std^2`` (Tables S48-S52).
+    exact total per-window drift variance ``drift_std^2`` (Methods 4.4 and Supporting Information S4).
 
     Returns a float64 tensor of shape ``(len(nodes), d)``.
     """

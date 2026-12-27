@@ -1,4 +1,4 @@
-"""Abstract hardware circuit interface shared across photonic and electronic substrates."""
+"""Abstract hardware circuit interface shared across photonic circuit models."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ class AnalogCircuit(ABC):
         """Evaluate clean flattened port observations ``h(z, probes)`` of shape ``(D,)``."""
 
     def observation_std(self, y_clean: torch.Tensor) -> torch.Tensor:
-        """Per-measurement detector/ADC noise standard deviation of shape ``(D,)``."""
+        """Per-measurement photodetector noise standard deviation of shape ``(D,)``."""
         return torch.full_like(y_clean.detach().to(torch.float64), 0.02)
 
     def jacobian(self, z: torch.Tensor, probes: torch.Tensor) -> torch.Tensor:

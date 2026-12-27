@@ -1,24 +1,18 @@
-"""Unit tests for all five analog neural network hardware circuit models."""
+"""Unit tests for all four photonic neural network hardware circuit models."""
 
 from __future__ import annotations
 
-import numpy as np
 import torch
 
 from porttrack import (
     ClementsMesh,
-    Hermes2Device,
     KerrPINLayer,
     MRRWeightBank,
-    PCMCrossbar,
-    PCMDriftWorld,
-    PCMLikeDevice,
     ReckMesh,
     phase_invariant_fidelity,
     random_optical_probes,
     unitary_fidelity,
 )
-from porttrack.architectures import window_drift_factors
 
 
 def test_clements_and_reck_exact_unitarity() -> None:
@@ -69,30 +63,3 @@ def test_kerr_pin_layer_forward_and_jacobian() -> None:
     assert y.shape == (20,)
     assert J.shape == (20, pin.state_dim)
     assert torch.isfinite(J).all()
-
-
-def test_pcm_devices_and_aging_clock_physics() -> None:
-    for dev in (PCMLikeDevice(), Hermes2Device()):
-        g = np.linspace(1.0, dev.g_max, 10)
-        er, er2 = window_drift_factors(dev, g, 20.0, 1000.0)
-        assert np.all((er > 0.0) & (er < 1.0))
-        assert np.all(er2 >= er**2 - 1e-12)
-
-    crossbar = PCMCrossbar(in_dim=8, hidden_dim=8, out_dim=4)
-    assert crossbar.state_dim == 8 * 8 + 4 * 8
-    rng = torch.Generator().manual_seed(13)
-    z_ref = (torch.randn(crossbar.state_dim, dtype=torch.float64, generator=rng) * 8.0).clamp(-20.0, 20.0)
-    probes = torch.randn(6, 8, dtype=torch.float64, generator=rng)
-    J = crossbar.jacobian(z_ref, probes)
-    assert J.shape == (24, crossbar.state_dim)
-
-    # Verify reset_clock resets cell age back to t0 whereas age_preserving retains old age
-    world_pres = PCMDriftWorld(z_ref, prog_noise=False, seed=0)
-    world_rst = PCMDriftWorld(z_ref, prog_noise=False, seed=0)
-    world_pres.advance(10_000.0)
-    world_rst.advance(10_000.0)
-    du = torch.ones_like(z_ref) * 0.5
-    world_pres.apply_write(du, write_mode="age_preserving")
-    world_rst.apply_write(du, write_mode="reset_clock")
-    assert np.all(world_pres.cell_age > 10_000.0)
-    assert np.allclose(world_rst.cell_age, world_rst.device_model.t0)

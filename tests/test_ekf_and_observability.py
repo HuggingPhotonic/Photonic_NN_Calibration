@@ -1,4 +1,4 @@
-"""Unit tests for 64-bit whitened-SVD EKF, IEKF, NIS, Proposition 1, and Eq. (12) observability."""
+"""Unit tests for 64-bit whitened-SVD EKF, IEKF, NIS, Equation S4 excess risk, and Equation 6 observability."""
 
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ def test_iterated_ekf_exact_on_linear_model() -> None:
     assert torch.allclose(post_iekf.std, post_ekf.std, atol=1e-10)
 
 
-def test_proposition1_excess_control_risk_identities() -> None:
+def test_excess_control_risk_identities() -> None:
     J = torch.tensor([[1.0, 0.0], [0.5, 0.5]], dtype=torch.float64)
     mu_true = torch.tensor([0.1, -0.2], dtype=torch.float64)
     cov_true = torch.tensor([0.01, 1.0], dtype=torch.float64)

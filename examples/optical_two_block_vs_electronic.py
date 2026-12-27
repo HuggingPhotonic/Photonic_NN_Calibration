@@ -6,9 +6,10 @@ Scope note
 This standalone CPU script demonstrates the physical mechanism on a compact
 8-mode synthetic classification problem (d = 56) so it finishes in ~2 s on any
 laptop. For the full 16-mode Fashion-MNIST benchmark (n = 24 fresh independent
-drift realizations, 46 unlabeled probes/task images, Tables S51-S52: 73.73%
-two-block EKF vs. 68.72% scalar EKF vs. 59.52% electronic affine refit), use
-the full experiment drivers and per-realization records in the Zenodo Review Archive.
+drift realizations, 46 unlabeled probes or task images, Figure 2A and Table S2:
+73.7% two-block EKF vs. 68.7% scalar EKF vs. 59.5% fixed task-image electronic
+affine refit), use the full experiment drivers and per-realization records in the supporting
+research data package.
 
 Protocol fairness guarantee
 ---------------------------
@@ -77,10 +78,10 @@ def main() -> None:
 
     print("=" * 78)
     print(" Mechanism Demo (8-mode synthetic) — Optical Two-Block vs. Electronic Refit")
-    print(" (Full 16-mode Fashion-MNIST n=24 benchmark: Tables S51-S52 & Review Archive)")
+    print(" (Full 16-mode Fashion-MNIST n=24 benchmark: Figure 2A & Table S2)")
     print("=" * 78)
 
-    # 1. Offline probe-bank screening (Fig. 8B)
+    # 1. Offline probe-bank screening (Figure 2D)
     ranked = screen_probe_banks(
         {
             "Full-rank phase bank": mesh.jacobian(z_ref, full_probes),

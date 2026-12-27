@@ -15,7 +15,7 @@ from .core.types import ControlAction, PosteriorState, PriorSpec, RolloutResult,
 
 
 class PortTracker:
-    """Closed-loop physics-informed Bayesian state tracker for drifting analog circuits.
+    """Closed-loop physics-informed Bayesian state tracker for drifting photonic circuits.
 
     Unifies any differentiable :class:`~porttrack.architectures.AnalogCircuit`,
     structured :class:`~porttrack.core.PriorSpec`, linearised Bayesian solver
@@ -144,7 +144,7 @@ class PortTracker:
                 svd_vh=posterior.svd_vh,
             )
 
-        # Advance O(1)-memory Gaussian prior to window w + 1 (Eq. 10)
+        # Advance O(1)-memory Gaussian prior to window w + 1 (Equation 5)
         q_std_w = (
             self._window_tensor(self.prior_spec.process_std, w)
             if process_std is None

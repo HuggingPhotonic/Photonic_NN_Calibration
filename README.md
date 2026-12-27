@@ -21,77 +21,55 @@ Reference Python package and reproduction guide accompanying:
 
 ## Overview
 
-Packaged photonic neural networks can contain thousands of thermally drifting phase shifters and resonators behind only a few dozen external optical ports. `porttrack` implements recursive external-port state tracking: in each calibration window, the controller injects a brief burst of known unlabeled probes while heater settings stay fixed, compares measured output intensities against a differentiable circuit forward model, and uses propagated drift uncertainty to apply a single heater update in constant memory.
+Packaged photonic neural networks can contain thousands of thermally drifting phase shifters and resonators behind only a few dozen external optical ports. `porttrack` implements recursive external-port state tracking: in each calibration window, the controller injects a brief burst of known unlabeled probes while heater settings stay fixed, compares measured output intensities against a differentiable circuit forward model, and uses propagated uncertainty to apply a single heater update in constant memory.
 
-Across simulations grounded in 1,520 silicon-on-insulator wafer spectra (`SiEPIC/openEBL-2024-10`), 70 free-running fiber-interferometer traces, and a 24-hour silicon-nitride microresonator trace, the manuscript examines four photonic circuit families spanning 129 to 11,088 tunable parameters:
+Across simulations grounded in 1,520 silicon-on-insulator wafer spectra (`SiEPIC/openEBL-2024-10`), 70 free-running photodiode traces from a fiber-coupled eight-mode photonic processor, and a 24-hour silicon-nitride microresonator trace, the manuscript evaluates four photonic circuit families spanning 129 to 11,088 tunable parameters across image classification, reconstruction, and iterative 3D human motion refinement:
 
-1. **Computation recovers without full-state reconstruction.** In a 15-layer, 11,088-parameter nonlinear photonic network performing iterative 3D human motion refinement, persistent half-gain feedback ($\gamma^\ast = 0.5$) from 16 unlabeled disjoint probes per window cuts late-10-window mean per-joint position error (MPJPE) by **52.8%** (**19.86 to 9.38 cm**, 14/15 evaluation trajectories passing the stability criterion), even though overall physical parameter error is **8%–25% higher** than without feedback on every trajectory. At the reference operating point, the probes resolve **2.1%–3.1%** of total single-step drift variance yet **91.2%–94.3%** (92.6% mean) when drift is weighted by its effect on predicted joint positions.
-2. **Filter memory and device-specific drift priors play distinct roles.** On 16-mode Mach–Zehnder interferometer (MZI) meshes, carrying posterior uncertainty across windows supplies **83%** of the **+30.6 pp** gain from reset uniform filtering (36.8%) to the foundry prior (67.4%). Device-specific two-block drift priors separating faster-drifting heated phase arms ($\varphi$) from quieter splitting angles ($\theta$) give their clearest gain under large, asymmetric phase steps (**+3.8 to +8.6 pp** over equal-budget scalar EKF across $r_Q = 2.75\text{–}19$, $p_\mathrm{H} \le 0.038$).
-3. **Calibration inputs govern observability and stability.** On 16-mode MZI meshes under strong anisotropic drift and a half-window optical update delay ($n = 24$), 46 dedicated probes that excite all 16 modes evenly favor optical two-block EKF over electronic readout refitting (**73.7% vs. 44.3%** held-out Fashion-MNIST accuracy), whereas 46 fixed unlabeled task images reverse that ranking (**36.0% optical vs. 59.5% electronic**; **61.2%** with refreshed images). Offline full-state visibility flags poor probe layouts before deployment (Spearman $\rho = +0.90$, $p \le 10^{-5}$). Over 320–1,000 windows, reducing shot noise tenfold by averaging $M = 100$ bursts shortens nonlinear median lock lifetime from **88.5 to 30.0 windows** (whereas exact tangent linearization stays locked on **12/12** runs); startup coupler fitting (62.1 to 30 mrad RMS), prediction-residual (NIS) $\theta$-freezing, and phase-dominated actuation address static mismatch and long-horizon lock loss.
+1. **Sparse external probes preserve most calibration gain through cross-window uncertainty memory (Figure 1).** Across our 240- to 11,088-parameter circuits, a single probe burst resolves only 2.7% to 27.1% of single-step drift variance. On a 16-mode Mach–Zehnder interferometer (MZI) mesh ($r_Q = 4.45$, $n = 24$ fresh seeds), cutting probes from 46 to 20 retains **80.6%** of the accuracy gain (**62.9% vs. 68.6%** over a 39.3% uncalibrated floor), and even 10 underdetermined probes (160 readings for 240 parameters) add **+15.7 pp**. Preserving coordinate-wise uncertainty across windows supplies **83%** of the gain from scalar-reset filtering (36.8%) to the foundry prior (67.4%).
+2. **Calibration inputs reverse optical retuning and electronic readout refitting (Figure 2).** On a 16-mode mesh ($n = 24$, half-window optical delay), 46 multi-mode optical probes exciting all 16 modes raise transfer-matrix unitary fidelity from **0.441 to 0.974** and favor optical two-block EKF (**73.7%**, vs. 44.3% uncalibrated and 44.3% probe-driven electronic refitting at $r_Q = 19.04$; +14.2 pp over fixed task-image electronic refitting at **59.5%**). Switching to 46 unlabeled task images with stored reference outputs concentrates 99% of energy into 7 modes, driving optical fidelity down to **0.253** and reversing the ranking (**36.0% optical vs. 59.5% electronic**, **61.2%** refreshed). This input-driven reversal holds across all six anisotropic, isotropic, and spatially correlated drift regimes ($p_\mathrm{H} < 1.2 \times 10^{-4}$). Offline full-state visibility ($1 - \eta_{\perp,\mathrm{SNR}}$) ranks candidate optical probe layouts before deployment (Spearman $\rho = +0.90$, $p \le 10^{-5}$).
+3. **Computational accuracy recovers even as physical parameters move farther from trained settings (Figure 3).** In a 15-layer, 11,088-parameter nonlinear photonic integrated network (PIN) refining 3D human motion, persistent half-gain feedback ($\gamma^\ast = 0.5$, zero simulated inter-window latency) from 16 unlabeled disjoint probes per window cuts late-10-window mean per-joint position error (MPJPE) by **39.6%** (**0.1835 to 0.1109** in normalized 3D pose coordinates across **15 independent drift realizations**, 45 trajectories, $p = 0.00018$, against a 0.021 drift-free baseline). Over the same runs, cumulative historical heater writes push full parameter distance above uncalibrated drift on all 45/45 trajectories (**15.94 uncalibrated → 18.77 pre-write → 18.98 post-write**, **1.19×** mean, concentrated in the 10,080 MZI phases at **1.22×** while the 1,008 Kerr gains stay at **1.01×**). At the reference state, those probes resolve only **2.7%** of unweighted drift variance yet **92.6%** weighted by joint-position sensitivity.
+4. **Model mismatch, optical nonlinearity, long-horizon drift, and solve latency define deployment bounds (Figure 4, Table 1).** Passive directional-coupler errors disrupt tracking near **37–39 mrad** unless removed by a 3.2-s startup fit (62.1 to 30 mrad RMS, lifting tracking from −17.8 to +22.5 pp). Averaging $M = 100$ bursts cuts shot noise tenfold yet shortens nonlinear median lock life from **88.5 to 30.0 windows** (while exact tangent linearization holds **12/12** locked through 320 windows). Normalized innovation squared (NIS) $\theta$-freezing recovers mean-reverting AR(1) tracking (**58.3%–60.4%** vs. 51.2% uncalibrated), whereas unbounded Brownian drift requires attenuating $\theta$ steps rather than freezing (**11/12** locked at 320 windows for $r_Q = 5$, **12/12** through 1,000 windows for $r_Q = 19.04$). Single-window Clements-16 EKF solves in **62.6–150 ms** (inside the 1.77-s median optical phase correlation time), whereas the 11,088-D PIN requires **171 s** median on an 8-thread CPU.
 
 <p align="center">
-  <img src="assets/fig1_overview.png" width="96%" alt="External-port state tracking, prior drift attribution, and thermal degradation">
+  <img src="assets/fig1_overview.png" width="96%" alt="External-port state tracking, foundry priors, probe-budget recovery, and drift degradation">
 </p>
 <p align="center">
-  <em><b>Figure 1.</b> Four-stage external-port tracking cycle (A), silicon foundry lookup-table prior (B), single-detector Bayesian attribution (C), uncorrected MZI drift degradation (D), and thermal detuning curves (E).</em>
+  <em><b>Figure 1.</b> Four-stage recursive port-tracking cycle (A), silicon foundry lookup prior (B), nested probe-budget sweep on Fashion-MNIST (C), uncorrected MNIST drift degradation (D), and thermal detuning curves (E).</em>
 </p>
 
 ---
 
 ## Key Quantitative Summary
 
-### 1. Drift Variance Resolved by One Probe Burst (Table 1) & Runtime (Table S1)
+### 1. Circuit Inventory, Observability, and Runtime (Table S1)
 
-| Circuit | Parameters | Probes ($K$) | Readings ($D$) | Full-state resolved ($1-\eta_{\perp,\mathrm{SNR}}$) | Task-weighted resolved ($1-\eta_{\perp,\mathrm{task}}^{\mathrm{SNR}}$) | Median CPU time | Tracked result |
+| Circuit | Parameters ($d$) | Probes ($K$) | Readings ($D$) | Full-state resolved ($1-\eta_{\perp,\mathrm{SNR}}$) | Task-weighted resolved ($1-\eta_{\perp,\mathrm{task}}^{\mathrm{SNR}}$) | Median CPU time | Tracked outcome |
 |---|---:|---:|---:|---:|---:|---:|---|
-| **Clements-16 MZI** | 240 | 46 | 736 | 19.6% | 23.7% | 150 ms (62.6 ms M4) | 73.7% ($r_Q=19.04$ direct EKF); 67.4% (checked BD-VI) |
+| **Clements-16 MZI** | 240 | 46 | 736 | 19.6% | 23.7% | 150 ms (62.6 ms M4) | 73.7% ($r_Q=19.04$ EKF); 68.6% / 62.9% ($K=46 / 20$, $r_Q=4.45$) |
 | **Reck-16 MZI** | 240 | 46 | 736 | 20.9% | 20.6% | 162 s (MF-VI) | 69.8% (checked MF-VI) |
 | **MRR-1024 weight bank** | 1,024 | 16 | 1,024 | 27.1% | 78.2% | 0.98 s (probes only) | 81.5% (probes only); 76.2%–78.8% on 24-h SiN replay |
 | **Compact Kerr PIN** | 129 | 64 | 256 | 56.3% | >99.9% | 20.2 s (probes only) | 87.0% (probes only); 87.1% (task-assisted) |
-| **3D Motion Dynamic PIN** | 11,088 | 16 | 960 | **2.7%** | **92.6%** | 159–177 s (GN-IEKF) | **9.38 cm** MPJPE (**−52.8%** vs. 19.86 cm uncalibrated) |
+| **3D Motion Dynamic PIN** | 11,088 | 16 | 960 | **2.7%** | **92.6%** | 171 s (73–295 s) | **0.1109** MPJPE (**−39.6%** vs. 0.1835 uncal., norm. units; $n=15$ clusters, $p=0.00018$) |
 
 <p align="center">
-  <img src="assets/fig2_motion_decoupling.png" width="96%" alt="11,088-parameter Dynamic PIN functional recovery vs parameter error">
+  <img src="assets/fig2_inputs_reversal.png" width="96%" alt="Calibration inputs reverse optical retuning and electronic readout refitting">
 </p>
 <p align="center">
-  <em><b>Figure 2.</b> 11,088-parameter Kerr-MZI motion-refinement network (A), persistent half-gain and within-window MPJPE (B), paired pose error saved vs. full-state error increase (C), full-state vs. task-weighted visibility (D), and terminal window-49 error across actions (E).</em>
+  <em><b>Figure 2.</b> Matched 46-input reversal at $r_Q=19.04$ (A), singular-mode excitation spectra (B), six-regime anisotropic/isotropic/correlated drift stress test (C), and pre-deployment probe screening across 15 layouts ($\rho=+0.90$, D).</em>
 </p>
 
-### 2. Matched 46-Input Optical Retuning vs. Electronic Readout Refitting (Figure 4A, Table S2E)
-
-Evaluated on $n = 24$ independent drift realizations on Clements-16 ($r_Q = 19.04$, half-window optical delay $\eta_\mathrm{lat} = 0.50$, electronic delay scaled to solver runtime, time-weighted Fashion-MNIST accuracy over windows 40–49):
-
-| Calibration Input (46 unlabeled inputs/window) | Optical Two-Block EKF | Electronic Readout Refit | Winner |
-|---|---:|---:|---|
-| Dedicated multi-port probes (16 modes evenly excited) | **73.7%** | 44.3% | Optical (+29.4 pp, 24/24) |
-| Fixed unlabeled task images (99% energy in 7 modes) | 36.0% | **59.5%** (61.2% refreshed) | Electronic (+23.6 pp, 24/24) |
-
 <p align="center">
-  <img src="assets/fig4_optical_vs_electronic.png" width="96%" alt="Optical vs electronic compensation, mode excitation, probe screening, and solve times">
+  <img src="assets/fig3_motion_decoupling.png" width="96%" alt="11,088-parameter Dynamic PIN functional recovery vs parameter error">
 </p>
 <p align="center">
-  <em><b>Figure 4.</b> Input-dependent reversal between optical retuning and electronic readout refitting (A), mode-excitation spectra (B), pre-deployment probe screening across 15 layouts ($\rho=+0.90$, C), and single-window CPU solve times vs. median thermal correlation time $\tau=1.77\text{ s}$ (D).</em>
+  <em><b>Figure 3.</b> 15-layer, 11,088-parameter Kerr-MZI motion network (A), persistent half-gain MPJPE across 15 independent drift realizations (B), local state vs. task visibility (C), paired trajectory heatmaps (D), MZI vs. Kerr distance decomposition (E), and within-window $B=0$ benchmark (F).</em>
 </p>
 
-### 3. Operating Regimes and Calibration Choices (Table 2)
-
-| Tested Condition | Calibration Choice | Manuscript Evidence |
-|---|---|---|
-| Mild phase steps (tested at $\le 44.5\text{ mrad}$) | Use one tuned drift variance | Section 2.3, Table S2 |
-| Phase steps $\approx 100\text{ mrad}$, $r_Q = 2.75\text{–}19$ | Set separate phase and splitter variances | Fig. 3C,D |
-| Multiple candidate probe banks | Rank banks by full-state visibility ($1-\eta_{\perp,\mathrm{SNR}}$) | Fig. 4C |
-| 46 probes exciting all modes evenly | Retune optical heaters | Fig. 4A,B |
-| 46 unlabeled or 2,500 labeled task images | Refit electronic readout | Fig. 4A, Table S2 |
-| Static passive-coupler mismatch | Fit coupler angles at startup before tracking | Fig. 5B |
-| Sustained large residuals under mean reversion | Freeze splitter updates on NIS alerts | Fig. 5D |
-| Brownian drift, $r_Q = 19.04$ | Attenuate splitter corrections (phase-dominated) | Fig. 5D |
-| Closed-loop 3D motion prediction | Apply half the estimated correction ($\gamma^\ast=0.5$) | Fig. 2B,C |
-
 <p align="center">
-  <img src="assets/fig5_stability_bounds.png" width="96%" alt="Fabrication tolerances, noise-induced lock loss, and long-horizon safeguards">
+  <img src="assets/fig4_deployment_limits.png" width="96%" alt="Deployment operating boundaries: mismatch, nonlinear lock loss, safeguards, and latency">
 </p>
 <p align="center">
-  <em><b>Figure 5.</b> Static phase-offset limits (A), forward-model mismatch and startup coupler fit (B), $M=1,10,100$ Kaplan–Meier lock survival vs. tangent linearization (C), and 320-/1,000-window NIS freezing and phase-dominated actuation (D).</em>
+  <em><b>Figure 4.</b> Initial static phase-offset limits (A), unmodeled mismatch and 3.2-s startup coupler fit (B), $M=1,10,100$ Kaplan–Meier lock survival vs. tangent linearization (C), 320-/1,000-window NIS $\theta$-freezing and reduced-$\theta$ actuation (D), and CPU solve times vs. measured phase correlation time $\tau=1.77\text{ s}$ (E).</em>
 </p>
 
 ---
@@ -127,7 +105,7 @@ No GPU, external datasets, or commercial FDTD licenses are required for the refe
 
 ## Python Usage
 
-### 1. Clements MZI Tracking and Pre-Deployment Observability (Eqs. 1–6)
+### 1. Clements MZI Tracking and Pre-Deployment Observability (Equations 1–6)
 
 ```python
 import torch
@@ -150,7 +128,7 @@ probes = random_optical_probes(n_probes=16, n_modes=8, seed=0)
 # Silicon foundry two-block prior (sigma_theta = 0.095 rad, sigma_phi = pi/sqrt(3) rad)
 prior = build_photonic_fab_prior(mesh.n_mzi, z_ref=z_ref, mode="FAB")
 
-# Pre-deployment observability diagnostic (Eq. 6)
+# Pre-deployment observability ranking metric (Equation 6)
 J_ref = mesh.jacobian(z_ref, probes)
 obs = compute_observability(
     J_ref,
@@ -160,7 +138,7 @@ obs = compute_observability(
 )
 print(f"Full-state visibility = {1.0 - obs.eta_perp_snr:.3f}, blocks = {obs.eta_blocks}")
 
-# 25-window closed-loop tracking via 64-bit whitened-SVD EKF (Eq. S3)
+# 25-window closed-loop tracking via 64-bit whitened-SVD EKF (Equation S3)
 drift = mesh.sample_drift_trajectory(n_windows=25, sigma_theta_step=0.02, sigma_phi_step=0.10, seed=1)
 tracker = PortTracker(mesh, prior, z_ref=z_ref, solver="ekf")
 result = tracker.rollout(
@@ -200,10 +178,9 @@ from porttrack import (
     FractionalGainController,
     NISFreezeController,
     PhaseDominatedController,
-    PortTracker,
 )
 
-# Label-free NIS theta-freezing for mean-reverting drift (Fig. 5D)
+# Label-free NIS theta-freezing for mean-reverting AR(1) drift (Figure 4D)
 nis_ctrl = NISFreezeController(
     freeze_slice=mesh.block_slices["theta"],
     nis_threshold=2.5,
@@ -211,15 +188,14 @@ nis_ctrl = NISFreezeController(
     median_threshold=2.0,
 )
 
-# Observability-weighted phase-dominated actuation for Brownian drift (Fig. 5D)
+# Observability-weighted reduced-theta actuation for unbounded Brownian drift (Figure 4D)
 pd_ctrl = PhaseDominatedController(
     theta_slice=mesh.block_slices["theta"],
-    phi_slice=mesh.block_slices["phi"],
     tau_theta=100.0,
     tau_phi=0.1,
 )
 
-# Fractional half-gain control for 15-layer Kerr-MZI motion refinement (Fig. 2B)
+# Fractional half-gain control for 15-layer Kerr-MZI motion refinement (Figure 3B)
 pin_ctrl = FractionalGainController(gain=0.5)
 ```
 
@@ -243,7 +219,7 @@ Photonic_NN_Calibration/
 ├── README.md / README_ZH.md             # English & Chinese documentation
 ├── REPRODUCE.md                         # Display-by-display manuscript reproduction guide
 ├── CITATION.cff / LICENSE               # Citation metadata & MIT License
-├── assets/                              # Main manuscript figures embedded in README
+├── assets/                              # Four main manuscript figures (Figures 1–4)
 ├── data/foundry_priors/                 # Bundled 1,550 nm Lumerical varFDTD/EME prior JSONs
 ├── src/porttrack/
 │   ├── tracker.py                       # High-level PortTracker loop (Algorithm S1)
@@ -253,7 +229,7 @@ Photonic_NN_Calibration/
 │   │   ├── ekf.py                       # 64-bit whitened-SVD EKF (Eq. S3), IEKF, NIS, Eq. S4 risk
 │   │   ├── observability.py             # Eq. 6 visibility, probe screening, pivoted QR
 │   │   ├── priors.py                    # Foundry two-block, equal-RMS, and wide prior builders
-│   │   └── controllers.py               # Unity/fractional gain, NIS freeze, phase-dominated projection
+│   │   └── controllers.py               # Unity/fractional gain, NIS freeze, reduced-theta actuation
 │   ├── architectures/
 │   │   ├── base.py                      # Circuit forward-model interface
 │   │   ├── clements.py                  # Clements MZI mesh (Eq. 1, Eq. S1)
@@ -271,9 +247,9 @@ Photonic_NN_Calibration/
 
 ## Reproducing the Manuscript
 
-This repository provides the lightweight reference implementation (`porttrack` v1.0.2) and fast CPU mechanism demos. Full multi-seed manuscript experiment drivers (including MF-VI, BD-VI, 11,088-parameter Dynamic PIN motion refinement, startup passive-coupler fitting, and model-free SPSA/CMA-ES/GP-BO baselines), trained checkpoints, Ansys Lumerical lookup tables, and per-realization source data are archived on Zenodo (**DOI: [10.5281/zenodo.25213238](https://doi.org/10.5281/zenodo.25213238)**; private peer-review access via the editorial system; CC BY 4.0 upon acceptance).
+This repository provides the lightweight reference implementation (`porttrack` v1.0.2), bundled foundry prior summaries, and fast CPU mechanism demos. Full multi-seed manuscript experiment drivers (including MF-VI, BD-VI, 15-cluster 11,088-parameter Dynamic PIN replication, 768-trajectory probe-budget and six-condition correlated-drift suites, startup passive-coupler fitting, and model-free SPSA/CMA-ES/GP-BO baselines), trained checkpoints, Ansys Lumerical lookup tables, and per-realization source data are available from the corresponding author upon reasonable request during peer review and will be archived in a permanent open repository with a persistent DOI (CC BY 4.0) upon acceptance.
 
-See **[`REPRODUCE.md`](REPRODUCE.md)** for the complete mapping of **Figs. 1–5**, **Tables 1–2**, **figs. S1–S6**, **Tables S1–S2**, **Algorithm S1**, and **Eqs. 1–6**.
+See **[`REPRODUCE.md`](REPRODUCE.md)** for the complete mapping of **Figures 1–4**, **Table 1**, **Figures S1–S7**, **Tables S1–S2**, **Algorithm S1**, and **Equations 1–6**.
 
 ---
 
@@ -292,4 +268,4 @@ See **[`REPRODUCE.md`](REPRODUCE.md)** for the complete mapping of **Figs. 1–5
 ## License
 
 - **Code**: [MIT License](LICENSE).
-- **Checkpoints, lookup tables, and source-data archives**: Zenodo ([10.5281/zenodo.25213238](https://doi.org/10.5281/zenodo.25213238), CC BY 4.0 upon acceptance).
+- **Checkpoints, lookup tables, and source-data archives**: Available upon reasonable request during peer review; permanent DOI archive (CC BY 4.0) upon acceptance.
