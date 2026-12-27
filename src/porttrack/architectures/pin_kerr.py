@@ -20,10 +20,12 @@ def kerr_poly6_activation(
 ) -> torch.Tensor:
     """Apply compact-PIN Kerr nonlinear phase shift ``x * exp(i * g * phi_poly6(I_tilde))``.
 
-    Rescales per-sample optical intensities prior to evaluating the 6th-order
-    polynomial phase curve (a compact surrogate for Yan et al.'s classification
-    PIN; the 15-layer 3D motion-refinement PIN uses direct quadratic Kerr phase
-    modulation ``x * exp(i * sigmoid(g) * |x|^2)`` without intensity rescaling).
+    Divides per-sample optical intensities by their per-sample maximum prior to
+    evaluating the 6th-order polynomial phase curve (a lightweight compact-PIN
+    surrogate; the full classification PIN in the manuscript uses Yan et al.'s
+    min--max intensity rescaling, while the 15-layer dynamic 3D motion-refinement
+    PIN imports Yan et al.'s quadratic Kerr phase modulation
+    ``x * exp(i * sigmoid(g) * |x|^2)`` without intensity rescaling).
     """
     intensity = x.real.square() + x.imag.square()
     # Normalize per-sample to keep polynomial argument bounded
@@ -37,12 +39,14 @@ def kerr_poly6_activation(
 
 
 class KerrPINLayer(AnalogCircuit):
-    """Multi-layer Kerr-nonlinear photonic integrated network (alternating MZI + Kerr).
+    """Lightweight multi-layer compact-PIN reference model (alternating MZI + Kerr).
 
     Each layer combines an ``n_modes`` Clements MZI mesh (``n_modes * (n_modes - 1)``
-    phases) followed by per-mode trainable Kerr nonlinear gains (``n_modes`` scalars).
-    Captures the MZI-vs-Kerr two-block structure of both the compact PIN (``d = 129``)
-    and deep dynamic PIN (``d = 11,088``).
+    phases) followed by per-mode trainable Kerr nonlinear gains (``n_modes`` scalars)
+    evaluated with :func:`kerr_poly6_activation`. Captures the MZI-vs-Kerr two-block
+    parameter layout for fast CPU testing; the 15-layer, 11,088-parameter dynamic
+    motion-refinement PIN in the manuscript directly invokes Yan et al.'s pretrained
+    quadratic-Kerr model without intensity rescaling.
     """
 
     def __init__(

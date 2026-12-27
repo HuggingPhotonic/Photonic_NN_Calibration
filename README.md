@@ -247,7 +247,7 @@ Photonic_NN_Calibration/
 
 ## Reproducing the Manuscript
 
-This repository provides the lightweight reference implementation (`porttrack` v1.0.2), bundled foundry prior summaries, and fast CPU mechanism demos. Full multi-seed manuscript experiment drivers (including MF-VI, BD-VI, 15-cluster 11,088-parameter Dynamic PIN replication, 768-trajectory probe-budget and six-condition correlated-drift suites, startup passive-coupler fitting, and model-free SPSA/CMA-ES/GP-BO baselines), trained checkpoints, Ansys Lumerical lookup tables, and per-realization source data are available from the corresponding author upon reasonable request during peer review and will be archived in a permanent open repository with a persistent DOI (CC BY 4.0) upon acceptance.
+This repository provides the lightweight reference implementation (`porttrack` v1.0.2), bundled foundry prior summaries, and fast CPU mechanism demos. Full multi-seed manuscript experiment drivers (including MF-VI, BD-VI, 15-cluster 11,088-parameter Dynamic PIN replication, 768-trajectory probe-budget and six-condition correlated-drift suites, startup passive-coupler fitting, and model-free SPSA/CMA-ES/GP-BO baselines), trained checkpoints, Ansys Lumerical lookup tables, and per-realization source data are available through the editorial office upon request during peer review and will be archived in a permanent open repository with a persistent DOI (CC BY 4.0) upon acceptance.
 
 See **[`REPRODUCE.md`](REPRODUCE.md)** for the complete mapping of **Figures 1–4**, **Table 1**, **Figures S1–S7**, **Tables S1–S2**, **Algorithm S1**, and **Equations 1–6**.
 
@@ -268,4 +268,4 @@ See **[`REPRODUCE.md`](REPRODUCE.md)** for the complete mapping of **Figures 1�
 ## License
 
 - **Code**: [MIT License](LICENSE).
-- **Checkpoints, lookup tables, and source-data archives**: Available upon reasonable request during peer review; permanent DOI archive (CC BY 4.0) upon acceptance.
+- **Checkpoints, lookup tables, and source-data archives**: Available through the editorial office upon request during peer review; permanent DOI archive (CC BY 4.0) upon acceptance.
