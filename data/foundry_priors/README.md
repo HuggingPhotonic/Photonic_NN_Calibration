@@ -1,6 +1,6 @@
 # Foundry Prior Provenance Summaries
 
-Pre-computed silicon-photonic fabrication tolerance summaries propagated through 1,550 nm Ansys Lumerical varFDTD and MODE lookup tables (30,000 MZI Monte Carlo draws; 20,000 MRR draws; waveguide width $\sigma_w = 4\text{ nm}$, height $\sigma_h = 2\text{ nm}$, coupler gap $\sigma_g = 10\text{ nm}$):
+Pre-computed silicon-photonic fabrication tolerance summaries propagated through 1,550 nm Ansys Lumerical varFDTD and MODE lookup tables (30,000 MZI Monte Carlo draws; waveguide width $\sigma_w = 4\text{ nm}$, height $\sigma_h = 2\text{ nm}$, coupler gap $\sigma_g = 10\text{ nm}$):
 
 | File | Physical quantity | Gaussian summary (Eq. 6) |
 |---|---|---|

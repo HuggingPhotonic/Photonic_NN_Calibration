@@ -48,7 +48,7 @@ def test_mrr_weight_bank_signed_and_differentiable() -> None:
     z_rand = 0.3 * torch.randn(bank.state_dim, dtype=torch.float64, generator=rng)
     probes = torch.eye(6, dtype=torch.float64)
     J = bank.jacobian(z_rand, probes)
-    assert J.shape == (24, 48)
+    assert J.shape == (48, 48)
     assert torch.isfinite(J).all()
 
 

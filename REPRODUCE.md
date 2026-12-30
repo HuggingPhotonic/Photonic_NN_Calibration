@@ -92,7 +92,7 @@ python scripts/reproduce_paper_benchmarks.py --suite all --out outputs/cpu_verif
 | **Foundry prior summaries** | CC BY 4.0 (`data/foundry_priors/` in GitHub; full Lumerical LUTs and samples in Supporting Package) | MZI coupler ($\sigma_\theta = 0.095\text{ rad}$), wrapped phase ($\sigma_\varphi = \pi/\sqrt{3} \approx 1.81\text{ rad}$), and MRR detuning ($\sigma_{\Delta\lambda} \approx 1.74\text{ nm}$) |
 | **SiEPIC/openEBL-2024-10** | Open silicon-photonic wafer probe-station spectra | Empirical validation of 220-nm SOI fabrication dispersion (Figure S6B, SI S1.2) |
 | **Dacha et al. (2025)** | CC BY 4.0 (`doi:10.5281/zenodo.17144471`) | 24-hour free-running SiN microresonator drift replay on MRR-1024 (Figure S2B) |
-| **Elmas et al. (2025)** | *Appl. Opt.* 64, 3995 (**third-party, not redistributed**; available from those authors on reasonable request) | Free-running MZI volatility ($0.15\text{--}0.25\text{ rad}\,\text{s}^{-1/2}$, median $\tau = 1.77\text{ s}$; Figure 4E, Figure S4A,B) |
+| **Elmas et al. (2025)** | *Appl. Opt.* 64, 3995 (**third-party, not redistributed**; available from those authors on reasonable request) | Free-running MZI drift traces (median $\tau = 1.77\text{ s}$; Figure 4E, Figure S4A,B) |
 | **MNIST / Fashion-MNIST / MSR-Action3D** | Public ML benchmarks | Classification, 16-to-784 reconstruction, and 200-frame iterative 3D human motion refinement |
 
 ### Compute Budget and Single-Window Reproducibility Note

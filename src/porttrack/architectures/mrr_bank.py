@@ -120,10 +120,17 @@ class MRRWeightBank(AnalogCircuit):
         return T_pos - T_neg
 
     def forward_probes(self, z: torch.Tensor, probes: torch.Tensor) -> torch.Tensor:
-        """Compute balanced optical outputs for probe batch ``(K, cols)`` -> ``(K * rows,)``."""
-        W = self.weight_matrix(z)
-        x = probes.to(dtype=torch.float64, device=W.device)
-        return (x @ W.T).reshape(-1)
+        """Record separate positive- and negative-bank drop-port outputs for probe batch ``(K, cols)``.
+
+        Returns ``(K * rows,)`` when unsigned or ``(K * 2 * rows,)`` when signed
+        (e.g., ``16 * 32 * 2 = 1,024`` calibration readings on MRR-1024; SI Section S1.1).
+        """
+        x = probes.to(dtype=torch.float64, device=z.device)
+        if not self.signed:
+            return (x @ self._bank_transmission(z).T).reshape(-1)
+        y_pos = x @ self._bank_transmission(z[: self.bank_size]).T
+        y_neg = x @ self._bank_transmission(z[self.bank_size :]).T
+        return torch.cat([y_pos, y_neg], dim=1).reshape(-1)
 
     def observation_std(self, y_clean: torch.Tensor) -> torch.Tensor:
         return torch.full_like(y_clean.detach().to(torch.float64), self.physics.sigma_obs)
