@@ -15,10 +15,11 @@ class ExponentialRidgeReadoutRefit:
     (fixed probes, fixed task images, or refreshed task images) regressed onto
     stored offline reference outputs ``T_ref`` (Figure 2A,C and Equation S5).
 
-    Minimizes over ``(W, b)``:
-      ``sum_{s=0}^{w} beta^{w - s} ||[X_s, 1] Theta - T_s||_F^2 + lambda ||W - W_0||_F^2``
-    where ``W_0`` is the frozen offline readout head (regularizing toward ``W_0``
-    prevents collapse when probe dimensionality is smaller than feature dimension).
+    Minimizes over ``Theta = [W; b^T]``:
+      ``sum_{s=0}^{w} (beta^{w - s} / K) ||[X_s, 1] Theta - T_s||_F^2 + lambda ||Theta - Theta_0||_F^2``
+    where ``Theta_0 = [W_0; b_0^T]`` is the frozen offline readout head (regularizing
+    toward ``Theta_0`` prevents collapse when probe dimensionality is smaller than
+    feature dimension).
     """
 
     def __init__(
@@ -62,12 +63,12 @@ class ExponentialRidgeReadoutRefit:
         Xa = torch.cat([X, ones], dim=1)
 
         beta = self.forgetting_factor
-        self._xtx = beta * self._xtx.to(X.device) + Xa.T @ Xa
-        self._xty = beta * self._xty.to(X.device) + Xa.T @ Y
+        k_inv = 1.0 / max(int(X.shape[0]), 1)
+        self._xtx = beta * self._xtx.to(X.device) + k_inv * (Xa.T @ Xa)
+        self._xty = beta * self._xty.to(X.device) + k_inv * (Xa.T @ Y)
 
         theta0 = torch.cat([self.init_weight.to(X.device), self.init_bias.to(X.device).unsqueeze(0)], dim=0)
         reg = torch.eye(self.in_dim + 1, dtype=torch.float64, device=X.device) * self.ridge_alpha
-        reg[-1, -1] = 1e-6  # unpenalized / lightly stabilized bias
 
         lhs = self._xtx + reg
         rhs = self._xty + reg @ theta0
