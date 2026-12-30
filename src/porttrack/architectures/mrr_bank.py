@@ -68,11 +68,16 @@ class MRRWeightBank(AnalogCircuit):
             self.physics.thermal_crosstalk_strength,
             self.physics.thermal_crosstalk_decay,
         )
-        half = 0.5 * (self.cols - 1)
-        self.lambda_in_nm = (
-            self.physics.center_wavelength_nm
-            + (torch.arange(self.cols, dtype=torch.float64) - half) * self.physics.channel_span_nm
-        )
+        if self.cols == 1:
+            self.lambda_in_nm = torch.tensor([self.physics.center_wavelength_nm], dtype=torch.float64)
+        else:
+            half_span = 0.5 * self.physics.channel_span_nm
+            self.lambda_in_nm = torch.linspace(
+                self.physics.center_wavelength_nm - half_span,
+                self.physics.center_wavelength_nm + half_span,
+                steps=self.cols,
+                dtype=torch.float64,
+            )
         row_idx = torch.arange(self.rows, dtype=torch.float64).unsqueeze(1)
         col_idx = torch.arange(self.cols, dtype=torch.float64).unsqueeze(0)
         loss_db = row_idx * self.physics.row_path_loss_db + col_idx * self.physics.col_path_loss_db
